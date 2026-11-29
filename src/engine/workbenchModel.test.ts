@@ -259,4 +259,72 @@ describe('workbenchModel pure logic', () => {
     });
     assert.deepEqual(filteredKeys, ['server']);
   });
+
+  it('authenticates by User ID, Handle, or Email and enforces Multi-Tenant Org RBAC', async () => {
+    const { SaaSTenantManager } = await import('./saasTenantEngine');
+    const manager = new SaaSTenantManager(null);
+
+    // 1. Login by User ID
+    const loginById = manager.loginWithIdentifier({
+      identifier: 'usr-01-principal',
+      password: process.env.SAAS_ADMIN_PASSCODE || 'AkamaiGate#2026',
+    });
+    assert.equal(loginById.authenticated, true);
+    assert.equal(loginById.context?.user.email, 'satishkumardhule@gmail.com');
+    assert.equal(loginById.context?.activeRole, 'OWNER');
+
+    // 2. Login by Handle
+    const loginByHandle = manager.loginWithIdentifier({
+      identifier: 'satish-admin',
+      password: process.env.SAAS_ADMIN_PASSCODE || 'AkamaiGate#2026',
+    });
+    assert.equal(loginByHandle.authenticated, true);
+    assert.equal(loginByHandle.context?.user.userId, 'usr-01-principal');
+
+    // 3. Login by Email
+    const loginByEmail = manager.loginWithIdentifier({
+      identifier: 'sre-oncall@salesforce.com',
+      password: 'SreRelease#2026',
+    });
+    assert.equal(loginByEmail.authenticated, true);
+    assert.equal(loginByEmail.context?.user.handle, 'sre-oncall');
+    assert.equal(loginByEmail.context?.activeRole, 'RELEASE_ENGINEER');
+
+    // 4. Switch Organization
+    const switchedCtx = manager.switchOrganization(
+      loginByHandle.sessionToken!,
+      'org-regional-cloud'
+    );
+    assert.equal(switchedCtx?.activeOrg.orgId, 'org-regional-cloud');
+    assert.equal(switchedCtx?.activeOrg.planTier, 'PRO');
+
+    // 5. Create New Organization & Invite Member by User ID or Email
+    const newOrg = manager.createOrganization({
+      actorUserId: 'usr-01-principal',
+      name: 'FinTech Zero-Trust Edge Org',
+      planTier: 'ENTERPRISE',
+      propertyIds: ['www', 'login'],
+    });
+    assert.equal(newOrg.planTier, 'ENTERPRISE');
+    assert.deepEqual(newOrg.propertyIds, ['www', 'login']);
+
+    const invited = manager.inviteOrAddMember({
+      actorUserId: 'usr-01-principal',
+      orgId: newOrg.orgId,
+      identifierOrEmail: 'secops-lead@fintech.io',
+      role: 'ADMIN',
+    });
+    assert.equal(invited.role, 'ADMIN');
+
+    // 6. Generate Organization-Scoped API Key
+    const apiKeyRes = manager.createOrgApiKey({
+      actorUserId: 'usr-01-principal',
+      orgId: newOrg.orgId,
+      label: 'GitHub Actions Prod Gate',
+      scopes: ['runs:trigger', 'verdicts:read'],
+    });
+    assert.ok(apiKeyRes.rawSecretKey.startsWith('akg_live_'));
+    assert.equal(apiKeyRes.apiKey.status, 'ACTIVE');
+  });
 });
+

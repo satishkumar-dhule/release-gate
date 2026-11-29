@@ -72,6 +72,11 @@ import {
   type UserActionType,
   type UserStatus,
 } from './src/engine/userManager';
+import {
+  defaultSaaSTenantManager,
+  type SaaSOrgRole,
+  type SaaSPlanTier,
+} from './src/engine/saasTenantEngine';
 import fs from 'fs';
 import {
   executeComplexCatchpointCheck,
@@ -5045,6 +5050,336 @@ async function startServer() {
     const emailFilter =
       typeof req.query.email === 'string' ? req.query.email : undefined;
     res.json(defaultUserManager.getStatsSummary(emailFilter));
+  });
+
+  // ==========================================================================
+  // 13b. SAAS MULTI-TENANT IDENTITY (USER ID / EMAIL LOGIN) & ORGANIZATIONS API
+  // ==========================================================================
+  const extractSaaSBearerToken = (req: express.Request): string | undefined => {
+    const authHeader = req.headers.authorization;
+    if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+      return authHeader.slice(7).trim();
+    }
+    return undefined;
+  };
+
+  app.get('/api/v1/saas/context', (req, res) => {
+    const token = extractSaaSBearerToken(req);
+    const userIdParam = typeof req.query.userId === 'string' ? req.query.userId.trim() : undefined;
+    const orgIdParam = typeof req.query.orgId === 'string' ? req.query.orgId.trim() : undefined;
+    if (token) {
+      const ctxFromToken = defaultSaaSTenantManager.resolveSessionContext(token);
+      if (ctxFromToken) {
+        res.json({
+          authenticated: true,
+          context: ctxFromToken,
+          demoPersonas: defaultSaaSTenantManager.listDemoPersonas(),
+        });
+        return;
+      }
+    }
+    const fallbackCtx = defaultSaaSTenantManager.getDefaultContext(
+      userIdParam || 'usr-01-principal',
+      orgIdParam
+    );
+    res.json({
+      authenticated: true,
+      context: fallbackCtx,
+      demoPersonas: defaultSaaSTenantManager.listDemoPersonas(),
+    });
+  });
+
+  app.post('/api/v1/saas/auth/login', (req, res) => {
+    const identifier = String(
+      req.body?.identifier || req.body?.userIdOrEmail || req.body?.email || req.body?.userId || ''
+    ).trim();
+    const password = String(req.body?.password || '');
+    const preferredOrgId =
+      typeof req.body?.preferredOrgId === 'string' ? req.body.preferredOrgId.trim() : undefined;
+
+    const result = defaultSaaSTenantManager.loginWithIdentifier({
+      identifier,
+      password,
+      preferredOrgId,
+    });
+    res.status(result.authenticated ? 200 : 401).json({
+      ...result,
+      demoPersonas: defaultSaaSTenantManager.listDemoPersonas(),
+    });
+  });
+
+  app.post('/api/v1/saas/auth/quick-switch', (req, res) => {
+    const identifier = String(req.body?.identifier || 'usr-01-principal').trim();
+    const preferredOrgId =
+      typeof req.body?.orgId === 'string' ? req.body.orgId.trim() : undefined;
+    // Quick persona switcher for instant RBAC demonstration across OWNER / RELEASE_ENGINEER / VIEWER
+    const defaultPasscode = process.env.SAAS_ADMIN_PASSCODE || 'AkamaiGate#2026';
+    const result = defaultSaaSTenantManager.loginWithIdentifier({
+      identifier,
+      password:
+        identifier.includes('sre')
+          ? 'SreRelease#2026'
+          : identifier.includes('qa')
+          ? 'QaAuditor#2026'
+          : defaultPasscode,
+      preferredOrgId,
+    });
+    res.status(result.authenticated ? 200 : 400).json({
+      ...result,
+      demoPersonas: defaultSaaSTenantManager.listDemoPersonas(),
+    });
+  });
+
+  app.post('/api/v1/saas/auth/register', (req, res) => {
+    const result = defaultSaaSTenantManager.registerAccountAndOrg({
+      userId: String(req.body?.userId || req.body?.handle || '').trim(),
+      email: String(req.body?.email || '').trim(),
+      displayName: String(req.body?.displayName || '').trim(),
+      password: String(req.body?.password || ''),
+      orgName: typeof req.body?.orgName === 'string' ? req.body.orgName.trim() : undefined,
+      planTier: (req.body?.planTier as SaaSPlanTier) || 'PRO',
+      jobTitle: typeof req.body?.jobTitle === 'string' ? req.body.jobTitle.trim() : undefined,
+    });
+    res.status(result.authenticated ? 201 : 400).json({
+      ...result,
+      demoPersonas: defaultSaaSTenantManager.listDemoPersonas(),
+    });
+  });
+
+  app.post('/api/v1/saas/auth/google-sync', (req, res) => {
+    const uid = String(req.body?.uid || '').trim();
+    const email = String(req.body?.email || '').trim();
+    const displayName = String(req.body?.displayName || '').trim();
+    const photoURL = typeof req.body?.photoURL === 'string' ? req.body.photoURL : undefined;
+    if (!email) {
+      res.status(400).json({ authenticated: false, error: 'Google email is required' });
+      return;
+    }
+    const result = defaultSaaSTenantManager.loginOrSyncGoogleUser({
+      uid: uid || `google-${Date.now()}`,
+      email,
+      displayName: displayName || email.split('@')[0],
+      photoURL,
+    });
+    res.json({
+      ...result,
+      demoPersonas: defaultSaaSTenantManager.listDemoPersonas(),
+    });
+  });
+
+  app.post('/api/v1/saas/orgs', (req, res) => {
+    try {
+      const token = extractSaaSBearerToken(req);
+      const sessionCtx = token ? defaultSaaSTenantManager.resolveSessionContext(token) : null;
+      const actorUserId =
+        sessionCtx?.user.userId || String(req.body?.actorUserId || 'usr-01-principal');
+      const createdOrg = defaultSaaSTenantManager.createOrganization({
+        actorUserId,
+        name: String(req.body?.name || '').trim(),
+        slug: typeof req.body?.slug === 'string' ? req.body.slug.trim() : undefined,
+        planTier: (req.body?.planTier as SaaSPlanTier) || 'PRO',
+        propertyIds: Array.isArray(req.body?.propertyIds)
+          ? req.body.propertyIds
+          : runtimeProperties.map((p) => p.id),
+        ssoDomain: typeof req.body?.ssoDomain === 'string' ? req.body.ssoDomain.trim() : undefined,
+      });
+      if (token) {
+        defaultSaaSTenantManager.switchOrganization(token, createdOrg.orgId);
+      }
+      const nextCtx =
+        (token && defaultSaaSTenantManager.resolveSessionContext(token)) ||
+        defaultSaaSTenantManager.getDefaultContext(actorUserId, createdOrg.orgId);
+      res.status(201).json({
+        created: true,
+        organization: createdOrg,
+        context: nextCtx,
+      });
+    } catch (err: unknown) {
+      res.status(400).json({
+        created: false,
+        error: err instanceof Error ? err.message : 'Failed to create organization',
+      });
+    }
+  });
+
+  app.post('/api/v1/saas/orgs/:orgId/switch', (req, res) => {
+    try {
+      const orgId = String(req.params.orgId || '').trim();
+      const token = extractSaaSBearerToken(req);
+      if (token) {
+        const nextCtx = defaultSaaSTenantManager.switchOrganization(token, orgId);
+        res.json({ switched: true, context: nextCtx });
+        return;
+      }
+      const actorUserId = String(req.body?.actorUserId || 'usr-01-principal');
+      const fallbackCtx = defaultSaaSTenantManager.getDefaultContext(actorUserId, orgId);
+      res.json({ switched: true, context: fallbackCtx });
+    } catch (err: unknown) {
+      res.status(400).json({
+        switched: false,
+        error: err instanceof Error ? err.message : 'Failed to switch organization',
+      });
+    }
+  });
+
+  app.put('/api/v1/saas/orgs/:orgId/properties', (req, res) => {
+    try {
+      const orgId = String(req.params.orgId || '').trim();
+      const token = extractSaaSBearerToken(req);
+      const sessionCtx = token ? defaultSaaSTenantManager.resolveSessionContext(token) : null;
+      const actorUserId =
+        sessionCtx?.user.userId || String(req.body?.actorUserId || 'usr-01-principal');
+      const propertyIds = Array.isArray(req.body?.propertyIds) ? req.body.propertyIds : [];
+      const updatedOrg = defaultSaaSTenantManager.updateOrgProperties({
+        actorUserId,
+        orgId,
+        propertyIds,
+      });
+      const nextCtx =
+        (token && defaultSaaSTenantManager.resolveSessionContext(token)) ||
+        defaultSaaSTenantManager.getDefaultContext(actorUserId, orgId);
+      res.json({ updated: true, organization: updatedOrg, context: nextCtx });
+    } catch (err: unknown) {
+      res.status(400).json({
+        updated: false,
+        error: err instanceof Error ? err.message : 'Failed to update organization properties',
+      });
+    }
+  });
+
+  app.post('/api/v1/saas/orgs/:orgId/members', (req, res) => {
+    try {
+      const orgId = String(req.params.orgId || '').trim();
+      const token = extractSaaSBearerToken(req);
+      const sessionCtx = token ? defaultSaaSTenantManager.resolveSessionContext(token) : null;
+      const actorUserId =
+        sessionCtx?.user.userId || String(req.body?.actorUserId || 'usr-01-principal');
+      const member = defaultSaaSTenantManager.inviteOrAddMember({
+        actorUserId,
+        orgId,
+        identifierOrEmail: String(req.body?.identifierOrEmail || req.body?.email || '').trim(),
+        displayName:
+          typeof req.body?.displayName === 'string' ? req.body.displayName.trim() : undefined,
+        role: (req.body?.role as SaaSOrgRole) || 'RELEASE_ENGINEER',
+      });
+      const nextCtx =
+        (token && defaultSaaSTenantManager.resolveSessionContext(token)) ||
+        defaultSaaSTenantManager.getDefaultContext(actorUserId, orgId);
+      res.status(201).json({ added: true, member, context: nextCtx });
+    } catch (err: unknown) {
+      res.status(400).json({
+        added: false,
+        error: err instanceof Error ? err.message : 'Failed to invite member',
+      });
+    }
+  });
+
+  app.patch('/api/v1/saas/orgs/:orgId/members/:memberId', (req, res) => {
+    try {
+      const orgId = String(req.params.orgId || '').trim();
+      const targetUserId = decodeURIComponent(String(req.params.memberId || '')).trim();
+      const token = extractSaaSBearerToken(req);
+      const sessionCtx = token ? defaultSaaSTenantManager.resolveSessionContext(token) : null;
+      const actorUserId =
+        sessionCtx?.user.userId || String(req.body?.actorUserId || 'usr-01-principal');
+      const updated = defaultSaaSTenantManager.updateMemberRole({
+        actorUserId,
+        orgId,
+        targetUserId,
+        nextRole: (req.body?.role as SaaSOrgRole) || 'RELEASE_ENGINEER',
+      });
+      const nextCtx =
+        (token && defaultSaaSTenantManager.resolveSessionContext(token)) ||
+        defaultSaaSTenantManager.getDefaultContext(actorUserId, orgId);
+      res.json({ updated: true, member: updated, context: nextCtx });
+    } catch (err: unknown) {
+      res.status(400).json({
+        updated: false,
+        error: err instanceof Error ? err.message : 'Failed to update member role',
+      });
+    }
+  });
+
+  app.delete('/api/v1/saas/orgs/:orgId/members/:memberId', (req, res) => {
+    try {
+      const orgId = String(req.params.orgId || '').trim();
+      const targetUserId = decodeURIComponent(String(req.params.memberId || '')).trim();
+      const token = extractSaaSBearerToken(req);
+      const sessionCtx = token ? defaultSaaSTenantManager.resolveSessionContext(token) : null;
+      const actorUserId =
+        sessionCtx?.user.userId || String(req.query.actorUserId || 'usr-01-principal');
+      defaultSaaSTenantManager.removeMember({
+        actorUserId,
+        orgId,
+        targetUserId,
+      });
+      const nextCtx =
+        (token && defaultSaaSTenantManager.resolveSessionContext(token)) ||
+        defaultSaaSTenantManager.getDefaultContext(actorUserId, orgId);
+      res.json({ removed: true, context: nextCtx });
+    } catch (err: unknown) {
+      res.status(400).json({
+        removed: false,
+        error: err instanceof Error ? err.message : 'Failed to remove member',
+      });
+    }
+  });
+
+  app.post('/api/v1/saas/orgs/:orgId/api-keys', (req, res) => {
+    try {
+      const orgId = String(req.params.orgId || '').trim();
+      const token = extractSaaSBearerToken(req);
+      const sessionCtx = token ? defaultSaaSTenantManager.resolveSessionContext(token) : null;
+      const actorUserId =
+        sessionCtx?.user.userId || String(req.body?.actorUserId || 'usr-01-principal');
+      const created = defaultSaaSTenantManager.createOrgApiKey({
+        actorUserId,
+        orgId,
+        label: String(req.body?.label || '').trim(),
+        scopes: Array.isArray(req.body?.scopes)
+          ? req.body.scopes
+          : ['runs:trigger', 'verdicts:read'],
+      });
+      const nextCtx =
+        (token && defaultSaaSTenantManager.resolveSessionContext(token)) ||
+        defaultSaaSTenantManager.getDefaultContext(actorUserId, orgId);
+      res.status(201).json({
+        created: true,
+        apiKey: created.apiKey,
+        rawSecretKey: created.rawSecretKey,
+        context: nextCtx,
+      });
+    } catch (err: unknown) {
+      res.status(400).json({
+        created: false,
+        error: err instanceof Error ? err.message : 'Failed to create organization API key',
+      });
+    }
+  });
+
+  app.delete('/api/v1/saas/orgs/:orgId/api-keys/:keyId', (req, res) => {
+    try {
+      const orgId = String(req.params.orgId || '').trim();
+      const keyId = decodeURIComponent(String(req.params.keyId || '')).trim();
+      const token = extractSaaSBearerToken(req);
+      const sessionCtx = token ? defaultSaaSTenantManager.resolveSessionContext(token) : null;
+      const actorUserId =
+        sessionCtx?.user.userId || String(req.query.actorUserId || 'usr-01-principal');
+      defaultSaaSTenantManager.revokeOrgApiKey({
+        actorUserId,
+        orgId,
+        keyId,
+      });
+      const nextCtx =
+        (token && defaultSaaSTenantManager.resolveSessionContext(token)) ||
+        defaultSaaSTenantManager.getDefaultContext(actorUserId, orgId);
+      res.json({ revoked: true, context: nextCtx });
+    } catch (err: unknown) {
+      res.status(400).json({
+        revoked: false,
+        error: err instanceof Error ? err.message : 'Failed to revoke organization API key',
+      });
+    }
   });
 
   // ==========================================================================

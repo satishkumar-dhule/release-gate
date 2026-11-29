@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
+  Building2,
   Check,
   Command,
   GitCompareArrows,
@@ -31,6 +32,12 @@ export interface TopBarProps {
   onSetPropertySwitcherOpen?: (open: boolean) => void;
   onOpenManageProperties?: () => void;
   onOpenCommandPalette?: () => void;
+  activeOrgName?: string;
+  activeOrgSlug?: string;
+  activeUserHandle?: string;
+  activeUserEmail?: string;
+  activeOrgRole?: string;
+  onOpenSaaSConsole?: () => void;
 }
 
 const NAV_ITEMS: Array<{
@@ -106,6 +113,12 @@ export const TopBar: React.FC<TopBarProps> = ({
   onSetPropertySwitcherOpen,
   onOpenManageProperties,
   onOpenCommandPalette,
+  activeOrgName,
+  activeOrgSlug,
+  activeUserHandle,
+  activeUserEmail,
+  activeOrgRole,
+  onOpenSaaSConsole,
 }) => {
   const [internalOpen, setInternalOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -480,6 +493,44 @@ export const TopBar: React.FC<TopBarProps> = ({
             >
               {theme === 'dark' ? 'Light Theme' : 'Dark Theme'}{' '}
               <kbd className="ml-1 font-mono text-[10px] text-muted-foreground">T</kbd>
+            </span>
+          </div>
+        )}
+
+        {onOpenSaaSConsole && (
+          <div className="relative group">
+            <button
+              type="button"
+              onClick={onOpenSaaSConsole}
+              data-testid="topbar-saas-org-trigger"
+              aria-label={`SaaS Organization ${activeOrgName || 'Global Edge'} and User ${
+                activeUserHandle || 'satish-admin'
+              }`}
+              title={`Org: ${activeOrgName || 'Global Edge'} · User: ${
+                activeUserHandle || 'satish-admin'
+              } (${activeOrgRole || 'OWNER'})`}
+              className="relative inline-flex h-9 w-9 flex-col items-center justify-center rounded-md border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 transition-colors cursor-pointer"
+            >
+              <Building2 className="h-3.5 w-3.5 shrink-0" />
+              <span className="font-mono text-[8px] font-bold uppercase leading-none mt-0.5 truncate max-w-[32px]">
+                {(activeOrgSlug || 'ORG').slice(0, 3)}
+              </span>
+              <span
+                aria-hidden="true"
+                className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-card"
+              />
+            </button>
+            <span
+              role="tooltip"
+              className="pointer-events-none hidden md:block absolute left-full top-1/2 -translate-y-1/2 ml-2.5 rounded-md border border-border bg-popover px-2.5 py-1.5 text-xs font-medium text-popover-foreground shadow-md opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50"
+            >
+              <div className="font-semibold text-foreground">
+                {activeOrgName || 'Global Edge Production Org'}
+              </div>
+              <div className="font-mono text-[11px] text-muted-foreground">
+                ID: {activeUserHandle || 'satish-admin'} · {activeOrgRole || 'OWNER'} ·{' '}
+                {activeUserEmail || 'satishkumardhule@gmail.com'}
+              </div>
             </span>
           </div>
         )}

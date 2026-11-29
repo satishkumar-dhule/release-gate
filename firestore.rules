@@ -1,0 +1,338 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // PILLAR 1 & PHASE 4.1: GLOBAL SAFETY NET (DEFAULT DENY)
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // PHASE 3: HARDENED GLOBAL PRIMITIVES
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidHandle(handle) {
+      return handle is string && handle.size() >= 2 && handle.size() <= 64 && handle.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlug(slug) {
+      return slug is string && slug.size() >= 2 && slug.size() <= 64 && slug.matches('^[a-z0-9\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Bootstrapped runtime admin + explicit admins collection lookup (always requires email_verified == true)
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'satishkumardhule@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // =========================================================================
+    // PILLAR 1: MASTER GATE RELATIONAL HELPERS FOR ORGANIZATIONS
+    // =========================================================================
+    function isActiveOrg(orgId) {
+      return exists(/databases/$(database)/documents/orgs/$(orgId)) &&
+        get(/databases/$(database)/documents/orgs/$(orgId)).data.status == 'active';
+    }
+
+    function isActiveOrgMember(orgId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/orgs/$(orgId)/members/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/orgs/$(orgId)/members/$(request.auth.uid)).data.status == 'active';
+    }
+
+    function isOrgAdminOrOwner(orgId) {
+      return isActiveOrgMember(orgId) && (
+        get(/databases/$(database)/documents/orgs/$(orgId)/members/$(request.auth.uid)).data.role == 'OWNER' ||
+        get(/databases/$(database)/documents/orgs/$(orgId)/members/$(request.auth.uid)).data.role == 'ADMIN'
+      );
+    }
+
+    // =========================================================================
+    // PILLAR 2: VALIDATION BLUEPRINTS (SYNCHRONIZED WITH firebase-blueprint.json)
+    // =========================================================================
+    function isValidUserPublicProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'handle', 'displayName', 'defaultOrgId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'handle', 'displayName', 'jobTitle', 'defaultOrgId', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid == userId &&
+        isValidHandle(data.handle) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        (!('jobTitle' in data) || (data.jobTitle is string && data.jobTitle.size() >= 1 && data.jobTitle.size() <= 100)) &&
+        isValidId(data.defaultOrgId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivatePii(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'lastLoginRegion', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid == userId &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        (!('lastLoginRegion' in data) || (data.lastLoginRegion is string && data.lastLoginRegion.size() >= 2 && data.lastLoginRegion.size() <= 64)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOrganization(data, orgId) {
+      return data.keys().hasAll(['orgId', 'slug', 'name', 'ownerId', 'plan', 'region', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['orgId', 'slug', 'name', 'ownerId', 'plan', 'region', 'status', 'createdAt', 'updatedAt']) &&
+        isValidId(data.orgId) && data.orgId == orgId &&
+        isValidSlug(data.slug) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        isValidId(data.ownerId) &&
+        (data.plan == 'FREE' || data.plan == 'PRO' || data.plan == 'ENTERPRISE') &&
+        data.region is string && data.region.size() >= 2 && data.region.size() <= 32 &&
+        (data.status == 'active' || data.status == 'archived') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOrgMember(data, orgId, memberUid) {
+      return data.keys().hasAll(['orgId', 'userId', 'handle', 'role', 'addedBy', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['orgId', 'userId', 'handle', 'role', 'addedBy', 'status', 'createdAt', 'updatedAt']) &&
+        isValidId(data.orgId) && data.orgId == orgId &&
+        isValidId(data.userId) && data.userId == memberUid &&
+        isValidHandle(data.handle) &&
+        (data.role == 'OWNER' || data.role == 'ADMIN' || data.role == 'RELEASE_ENGINEER' || data.role == 'VIEWER') &&
+        isValidId(data.addedBy) &&
+        (data.status == 'active' || data.status == 'revoked') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOrgAuditLog(data, orgId, logId) {
+      return data.keys().hasAll(['logId', 'orgId', 'actorUid', 'action', 'summary', 'createdAt']) &&
+        data.keys().hasOnly(['logId', 'orgId', 'actorUid', 'action', 'summary', 'createdAt']) &&
+        isValidId(data.logId) && data.logId == logId &&
+        isValidId(data.orgId) && data.orgId == orgId &&
+        isValidId(data.actorUid) && data.actorUid == request.auth.uid &&
+        data.action is string && data.action.size() >= 2 && data.action.size() <= 80 &&
+        data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 400 &&
+        data.createdAt is timestamp;
+    }
+
+    // =========================================================================
+    // ADMINS COLLECTION (READ-ONLY FOR SELF, LOCKED CLIENT WRITES)
+    // =========================================================================
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && request.auth.uid == adminUid;
+      allow list, create, update, delete: if false;
+    }
+
+    // =========================================================================
+    // PILLAR 6: SPLIT-COLLECTION USER PROFILES (PUBLIC vs PRIVATE PII)
+    // =========================================================================
+    match /users/{userId}/public/{docId} {
+      allow get: if isSignedIn() && isValidId(userId) && docId == 'profile' && (
+        isOwner(userId) || isAdmin()
+      );
+      allow list: if false;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        docId == 'profile' &&
+        isOwner(userId) &&
+        isValidUserPublicProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        docId == 'profile' &&
+        isValidUserPublicProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (isOwner(userId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['handle', 'displayName', 'jobTitle', 'defaultOrgId', 'updatedAt']))
+        );
+
+      allow delete: if isAdmin() && isValidId(userId) && docId == 'profile';
+    }
+
+    match /users/{userId}/private/{docId} {
+      allow get: if isSignedIn() && isValidId(userId) && docId == 'pii' && (
+        isOwner(userId) || isAdmin()
+      );
+      allow list: if false;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        docId == 'pii' &&
+        isOwner(userId) &&
+        isValidUserPrivatePii(incoming(), userId) &&
+        incoming().email == request.auth.token.email &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        docId == 'pii' &&
+        isValidUserPrivatePii(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (isOwner(userId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['lastLoginRegion', 'updatedAt']))
+        );
+
+      allow delete: if isAdmin() && isValidId(userId) && docId == 'pii';
+    }
+
+    // =========================================================================
+    // MULTI-TENANT ORGANIZATIONS (/orgs/{orgId})
+    // =========================================================================
+    match /orgs/{orgId} {
+      allow get: if isSignedIn() && isValidId(orgId) && (
+        existing().ownerId == request.auth.uid ||
+        isActiveOrgMember(orgId) ||
+        isAdmin()
+      );
+
+      // Pillar 8: Secure List Query without get()/exists()
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      // Pillar 7: Atomicity guarantee — creating an org must atomically create the owner's membership
+      allow create: if isVerifiedUser() &&
+        isValidId(orgId) &&
+        isValidOrganization(incoming(), orgId) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().status == 'active' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/orgs/$(orgId)/members/$(request.auth.uid));
+
+      // Pillar 4 & Phase 4.5/4.6: Action-Based Update + Terminal State Locking (status != 'archived')
+      allow update: if isVerifiedUser() &&
+        isValidId(orgId) &&
+        isValidOrganization(incoming(), orgId) &&
+        incoming().orgId == existing().orgId &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (existing().status != 'archived' && isOrgAdminOrOwner(orgId) && (
+            // Action 1: Update org profile / plan / region
+            (incoming().status == existing().status &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['name', 'slug', 'plan', 'region', 'updatedAt'])) ||
+            // Action 2: Archive organization (Owner only)
+            (existing().ownerId == request.auth.uid &&
+              incoming().status == 'archived' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          ))
+        );
+
+      allow delete: if isAdmin() && isValidId(orgId);
+
+      // =======================================================================
+      // SUBCOLLECTION: ORGANIZATION MEMBERS (/orgs/{orgId}/members/{memberUid})
+      // =======================================================================
+      match /members/{memberUid} {
+        allow get: if isSignedIn() && isValidId(orgId) && isValidId(memberUid) && (
+          request.auth.uid == memberUid ||
+          (isActiveOrg(orgId) && isActiveOrgMember(orgId)) ||
+          isAdmin()
+        );
+
+        // Pillar 8: Secure List Query restricted to user's own membership records
+        allow list: if isSignedIn() && existing().userId == request.auth.uid;
+
+        allow create: if isVerifiedUser() &&
+          isValidId(orgId) &&
+          isValidId(memberUid) &&
+          isValidOrgMember(incoming(), orgId, memberUid) &&
+          incoming().addedBy == request.auth.uid &&
+          incoming().status == 'active' &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time && (
+            // Case A: Atomic initial owner bootstrap when creating the parent org
+            (memberUid == request.auth.uid &&
+              incoming().role == 'OWNER' &&
+              getAfter(/databases/$(database)/documents/orgs/$(orgId)).data.ownerId == request.auth.uid) ||
+            // Case B: Existing org Admin/Owner inviting a member
+            (isActiveOrg(orgId) &&
+              isOrgAdminOrOwner(orgId) &&
+              incoming().role != 'OWNER')
+          );
+
+        allow update: if isVerifiedUser() &&
+          isValidId(orgId) &&
+          isValidId(memberUid) &&
+          isValidOrgMember(incoming(), orgId, memberUid) &&
+          incoming().orgId == existing().orgId &&
+          incoming().userId == existing().userId &&
+          incoming().addedBy == existing().addedBy &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isAdmin() ||
+            (existing().status != 'revoked' &&
+              isActiveOrg(orgId) &&
+              isOrgAdminOrOwner(orgId) &&
+              existing().role != 'OWNER' &&
+              incoming().role != 'OWNER' && (
+                // Action 1: Role change by Org Admin/Owner
+                (incoming().status == existing().status &&
+                  incoming().diff(existing()).affectedKeys().hasOnly(['role', 'updatedAt'])) ||
+                // Action 2: Revoke membership (Terminal state)
+                (incoming().status == 'revoked' &&
+                  incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+              ))
+          );
+
+        allow delete: if isAdmin() && isValidId(orgId) && isValidId(memberUid);
+      }
+
+      // =======================================================================
+      // SUBCOLLECTION: ORGANIZATION AUDIT LOGS (/orgs/{orgId}/auditLogs/{logId})
+      // =======================================================================
+      match /auditLogs/{logId} {
+        allow get: if isSignedIn() && isValidId(orgId) && isValidId(logId) && (
+          (isActiveOrg(orgId) && isActiveOrgMember(orgId)) ||
+          isAdmin()
+        );
+
+        allow list: if isSignedIn() && existing().actorUid == request.auth.uid;
+
+        allow create: if isVerifiedUser() &&
+          isValidId(orgId) &&
+          isValidId(logId) &&
+          isValidOrgAuditLog(incoming(), orgId, logId) &&
+          incoming().createdAt == request.time &&
+          isActiveOrg(orgId) &&
+          isActiveOrgMember(orgId);
+
+        // Audit logs are strictly immutable
+        allow update, delete: if false;
+      }
+    }
+  }
+}

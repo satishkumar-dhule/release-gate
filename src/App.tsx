@@ -82,6 +82,13 @@ import { ConfigHubView, type ConfigHubSection } from './components/ConfigHubView
 import { DevStudioView, type DevStudioMode } from './components/DevStudioView';
 import { AboutSlidesView } from './components/AboutSlidesView';
 import { QuickPalette, ShortcutsModal } from './components/QuickPalette';
+import {
+  DemoPersonaSummary,
+  SaaSAccountOrgModal,
+  SaaSLoginGateView,
+} from './components/SaaSAccountOrgModal';
+import type { SaaSSessionContext } from './engine/saasTenantEngine';
+import { testFirestoreConnection } from './firebase';
 import { normalizeFanOutApiResponse } from './engine/syntheticsResilience';
 import {
   ComparisonTopologyModeId,
@@ -197,6 +204,29 @@ export default function App() {
   const [studioMode, setStudioMode] = useState<DevStudioMode>('mcp');
   const [codeEditorUnlocked, setCodeEditorUnlocked] = useState<boolean>(false);
   const preCodeEditorViewRef = useRef<WorkbenchViewMode>('studio');
+
+  // SaaS Multi-Tenant Identity (User ID / Email) & Organizations State (token held strictly in memory)
+  const [saasSessionToken, setSaasSessionToken] = useState<string | null>(null);
+  const [saasContext, setSaasContext] = useState<SaaSSessionContext | null>(null);
+  const [saasDemoPersonas, setSaasDemoPersonas] = useState<DemoPersonaSummary[]>([]);
+  const [saasModalOpen, setSaasModalOpen] = useState<boolean>(false);
+  const [saasSignedOutGate, setSaasSignedOutGate] = useState<boolean>(false);
+  const [scopeWorkspaceToOrg, setScopeWorkspaceToOrg] = useState<boolean>(true);
+
+  useEffect(() => {
+    testFirestoreConnection().catch(() => undefined);
+    fetch('/api/v1/saas/context')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.context) {
+          setSaasContext(data.context);
+        }
+        if (Array.isArray(data?.demoPersonas)) {
+          setSaasDemoPersonas(data.demoPersonas);
+        }
+      })
+      .catch(() => undefined);
+  }, []);
 
   const [runStreamState, setRunStreamState] = useState<ActiveRunStreamState | null>(
     null
@@ -556,8 +586,23 @@ export default function App() {
     checkPage,
   ]);
 
+  const scopedApps = useMemo(() => {
+    if (
+      !scopeWorkspaceToOrg ||
+      !saasContext?.activeOrg?.propertyIds ||
+      saasContext.activeOrg.propertyIds.length === 0
+    ) {
+      return apps;
+    }
+    const allowed = new Set(
+      saasContext.activeOrg.propertyIds.map((id) => id.toLowerCase())
+    );
+    const filtered = apps.filter((a) => allowed.has(a.id.toLowerCase()));
+    return filtered.length > 0 ? filtered : apps;
+  }, [apps, scopeWorkspaceToOrg, saasContext?.activeOrg?.propertyIds]);
+
   const propertySummaries = useMemo(() => {
-    return apps.map((app) =>
+    return scopedApps.map((app) =>
       computePropertyGateSummary({
         app,
         runs,
@@ -567,11 +612,11 @@ export default function App() {
         ignoreAcceptedDiffs,
         templateConfig: liveTemplateConfig,
         aiJudgeOverrides,
-        apps,
+        apps: scopedApps,
       })
     );
   }, [
-    apps,
+    scopedApps,
     runs,
     acceptedRules,
     acceptedCookies,
@@ -2153,8 +2198,15 @@ export default function App() {
         id: 'nav-about-slides',
         group: 'Views',
         label: 'About — Interactive Architecture Slides & User Journeys',
-        subtitle: '6 slides explaining internal workings, PoP routing, 3-Dim Gate & features',
+        subtitle: 'Plain-English overview and 3-step visual walkthrough',
         onSelect: () => setViewMode('about'),
+      },
+      {
+        id: 'nav-saas-org-console',
+        group: 'Actions',
+        label: 'SaaS Identity & Multi-Tenant Organization Console',
+        subtitle: 'Login by User ID or Email, switch Orgs, manage Team RBAC & API Keys',
+        onSelect: () => setSaasModalOpen(true),
       },
       ...(codeEditorUnlocked
         ? [
@@ -2345,6 +2397,42 @@ export default function App() {
 
   const activeHost = resolvePropertyHostname(activeAppId, 'prod', liveTemplateConfig);
 
+  const handleSaaSContextUpdated = useCallback(
+    (nextContext: SaaSSessionContext, nextToken?: string | null) => {
+      setSaasContext(nextContext);
+      if (nextToken !== undefined) {
+        setSaasSessionToken(nextToken);
+      }
+      if (
+        scopeWorkspaceToOrg &&
+        nextContext.activeOrg?.propertyIds?.length > 0 &&
+        !nextContext.activeOrg.propertyIds.includes(activeAppId)
+      ) {
+        const firstOrgProp = nextContext.activeOrg.propertyIds[0];
+        if (apps.some((a) => a.id === firstOrgProp)) {
+          setActiveAppId(firstOrgProp);
+        }
+      }
+    },
+    [scopeWorkspaceToOrg, activeAppId, apps]
+  );
+
+  if (saasSignedOutGate && saasContext) {
+    return (
+      <>
+        <Toaster position="bottom-right" richColors />
+        <SaaSLoginGateView
+          context={saasContext}
+          demoPersonas={saasDemoPersonas}
+          onAuthenticated={(nextCtx, nextToken) => {
+            handleSaaSContextUpdated(nextCtx, nextToken);
+            setSaasSignedOutGate(false);
+          }}
+        />
+      </>
+    );
+  }
+
   return (
     <div className="min-h-screen lg:h-screen bg-background text-foreground flex flex-col md:flex-row overflow-x-hidden lg:overflow-hidden">
       <Toaster position="bottom-right" richColors />
@@ -2370,13 +2458,19 @@ export default function App() {
           setViewMode('config');
         }}
         onOpenCommandPalette={() => setPaletteOpen(true)}
+        activeOrgName={saasContext?.activeOrg.name}
+        activeOrgSlug={saasContext?.activeOrg.slug}
+        activeUserHandle={saasContext?.user.handle}
+        activeUserEmail={saasContext?.user.email}
+        activeOrgRole={saasContext?.activeRole}
+        onOpenSaaSConsole={() => setSaasModalOpen(true)}
       />
 
       {viewMode === 'synthetics' && (
         <main className="flex flex-1 flex-col min-w-0 min-h-0 lg:h-screen lg:max-h-screen lg:overflow-hidden">
           <SyntheticsOrchestratorView
             activeAppId={activeAppId}
-            apps={apps}
+            apps={scopedApps}
             suitesByAppId={suitesByAppId}
             runs={runs}
             templateConfig={liveTemplateConfig}
@@ -2780,6 +2874,21 @@ export default function App() {
         open={shortcutsOpen}
         onClose={() => setShortcutsOpen(false)}
       />
+
+      {saasContext && (
+        <SaaSAccountOrgModal
+          open={saasModalOpen}
+          onClose={() => setSaasModalOpen(false)}
+          context={saasContext}
+          sessionToken={saasSessionToken}
+          demoPersonas={saasDemoPersonas}
+          allProperties={apps}
+          scopeWorkspaceToOrg={scopeWorkspaceToOrg}
+          onToggleScopeWorkspaceToOrg={setScopeWorkspaceToOrg}
+          onContextUpdated={handleSaaSContextUpdated}
+          onSignOutToLoginGate={() => setSaasSignedOutGate(true)}
+        />
+      )}
     </div>
   );
 }

@@ -281,20 +281,20 @@
       "passwordSalt": "007ced578551e6384b8f34deb86975dd",
       "mustChangePassword": true,
       "createdAt": "2026-11-12T16:48:20.487Z",
-      "updatedAt": "2026-11-28T10:02:01.727Z",
+      "updatedAt": "2026-11-29T10:53:44.437Z",
       "passwordUpdatedAt": "2026-11-12T16:48:20.487Z",
       "stats": {
         "runsTriggered": 49,
         "comparisonsEvaluated": 25,
-        "visualJudgeInvocations": 2011,
-        "mcpToolCalls": 279,
+        "visualJudgeInvocations": 2185,
+        "mcpToolCalls": 357,
         "cliCommandsRun": 0,
         "loginCount": 0,
         "failedLoginCount": 0,
         "passwordResetCount": 0,
-        "lastActiveAt": "2026-11-28T10:02:01.727Z",
+        "lastActiveAt": "2026-11-29T10:53:44.437Z",
         "lastLoginAt": null,
-        "lastTargetEvaluated": "ping"
+        "lastTargetEvaluated": "T08:www.prod.staging"
       }
     },
     "user-kegjxbsiljud@salesforce.com": {
@@ -705,78 +705,8 @@
   },
   "auditEvents": [
     {
-      "eventId": "evt-1795860121727-df39",
-      "timestamp": "2026-11-28T10:02:01.727Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "MCP_TOOL_INVOKED",
-      "target": "ping",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "mcp",
-      "metadata": {
-        "method": "ping",
-        "target": "ping",
-        "authMode": "same-origin-studio"
-      }
-    },
-    {
-      "eventId": "evt-1795860121706-2f54",
-      "timestamp": "2026-11-28T10:02:01.706Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "MCP_TOOL_INVOKED",
-      "target": "initialize",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "mcp",
-      "metadata": {
-        "method": "initialize",
-        "target": "initialize",
-        "authMode": "same-origin-studio"
-      }
-    },
-    {
-      "eventId": "evt-1795860119894-2974",
-      "timestamp": "2026-11-28T10:01:59.894Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "MCP_TOOL_INVOKED",
-      "target": "ping",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "mcp",
-      "metadata": {
-        "method": "ping",
-        "target": "ping",
-        "authMode": "same-origin-studio"
-      }
-    },
-    {
-      "eventId": "evt-1795860119738-add2",
-      "timestamp": "2026-11-28T10:01:59.738Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "MCP_TOOL_INVOKED",
-      "target": "manage_environment",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "mcp",
-      "metadata": {
-        "method": "tools/call",
-        "target": "manage_environment",
-        "authMode": "same-origin-studio"
-      }
-    },
-    {
-      "eventId": "evt-1795860119734-b958",
-      "timestamp": "2026-11-28T10:01:59.734Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "MCP_TOOL_INVOKED",
-      "target": "initialize",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "mcp",
-      "metadata": {
-        "method": "initialize",
-        "target": "initialize",
-        "authMode": "same-origin-studio"
-      }
-    },
-    {
-      "eventId": "evt-1795860102435-1128",
-      "timestamp": "2026-11-28T10:01:42.435Z",
+      "eventId": "evt-1795949624437-0744",
+      "timestamp": "2026-11-29T10:53:44.437Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T08:www.prod.staging",
@@ -788,8 +718,8 @@
       }
     },
     {
-      "eventId": "evt-1795860102377-812e",
-      "timestamp": "2026-11-28T10:01:42.377Z",
+      "eventId": "evt-1795949624400-c8fa",
+      "timestamp": "2026-11-29T10:53:44.400Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T07:www.prod.staging",
@@ -801,8 +731,8 @@
       }
     },
     {
-      "eventId": "evt-1795860102321-20a2",
-      "timestamp": "2026-11-28T10:01:42.321Z",
+      "eventId": "evt-1795949624364-f434",
+      "timestamp": "2026-11-29T10:53:44.365Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T06:www.prod.staging",
@@ -814,8 +744,8 @@
       }
     },
     {
-      "eventId": "evt-1795860102258-0301",
-      "timestamp": "2026-11-28T10:01:42.258Z",
+      "eventId": "evt-1795949624327-cc9c",
+      "timestamp": "2026-11-29T10:53:44.327Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T05:www.prod.staging",
@@ -827,8 +757,8 @@
       }
     },
     {
-      "eventId": "evt-1795860102167-0ac0",
-      "timestamp": "2026-11-28T10:01:42.167Z",
+      "eventId": "evt-1795949623589-b74d",
+      "timestamp": "2026-11-29T10:53:43.589Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T04:www.prod.staging",
@@ -840,8 +770,8 @@
       }
     },
     {
-      "eventId": "evt-1795860102110-15a2",
-      "timestamp": "2026-11-28T10:01:42.110Z",
+      "eventId": "evt-1795949623511-c8da",
+      "timestamp": "2026-11-29T10:53:43.511Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T03:www.prod.staging",
@@ -853,8 +783,8 @@
       }
     },
     {
-      "eventId": "evt-1795860102039-4d96",
-      "timestamp": "2026-11-28T10:01:42.039Z",
+      "eventId": "evt-1795949622628-a188",
+      "timestamp": "2026-11-29T10:53:42.628Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T02:www.prod.staging",
@@ -866,99 +796,8 @@
       }
     },
     {
-      "eventId": "evt-1795860101873-a368",
-      "timestamp": "2026-11-28T10:01:41.873Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795860101861-4beb",
-      "timestamp": "2026-11-28T10:01:41.861Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795860055437-990d",
-      "timestamp": "2026-11-28T10:00:55.437Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T12:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T12",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795860055273-4c1b",
-      "timestamp": "2026-11-28T10:00:55.273Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T11:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T11",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795860055158-2e71",
-      "timestamp": "2026-11-28T10:00:55.158Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T10:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T10",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795860055041-e5f5",
-      "timestamp": "2026-11-28T10:00:55.041Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T09:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T09",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795860054918-b368",
-      "timestamp": "2026-11-28T10:00:54.918Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T08:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T08",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795860054786-161f",
-      "timestamp": "2026-11-28T10:00:54.786Z",
+      "eventId": "evt-1795949617356-8458",
+      "timestamp": "2026-11-29T10:53:37.357Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T07:www.prod.staging",
@@ -970,8 +809,8 @@
       }
     },
     {
-      "eventId": "evt-1795860054668-73c1",
-      "timestamp": "2026-11-28T10:00:54.668Z",
+      "eventId": "evt-1795949617049-193d",
+      "timestamp": "2026-11-29T10:53:37.049Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T06:www.prod.staging",
@@ -983,8 +822,8 @@
       }
     },
     {
-      "eventId": "evt-1795860054552-47b8",
-      "timestamp": "2026-11-28T10:00:54.552Z",
+      "eventId": "evt-1795949614815-feae",
+      "timestamp": "2026-11-29T10:53:34.815Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T05:www.prod.staging",
@@ -996,8 +835,8 @@
       }
     },
     {
-      "eventId": "evt-1795860054430-265e",
-      "timestamp": "2026-11-28T10:00:54.430Z",
+      "eventId": "evt-1795949611595-80a1",
+      "timestamp": "2026-11-29T10:53:31.595Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T04:www.prod.staging",
@@ -1009,21 +848,8 @@
       }
     },
     {
-      "eventId": "evt-1795860054316-0c1b",
-      "timestamp": "2026-11-28T10:00:54.316Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T03:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T03",
-        "pixelDiffPercent": 0.08
-      }
-    },
-    {
-      "eventId": "evt-1795860054103-c599",
-      "timestamp": "2026-11-28T10:00:54.103Z",
+      "eventId": "evt-1795949610515-ba18",
+      "timestamp": "2026-11-29T10:53:30.515Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T01:www.prod.staging",
@@ -1035,8 +861,34 @@
       }
     },
     {
-      "eventId": "evt-1795860053983-cf11",
-      "timestamp": "2026-11-28T10:00:53.983Z",
+      "eventId": "evt-1795949610507-c65f",
+      "timestamp": "2026-11-29T10:53:30.507Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795949610099-6bed",
+      "timestamp": "2026-11-29T10:53:30.100Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T03:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T03",
+        "pixelDiffPercent": 0.08
+      }
+    },
+    {
+      "eventId": "evt-1795949608962-2dab",
+      "timestamp": "2026-11-29T10:53:28.962Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T02:www.prod.staging",
@@ -1048,8 +900,372 @@
       }
     },
     {
-      "eventId": "evt-1795860003184-81e3",
-      "timestamp": "2026-11-28T10:00:03.184Z",
+      "eventId": "evt-1795949607914-ec51",
+      "timestamp": "2026-11-29T10:53:27.914Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795949604882-8a80",
+      "timestamp": "2026-11-29T10:53:24.883Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795949603862-12ff",
+      "timestamp": "2026-11-29T10:53:23.863Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T08:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T08",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795949158864-9ca0",
+      "timestamp": "2026-11-29T10:45:58.864Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T07:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T07",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795949158722-f670",
+      "timestamp": "2026-11-29T10:45:58.722Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T06:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T06",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795949158603-cd27",
+      "timestamp": "2026-11-29T10:45:58.604Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T05:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T05",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795949158490-137b",
+      "timestamp": "2026-11-29T10:45:58.490Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T04:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T04",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795949158371-5620",
+      "timestamp": "2026-11-29T10:45:58.371Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T03:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T03",
+        "pixelDiffPercent": 0.08
+      }
+    },
+    {
+      "eventId": "evt-1795949158242-96ef",
+      "timestamp": "2026-11-29T10:45:58.242Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T02:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T02",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795949144110-9057",
+      "timestamp": "2026-11-29T10:45:44.110Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795949144097-4030",
+      "timestamp": "2026-11-29T10:45:44.097Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795949143906-b4c5",
+      "timestamp": "2026-11-29T10:45:43.906Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T08:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T08",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795949113020-1752",
+      "timestamp": "2026-11-29T10:45:13.020Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T07:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T07",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795949112904-2147",
+      "timestamp": "2026-11-29T10:45:12.905Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T06:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T06",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795949112786-8c93",
+      "timestamp": "2026-11-29T10:45:12.787Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T05:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T05",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795949112674-fe5b",
+      "timestamp": "2026-11-29T10:45:12.674Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T04:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T04",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795949112555-ee58",
+      "timestamp": "2026-11-29T10:45:12.555Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T03:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T03",
+        "pixelDiffPercent": 0.08
+      }
+    },
+    {
+      "eventId": "evt-1795949112436-e065",
+      "timestamp": "2026-11-29T10:45:12.436Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T02:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T02",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795949098314-0b08",
+      "timestamp": "2026-11-29T10:44:58.314Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795949098186-712a",
+      "timestamp": "2026-11-29T10:44:58.186Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T08:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T08",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795949098076-5ac2",
+      "timestamp": "2026-11-29T10:44:58.076Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T08:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T08",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948979473-8a76",
+      "timestamp": "2026-11-29T10:42:59.473Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T07:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T07",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948979353-3bee",
+      "timestamp": "2026-11-29T10:42:59.353Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T06:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T06",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948979230-7f98",
+      "timestamp": "2026-11-29T10:42:59.230Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T05:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T05",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948979108-9979",
+      "timestamp": "2026-11-29T10:42:59.108Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T04:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T04",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948978983-4273",
+      "timestamp": "2026-11-29T10:42:58.983Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T03:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T03",
+        "pixelDiffPercent": 0.08
+      }
+    },
+    {
+      "eventId": "evt-1795948978863-2160",
+      "timestamp": "2026-11-29T10:42:58.863Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T02:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T02",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948964768-8443",
+      "timestamp": "2026-11-29T10:42:44.768Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795948964585-93f3",
+      "timestamp": "2026-11-29T10:42:44.585Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "MCP_TOOL_INVOKED",
       "target": "ping",
@@ -1062,36 +1278,8 @@
       }
     },
     {
-      "eventId": "evt-1795860003144-8cc4",
-      "timestamp": "2026-11-28T10:00:03.144Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "MCP_TOOL_INVOKED",
-      "target": "initialize",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "mcp",
-      "metadata": {
-        "method": "initialize",
-        "target": "initialize",
-        "authMode": "same-origin-studio"
-      }
-    },
-    {
-      "eventId": "evt-1795860001754-6e06",
-      "timestamp": "2026-11-28T10:00:01.754Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "MCP_TOOL_INVOKED",
-      "target": "ping",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "mcp",
-      "metadata": {
-        "method": "ping",
-        "target": "ping",
-        "authMode": "same-origin-studio"
-      }
-    },
-    {
-      "eventId": "evt-1795860001607-2708",
-      "timestamp": "2026-11-28T10:00:01.607Z",
+      "eventId": "evt-1795948964493-9bbf",
+      "timestamp": "2026-11-29T10:42:44.493Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "MCP_TOOL_INVOKED",
       "target": "manage_environment",
@@ -1104,8 +1292,8 @@
       }
     },
     {
-      "eventId": "evt-1795860001604-f8ec",
-      "timestamp": "2026-11-28T10:00:01.604Z",
+      "eventId": "evt-1795948964484-07dd",
+      "timestamp": "2026-11-29T10:42:44.484Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "MCP_TOOL_INVOKED",
       "target": "initialize",
@@ -1118,8 +1306,21 @@
       }
     },
     {
-      "eventId": "evt-1795859931103-8961",
-      "timestamp": "2026-11-28T09:58:51.104Z",
+      "eventId": "evt-1795948957190-b86f",
+      "timestamp": "2026-11-29T10:42:37.190Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795948957084-a334",
+      "timestamp": "2026-11-29T10:42:37.084Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T08:www.prod.staging",
@@ -1131,8 +1332,193 @@
       }
     },
     {
-      "eventId": "evt-1795859931044-e994",
-      "timestamp": "2026-11-28T09:58:51.044Z",
+      "eventId": "evt-1795948956956-561a",
+      "timestamp": "2026-11-29T10:42:36.956Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "ping",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "ping",
+        "target": "ping",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795948956796-8ea6",
+      "timestamp": "2026-11-29T10:42:36.796Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "manage_environment",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "tools/call",
+        "target": "manage_environment",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795948956792-9002",
+      "timestamp": "2026-11-29T10:42:36.792Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "initialize",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "initialize",
+        "target": "initialize",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795948955673-d2b8",
+      "timestamp": "2026-11-29T10:42:35.673Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795948955521-bde8",
+      "timestamp": "2026-11-29T10:42:35.521Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T08:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T08",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948262722-0bf9",
+      "timestamp": "2026-11-29T10:31:02.722Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T12:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T12",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948262576-0820",
+      "timestamp": "2026-11-29T10:31:02.576Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T11:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T11",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948256134-7e9a",
+      "timestamp": "2026-11-29T10:30:56.134Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T09:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T09",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948255768-b873",
+      "timestamp": "2026-11-29T10:30:55.768Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T10:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T10",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948247126-c9b1",
+      "timestamp": "2026-11-29T10:30:47.126Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T12:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T12",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948247008-8a70",
+      "timestamp": "2026-11-29T10:30:47.008Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T11:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T11",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948246888-cfd5",
+      "timestamp": "2026-11-29T10:30:46.888Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T10:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T10",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948246766-f974",
+      "timestamp": "2026-11-29T10:30:46.766Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T09:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T09",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948246642-b54c",
+      "timestamp": "2026-11-29T10:30:46.642Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T08:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T08",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948246528-b89b",
+      "timestamp": "2026-11-29T10:30:46.528Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T07:www.prod.staging",
@@ -1144,8 +1530,8 @@
       }
     },
     {
-      "eventId": "evt-1795859930975-a47d",
-      "timestamp": "2026-11-28T09:58:50.975Z",
+      "eventId": "evt-1795948245598-3ca7",
+      "timestamp": "2026-11-29T10:30:45.598Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T06:www.prod.staging",
@@ -1157,8 +1543,8 @@
       }
     },
     {
-      "eventId": "evt-1795859930913-415c",
-      "timestamp": "2026-11-28T09:58:50.913Z",
+      "eventId": "evt-1795948245497-9e66",
+      "timestamp": "2026-11-29T10:30:45.497Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T05:www.prod.staging",
@@ -1170,8 +1556,8 @@
       }
     },
     {
-      "eventId": "evt-1795859930811-c889",
-      "timestamp": "2026-11-28T09:58:50.811Z",
+      "eventId": "evt-1795948245388-1eff",
+      "timestamp": "2026-11-29T10:30:45.388Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T04:www.prod.staging",
@@ -1183,8 +1569,599 @@
       }
     },
     {
-      "eventId": "evt-1795859930753-0ffc",
-      "timestamp": "2026-11-28T09:58:50.753Z",
+      "eventId": "evt-1795948245379-22ec",
+      "timestamp": "2026-11-29T10:30:45.379Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T08:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T08",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948245290-1051",
+      "timestamp": "2026-11-29T10:30:45.290Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T03:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T03",
+        "pixelDiffPercent": 0.08
+      }
+    },
+    {
+      "eventId": "evt-1795948245188-f16e",
+      "timestamp": "2026-11-29T10:30:45.188Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T02:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T02",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948245092-2559",
+      "timestamp": "2026-11-29T10:30:45.092Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T07:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T07",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948245073-f0e9",
+      "timestamp": "2026-11-29T10:30:45.073Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T02:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T02",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948244916-aa6d",
+      "timestamp": "2026-11-29T10:30:44.916Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795948243861-bf95",
+      "timestamp": "2026-11-29T10:30:43.861Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T05:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T05",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948243739-13f1",
+      "timestamp": "2026-11-29T10:30:43.739Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T06:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T06",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948243707-ef23",
+      "timestamp": "2026-11-29T10:30:43.708Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T04:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T04",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948243681-4b57",
+      "timestamp": "2026-11-29T10:30:43.681Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795948243551-1eed",
+      "timestamp": "2026-11-29T10:30:43.551Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795948243512-952b",
+      "timestamp": "2026-11-29T10:30:43.512Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795948242574-c634",
+      "timestamp": "2026-11-29T10:30:42.574Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T03:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T03",
+        "pixelDiffPercent": 0.08
+      }
+    },
+    {
+      "eventId": "evt-1795948242445-ccaf",
+      "timestamp": "2026-11-29T10:30:42.445Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T02:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T02",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948242387-f45f",
+      "timestamp": "2026-11-29T10:30:42.387Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795948242361-e30b",
+      "timestamp": "2026-11-29T10:30:42.361Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795948242348-798d",
+      "timestamp": "2026-11-29T10:30:42.348Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795948242330-3fc2",
+      "timestamp": "2026-11-29T10:30:42.330Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795948241491-ef32",
+      "timestamp": "2026-11-29T10:30:41.491Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795948239719-bedb",
+      "timestamp": "2026-11-29T10:30:39.719Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795948237466-4319",
+      "timestamp": "2026-11-29T10:30:37.466Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795948237456-59fc",
+      "timestamp": "2026-11-29T10:30:37.456Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795948237307-bf44",
+      "timestamp": "2026-11-29T10:30:37.307Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T02:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T02",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948215378-442a",
+      "timestamp": "2026-11-29T10:30:15.378Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T08:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T08",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948215253-8f23",
+      "timestamp": "2026-11-29T10:30:15.253Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T07:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T07",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948215132-beb2",
+      "timestamp": "2026-11-29T10:30:15.132Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T06:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T06",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948215017-0630",
+      "timestamp": "2026-11-29T10:30:15.017Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T05:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T05",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948214898-be29",
+      "timestamp": "2026-11-29T10:30:14.898Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T04:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T04",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948214784-5e4d",
+      "timestamp": "2026-11-29T10:30:14.784Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T03:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T03",
+        "pixelDiffPercent": 0.08
+      }
+    },
+    {
+      "eventId": "evt-1795948207984-c89c",
+      "timestamp": "2026-11-29T10:30:07.985Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795948207801-8a50",
+      "timestamp": "2026-11-29T10:30:07.802Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "ping",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "ping",
+        "target": "ping",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795948207708-1251",
+      "timestamp": "2026-11-29T10:30:07.708Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "manage_environment",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "tools/call",
+        "target": "manage_environment",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795948207700-059f",
+      "timestamp": "2026-11-29T10:30:07.700Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "initialize",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "initialize",
+        "target": "initialize",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795948206953-a45f",
+      "timestamp": "2026-11-29T10:30:06.954Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795948206838-c392",
+      "timestamp": "2026-11-29T10:30:06.838Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T02:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T02",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795948206697-b98d",
+      "timestamp": "2026-11-29T10:30:06.697Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "ping",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "ping",
+        "target": "ping",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795948206550-c427",
+      "timestamp": "2026-11-29T10:30:06.550Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "initialize",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "initialize",
+        "target": "initialize",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795948206542-27f2",
+      "timestamp": "2026-11-29T10:30:06.542Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "manage_environment",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "tools/call",
+        "target": "manage_environment",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795948202933-7cda",
+      "timestamp": "2026-11-29T10:30:02.933Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795948202800-fa8c",
+      "timestamp": "2026-11-29T10:30:02.800Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T02:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T02",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795862174798-b71f",
+      "timestamp": "2026-11-28T10:36:14.799Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T08:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T08",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795862174750-91fc",
+      "timestamp": "2026-11-28T10:36:14.750Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T07:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T07",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795862174420-bd82",
+      "timestamp": "2026-11-28T10:36:14.420Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T06:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T06",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795862173466-6f60",
+      "timestamp": "2026-11-28T10:36:13.466Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T05:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T05",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795862173404-2c70",
+      "timestamp": "2026-11-28T10:36:13.404Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T04:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T04",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795862173328-df1f",
+      "timestamp": "2026-11-28T10:36:13.328Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T03:www.prod.staging",
@@ -1196,8 +2173,8 @@
       }
     },
     {
-      "eventId": "evt-1795859930610-7336",
-      "timestamp": "2026-11-28T09:58:50.610Z",
+      "eventId": "evt-1795862173192-804d",
+      "timestamp": "2026-11-28T10:36:13.192Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T02:www.prod.staging",
@@ -1209,8 +2186,8 @@
       }
     },
     {
-      "eventId": "evt-1795859930394-8ccc",
-      "timestamp": "2026-11-28T09:58:50.394Z",
+      "eventId": "evt-1795862172578-c0ab",
+      "timestamp": "2026-11-28T10:36:12.578Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T01:www.prod.staging",
@@ -1222,8 +2199,8 @@
       }
     },
     {
-      "eventId": "evt-1795859930379-831c",
-      "timestamp": "2026-11-28T09:58:50.380Z",
+      "eventId": "evt-1795862172548-2785",
+      "timestamp": "2026-11-28T10:36:12.548Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T01:www.prod.staging",
@@ -1235,8 +2212,8 @@
       }
     },
     {
-      "eventId": "evt-1795859919347-7bda",
-      "timestamp": "2026-11-28T09:58:39.347Z",
+      "eventId": "evt-1795862007884-f43e",
+      "timestamp": "2026-11-28T10:33:27.884Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "MCP_TOOL_INVOKED",
       "target": "ping",
@@ -1249,22 +2226,8 @@
       }
     },
     {
-      "eventId": "evt-1795859919194-3db2",
-      "timestamp": "2026-11-28T09:58:39.194Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "MCP_TOOL_INVOKED",
-      "target": "initialize",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "mcp",
-      "metadata": {
-        "method": "initialize",
-        "target": "initialize",
-        "authMode": "same-origin-studio"
-      }
-    },
-    {
-      "eventId": "evt-1795859919187-f528",
-      "timestamp": "2026-11-28T09:58:39.187Z",
+      "eventId": "evt-1795862007790-c8de",
+      "timestamp": "2026-11-28T10:33:27.790Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "MCP_TOOL_INVOKED",
       "target": "manage_environment",
@@ -1277,138 +2240,22 @@
       }
     },
     {
-      "eventId": "evt-1795859875177-7032",
-      "timestamp": "2026-11-28T09:57:55.177Z",
+      "eventId": "evt-1795862007784-16c9",
+      "timestamp": "2026-11-28T10:33:27.784Z",
       "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T08:www.prod.staging",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "initialize",
       "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
+      "source": "mcp",
       "metadata": {
-        "testId": "T08",
-        "pixelDiffPercent": 0
+        "method": "initialize",
+        "target": "initialize",
+        "authMode": "same-origin-studio"
       }
     },
     {
-      "eventId": "evt-1795859875061-c08c",
-      "timestamp": "2026-11-28T09:57:55.061Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T07:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T07",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859874947-a1f4",
-      "timestamp": "2026-11-28T09:57:54.947Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T06:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T06",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859874836-9d35",
-      "timestamp": "2026-11-28T09:57:54.836Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T05:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T05",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859874723-470d",
-      "timestamp": "2026-11-28T09:57:54.724Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T04:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T04",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859874613-dd07",
-      "timestamp": "2026-11-28T09:57:54.613Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T03:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T03",
-        "pixelDiffPercent": 0.08
-      }
-    },
-    {
-      "eventId": "evt-1795859874496-599a",
-      "timestamp": "2026-11-28T09:57:54.496Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T02:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T02",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859874295-e269",
-      "timestamp": "2026-11-28T09:57:54.296Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795859874270-5ab3",
-      "timestamp": "2026-11-28T09:57:54.270Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T09:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T09",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859874129-a303",
-      "timestamp": "2026-11-28T09:57:54.129Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T08:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T08",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859874059-5f3b",
-      "timestamp": "2026-11-28T09:57:54.059Z",
+      "eventId": "evt-1795862005434-f44d",
+      "timestamp": "2026-11-28T10:33:25.438Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "MCP_TOOL_INVOKED",
       "target": "ping",
@@ -1421,35 +2268,8 @@
       }
     },
     {
-      "eventId": "evt-1795859873981-855f",
-      "timestamp": "2026-11-28T09:57:53.981Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T07:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T07",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859873964-8f15",
-      "timestamp": "2026-11-28T09:57:53.964Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "MCP_TOOL_INVOKED",
-      "target": "manage_environment",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "mcp",
-      "metadata": {
-        "method": "tools/call",
-        "target": "manage_environment",
-        "authMode": "same-origin-studio"
-      }
-    },
-    {
-      "eventId": "evt-1795859873959-43b1",
-      "timestamp": "2026-11-28T09:57:53.959Z",
+      "eventId": "evt-1795862004878-8bb6",
+      "timestamp": "2026-11-28T10:33:24.878Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "MCP_TOOL_INVOKED",
       "target": "initialize",
@@ -1462,918 +2282,22 @@
       }
     },
     {
-      "eventId": "evt-1795859873853-62fb",
-      "timestamp": "2026-11-28T09:57:53.853Z",
+      "eventId": "evt-1795862004872-f6f7",
+      "timestamp": "2026-11-28T10:33:24.872Z",
       "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T06:www.prod.staging",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "manage_environment",
       "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
+      "source": "mcp",
       "metadata": {
-        "testId": "T06",
-        "pixelDiffPercent": 0
+        "method": "tools/call",
+        "target": "manage_environment",
+        "authMode": "same-origin-studio"
       }
     },
     {
-      "eventId": "evt-1795859873734-bcc6",
-      "timestamp": "2026-11-28T09:57:53.735Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T05:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T05",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859873599-ffdd",
-      "timestamp": "2026-11-28T09:57:53.599Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T04:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T04",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859873482-14db",
-      "timestamp": "2026-11-28T09:57:53.482Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T03:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T03",
-        "pixelDiffPercent": 0.08
-      }
-    },
-    {
-      "eventId": "evt-1795859873357-7ecb",
-      "timestamp": "2026-11-28T09:57:53.357Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T02:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T02",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859873150-3dad",
-      "timestamp": "2026-11-28T09:57:53.150Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795859866499-c05c",
-      "timestamp": "2026-11-28T09:57:46.499Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T12:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T12",
-        "pixelDiffPercent": 1.2
-      }
-    },
-    {
-      "eventId": "evt-1795859866317-d466",
-      "timestamp": "2026-11-28T09:57:46.317Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T11:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T11",
-        "pixelDiffPercent": 1.2
-      }
-    },
-    {
-      "eventId": "evt-1795859866202-86de",
-      "timestamp": "2026-11-28T09:57:46.202Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T10:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T10",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859866083-e55c",
-      "timestamp": "2026-11-28T09:57:46.083Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T09:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T09",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859865962-ed9b",
-      "timestamp": "2026-11-28T09:57:45.963Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T08:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T08",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859865845-b840",
-      "timestamp": "2026-11-28T09:57:45.845Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T07:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T07",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859865730-72b0",
-      "timestamp": "2026-11-28T09:57:45.730Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T06:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T06",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859865610-369c",
-      "timestamp": "2026-11-28T09:57:45.610Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T05:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T05",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859865444-6152",
-      "timestamp": "2026-11-28T09:57:45.444Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T04:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T04",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859865323-b9d1",
-      "timestamp": "2026-11-28T09:57:45.323Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T03:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T03",
-        "pixelDiffPercent": 0.08
-      }
-    },
-    {
-      "eventId": "evt-1795859865202-9566",
-      "timestamp": "2026-11-28T09:57:45.202Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T02:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T02",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859865015-56f4",
-      "timestamp": "2026-11-28T09:57:45.015Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795859864618-53ca",
-      "timestamp": "2026-11-28T09:57:44.618Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T02:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T02",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859864388-351f",
-      "timestamp": "2026-11-28T09:57:44.388Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795859863839-766a",
-      "timestamp": "2026-11-28T09:57:43.839Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T12:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T12",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859863825-211f",
-      "timestamp": "2026-11-28T09:57:43.825Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T11:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T11",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859856487-021d",
-      "timestamp": "2026-11-28T09:57:36.487Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T09:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T09",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859856463-078a",
-      "timestamp": "2026-11-28T09:57:36.463Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T10:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T10",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859847669-5d22",
-      "timestamp": "2026-11-28T09:57:27.669Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T07:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T07",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859847604-4941",
-      "timestamp": "2026-11-28T09:57:27.604Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T08:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T08",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859847444-43e8",
-      "timestamp": "2026-11-28T09:57:27.444Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T05:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T05",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859847257-4c50",
-      "timestamp": "2026-11-28T09:57:27.257Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T06:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T06",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859846771-4ff7",
-      "timestamp": "2026-11-28T09:57:26.771Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T04:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T04",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859846767-2f8e",
-      "timestamp": "2026-11-28T09:57:26.767Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T02:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T02",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859846741-12f5",
-      "timestamp": "2026-11-28T09:57:26.741Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T03:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T03",
-        "pixelDiffPercent": 14.8
-      }
-    },
-    {
-      "eventId": "evt-1795859846703-1ffb",
-      "timestamp": "2026-11-28T09:57:26.703Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 14.8
-      }
-    },
-    {
-      "eventId": "evt-1795859840293-209c",
-      "timestamp": "2026-11-28T09:57:20.293Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T12:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T12",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859840000-96e7",
-      "timestamp": "2026-11-28T09:57:20.001Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T11:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T11",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859839711-48b3",
-      "timestamp": "2026-11-28T09:57:19.711Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T10:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T10",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859839453-5979",
-      "timestamp": "2026-11-28T09:57:19.453Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T09:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T09",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859839190-ce59",
-      "timestamp": "2026-11-28T09:57:19.190Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T08:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T08",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859838688-2ce3",
-      "timestamp": "2026-11-28T09:57:18.688Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T07:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T07",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859766722-e2df",
-      "timestamp": "2026-11-28T09:56:06.722Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T12:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T12",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859766216-da75",
-      "timestamp": "2026-11-28T09:56:06.216Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T10:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T10",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859760470-db9e",
-      "timestamp": "2026-11-28T09:56:00.470Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T09:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T09",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859760449-bb17",
-      "timestamp": "2026-11-28T09:56:00.449Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T11:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T11",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859753017-6956",
-      "timestamp": "2026-11-28T09:55:53.017Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T08:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T08",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859752848-bf80",
-      "timestamp": "2026-11-28T09:55:52.848Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T12:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T12",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859752815-380b",
-      "timestamp": "2026-11-28T09:55:52.815Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T12:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T12",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859752710-f8f8",
-      "timestamp": "2026-11-28T09:55:52.711Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T11:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T11",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859752611-aab0",
-      "timestamp": "2026-11-28T09:55:52.611Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T10:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T10",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859752511-1494",
-      "timestamp": "2026-11-28T09:55:52.511Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T09:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T09",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859752470-470d",
-      "timestamp": "2026-11-28T09:55:52.470Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T05:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T05",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859752406-88d5",
-      "timestamp": "2026-11-28T09:55:52.406Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T08:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T08",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859752311-8bb6",
-      "timestamp": "2026-11-28T09:55:52.311Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T07:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T07",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859752308-48ce",
-      "timestamp": "2026-11-28T09:55:52.308Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T07:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T07",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859752302-4acf",
-      "timestamp": "2026-11-28T09:55:52.302Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T07:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T07",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859752143-ab22",
-      "timestamp": "2026-11-28T09:55:52.143Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T06:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T06",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859752139-f497",
-      "timestamp": "2026-11-28T09:55:52.139Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T06:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T06",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859752135-7667",
-      "timestamp": "2026-11-28T09:55:52.135Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T06:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T06",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859751864-7154",
-      "timestamp": "2026-11-28T09:55:51.864Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T06:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T06",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859751764-1f79",
-      "timestamp": "2026-11-28T09:55:51.764Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T05:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T05",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859751663-b91e",
-      "timestamp": "2026-11-28T09:55:51.663Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T04:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T04",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859751583-ab4c",
-      "timestamp": "2026-11-28T09:55:51.583Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T04:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T04",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859751563-c628",
-      "timestamp": "2026-11-28T09:55:51.563Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T03:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T03",
-        "pixelDiffPercent": 0.08
-      }
-    },
-    {
-      "eventId": "evt-1795859751460-4b89",
-      "timestamp": "2026-11-28T09:55:51.460Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T02:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T02",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859751402-32d3",
-      "timestamp": "2026-11-28T09:55:51.402Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T02:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T02",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859751334-26cd",
-      "timestamp": "2026-11-28T09:55:51.334Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T02:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T02",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859751224-2aa9",
-      "timestamp": "2026-11-28T09:55:51.224Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795859751038-51c7",
-      "timestamp": "2026-11-28T09:55:51.038Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T03:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T03",
-        "pixelDiffPercent": 0.08
-      }
-    },
-    {
-      "eventId": "evt-1795859750983-08bd",
-      "timestamp": "2026-11-28T09:55:50.983Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795859750972-13a8",
-      "timestamp": "2026-11-28T09:55:50.972Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795859750964-4af0",
-      "timestamp": "2026-11-28T09:55:50.964Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795859750411-8aa3",
-      "timestamp": "2026-11-28T09:55:50.411Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795859743156-c936",
-      "timestamp": "2026-11-28T09:55:43.156Z",
+      "eventId": "evt-1795861938519-c2b6",
+      "timestamp": "2026-11-28T10:32:18.519Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "MCP_TOOL_INVOKED",
       "target": "ping",
@@ -2386,22 +2310,8 @@
       }
     },
     {
-      "eventId": "evt-1795859743014-bbe0",
-      "timestamp": "2026-11-28T09:55:43.014Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "MCP_TOOL_INVOKED",
-      "target": "initialize",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "mcp",
-      "metadata": {
-        "method": "initialize",
-        "target": "initialize",
-        "authMode": "same-origin-studio"
-      }
-    },
-    {
-      "eventId": "evt-1795859743006-6b87",
-      "timestamp": "2026-11-28T09:55:43.006Z",
+      "eventId": "evt-1795861938419-824f",
+      "timestamp": "2026-11-28T10:32:18.419Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "MCP_TOOL_INVOKED",
       "target": "manage_environment",
@@ -2414,463 +2324,22 @@
       }
     },
     {
-      "eventId": "evt-1795859738278-10c5",
-      "timestamp": "2026-11-28T09:55:38.278Z",
+      "eventId": "evt-1795861938415-d5cc",
+      "timestamp": "2026-11-28T10:32:18.415Z",
       "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T12:www.prod.staging",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "initialize",
       "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
+      "source": "mcp",
       "metadata": {
-        "testId": "T12",
-        "pixelDiffPercent": 0
+        "method": "initialize",
+        "target": "initialize",
+        "authMode": "same-origin-studio"
       }
     },
     {
-      "eventId": "evt-1795859738154-e292",
-      "timestamp": "2026-11-28T09:55:38.154Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T11:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T11",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859738042-6310",
-      "timestamp": "2026-11-28T09:55:38.043Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T10:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T10",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859737928-cc6c",
-      "timestamp": "2026-11-28T09:55:37.928Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T09:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T09",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859737819-cbd9",
-      "timestamp": "2026-11-28T09:55:37.819Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T08:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T08",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859737704-9aa5",
-      "timestamp": "2026-11-28T09:55:37.704Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T07:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T07",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859737592-918e",
-      "timestamp": "2026-11-28T09:55:37.592Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T06:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T06",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859737477-2ea1",
-      "timestamp": "2026-11-28T09:55:37.477Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T05:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T05",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859737359-146b",
-      "timestamp": "2026-11-28T09:55:37.359Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T04:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T04",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859737241-ca79",
-      "timestamp": "2026-11-28T09:55:37.241Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T03:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T03",
-        "pixelDiffPercent": 0.08
-      }
-    },
-    {
-      "eventId": "evt-1795859737236-a614",
-      "timestamp": "2026-11-28T09:55:37.236Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T03:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T03",
-        "pixelDiffPercent": 0.08
-      }
-    },
-    {
-      "eventId": "evt-1795859737094-deb2",
-      "timestamp": "2026-11-28T09:55:37.095Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T02:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T02",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859736870-167d",
-      "timestamp": "2026-11-28T09:55:36.871Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795859574368-08a9",
-      "timestamp": "2026-11-28T09:52:54.368Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T12:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T12",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859574255-9e24",
-      "timestamp": "2026-11-28T09:52:54.255Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T11:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T11",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859574144-4d52",
-      "timestamp": "2026-11-28T09:52:54.144Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T10:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T10",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859574031-a94b",
-      "timestamp": "2026-11-28T09:52:54.031Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T09:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T09",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859573917-95c3",
-      "timestamp": "2026-11-28T09:52:53.917Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T08:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T08",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859573798-e47b",
-      "timestamp": "2026-11-28T09:52:53.798Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T07:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T07",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859573677-9b6d",
-      "timestamp": "2026-11-28T09:52:53.677Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T06:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T06",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859573558-aba5",
-      "timestamp": "2026-11-28T09:52:53.559Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T05:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T05",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859573440-0edf",
-      "timestamp": "2026-11-28T09:52:53.440Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T03:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T03",
-        "pixelDiffPercent": 0.08
-      }
-    },
-    {
-      "eventId": "evt-1795859573319-6712",
-      "timestamp": "2026-11-28T09:52:53.319Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T02:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T02",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859571086-d26e",
-      "timestamp": "2026-11-28T09:52:51.086Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795859570962-562f",
-      "timestamp": "2026-11-28T09:52:50.963Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T04:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T04",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859565103-b2ff",
-      "timestamp": "2026-11-28T09:52:45.103Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T08:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T08",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859564999-0c9e",
-      "timestamp": "2026-11-28T09:52:44.999Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T07:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T07",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859564894-40d2",
-      "timestamp": "2026-11-28T09:52:44.894Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T06:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T06",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859564791-add5",
-      "timestamp": "2026-11-28T09:52:44.791Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T05:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T05",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859564685-1c8a",
-      "timestamp": "2026-11-28T09:52:44.685Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T03:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T03",
-        "pixelDiffPercent": 0.08
-      }
-    },
-    {
-      "eventId": "evt-1795859564586-fab3",
-      "timestamp": "2026-11-28T09:52:44.586Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T02:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T02",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859562685-8009",
-      "timestamp": "2026-11-28T09:52:42.685Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795859562583-4ae3",
-      "timestamp": "2026-11-28T09:52:42.583Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T04:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T04",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859562580-74e9",
-      "timestamp": "2026-11-28T09:52:42.580Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T09:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T09",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859562438-efe1",
-      "timestamp": "2026-11-28T09:52:42.438Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T08:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T08",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859562400-96e7",
-      "timestamp": "2026-11-28T09:52:42.400Z",
+      "eventId": "evt-1795861861988-4f94",
+      "timestamp": "2026-11-28T10:31:01.988Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "MCP_TOOL_INVOKED",
       "target": "ping",
@@ -2883,35 +2352,8 @@
       }
     },
     {
-      "eventId": "evt-1795859562321-070f",
-      "timestamp": "2026-11-28T09:52:42.321Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T07:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T07",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859562297-637c",
-      "timestamp": "2026-11-28T09:52:42.297Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "MCP_TOOL_INVOKED",
-      "target": "initialize",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "mcp",
-      "metadata": {
-        "method": "initialize",
-        "target": "initialize",
-        "authMode": "same-origin-studio"
-      }
-    },
-    {
-      "eventId": "evt-1795859562294-3225",
-      "timestamp": "2026-11-28T09:52:42.294Z",
+      "eventId": "evt-1795861861894-2fa5",
+      "timestamp": "2026-11-28T10:31:01.894Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "MCP_TOOL_INVOKED",
       "target": "manage_environment",
@@ -2924,645 +2366,22 @@
       }
     },
     {
-      "eventId": "evt-1795859562175-9ef6",
-      "timestamp": "2026-11-28T09:52:42.175Z",
+      "eventId": "evt-1795861861887-7333",
+      "timestamp": "2026-11-28T10:31:01.888Z",
       "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T06:www.prod.staging",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "initialize",
       "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
+      "source": "mcp",
       "metadata": {
-        "testId": "T06",
-        "pixelDiffPercent": 0
+        "method": "initialize",
+        "target": "initialize",
+        "authMode": "same-origin-studio"
       }
     },
     {
-      "eventId": "evt-1795859562063-1d5b",
-      "timestamp": "2026-11-28T09:52:42.064Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T05:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T05",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859561947-5b45",
-      "timestamp": "2026-11-28T09:52:41.947Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T03:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T03",
-        "pixelDiffPercent": 0.08
-      }
-    },
-    {
-      "eventId": "evt-1795859561834-b4b5",
-      "timestamp": "2026-11-28T09:52:41.834Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T02:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T02",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859561623-5d96",
-      "timestamp": "2026-11-28T09:52:41.623Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795859561473-b854",
-      "timestamp": "2026-11-28T09:52:41.473Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T04:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T04",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859549207-201a",
-      "timestamp": "2026-11-28T09:52:29.207Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T11:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T11",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859549026-57a5",
-      "timestamp": "2026-11-28T09:52:29.026Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T12:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T12",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859542480-0f41",
-      "timestamp": "2026-11-28T09:52:22.480Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T10:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T10",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859542476-46bf",
-      "timestamp": "2026-11-28T09:52:22.476Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T09:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T09",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859534334-6d38",
-      "timestamp": "2026-11-28T09:52:14.334Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T08:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T08",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859534119-1335",
-      "timestamp": "2026-11-28T09:52:14.119Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T12:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T12",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859534096-4071",
-      "timestamp": "2026-11-28T09:52:14.096Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T12:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T12",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859533979-a2d4",
-      "timestamp": "2026-11-28T09:52:13.979Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T11:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T11",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859533911-471a",
-      "timestamp": "2026-11-28T09:52:13.911Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T11:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T11",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859533793-7b93",
-      "timestamp": "2026-11-28T09:52:13.794Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T10:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T10",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859533783-3a18",
-      "timestamp": "2026-11-28T09:52:13.783Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T07:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T07",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859533664-9611",
-      "timestamp": "2026-11-28T09:52:13.664Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T09:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T09",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859533568-da94",
-      "timestamp": "2026-11-28T09:52:13.568Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T09:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T09",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859533448-bc18",
-      "timestamp": "2026-11-28T09:52:13.448Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T08:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T08",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859533348-3983",
-      "timestamp": "2026-11-28T09:52:13.349Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T07:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T07",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859533247-3d8d",
-      "timestamp": "2026-11-28T09:52:13.247Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T06:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T06",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859533206-87f6",
-      "timestamp": "2026-11-28T09:52:13.206Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T06:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T06",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859533146-e623",
-      "timestamp": "2026-11-28T09:52:13.146Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T05:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T05",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859533142-db06",
-      "timestamp": "2026-11-28T09:52:13.142Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T05:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T05",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859533138-71fa",
-      "timestamp": "2026-11-28T09:52:13.138Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T05:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T05",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859532901-d9f7",
-      "timestamp": "2026-11-28T09:52:12.901Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T05:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T05",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859532799-dacb",
-      "timestamp": "2026-11-28T09:52:12.799Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T04:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T04",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859532700-3df4",
-      "timestamp": "2026-11-28T09:52:12.700Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T03:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T03",
-        "pixelDiffPercent": 0.08
-      }
-    },
-    {
-      "eventId": "evt-1795859532599-90f8",
-      "timestamp": "2026-11-28T09:52:12.599Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T02:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T02",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859532399-abf8",
-      "timestamp": "2026-11-28T09:52:12.399Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T04:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T04",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859532277-9f91",
-      "timestamp": "2026-11-28T09:52:12.278Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T03:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T03",
-        "pixelDiffPercent": 0.08
-      }
-    },
-    {
-      "eventId": "evt-1795859532206-61e1",
-      "timestamp": "2026-11-28T09:52:12.206Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795859532109-afda",
-      "timestamp": "2026-11-28T09:52:12.109Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T02:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T02",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859532089-f0ae",
-      "timestamp": "2026-11-28T09:52:12.089Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795859532049-96bd",
-      "timestamp": "2026-11-28T09:52:12.049Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795859532039-930b",
-      "timestamp": "2026-11-28T09:52:12.040Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795859532029-9fe3",
-      "timestamp": "2026-11-28T09:52:12.029Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795859531177-3c4f",
-      "timestamp": "2026-11-28T09:52:11.177Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795859530145-d117",
-      "timestamp": "2026-11-28T09:52:10.145Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795859468066-ceee",
-      "timestamp": "2026-11-28T09:51:08.066Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T08:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T08",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859467949-cd4d",
-      "timestamp": "2026-11-28T09:51:07.949Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T07:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T07",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859467827-c8c0",
-      "timestamp": "2026-11-28T09:51:07.827Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T06:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T06",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859467709-f3c1",
-      "timestamp": "2026-11-28T09:51:07.709Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T05:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T05",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859467582-d1dc",
-      "timestamp": "2026-11-28T09:51:07.582Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T04:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T04",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859467464-8735",
-      "timestamp": "2026-11-28T09:51:07.464Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T03:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T03",
-        "pixelDiffPercent": 0.08
-      }
-    },
-    {
-      "eventId": "evt-1795859462734-a4fc",
-      "timestamp": "2026-11-28T09:51:02.734Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795859462632-f9e0",
-      "timestamp": "2026-11-28T09:51:02.632Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T02:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T02",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859457748-2fc2",
-      "timestamp": "2026-11-28T09:50:57.748Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:www.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 63.89
-      }
-    },
-    {
-      "eventId": "evt-1795859452452-b0a1",
-      "timestamp": "2026-11-28T09:50:52.452Z",
+      "eventId": "evt-1795861860808-5a46",
+      "timestamp": "2026-11-28T10:31:00.808Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "MCP_TOOL_INVOKED",
       "target": "ping",
@@ -3575,22 +2394,8 @@
       }
     },
     {
-      "eventId": "evt-1795859452304-0422",
-      "timestamp": "2026-11-28T09:50:52.304Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "MCP_TOOL_INVOKED",
-      "target": "initialize",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "mcp",
-      "metadata": {
-        "method": "initialize",
-        "target": "initialize",
-        "authMode": "same-origin-studio"
-      }
-    },
-    {
-      "eventId": "evt-1795859452299-aa77",
-      "timestamp": "2026-11-28T09:50:52.299Z",
+      "eventId": "evt-1795861860716-a5b0",
+      "timestamp": "2026-11-28T10:31:00.716Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "MCP_TOOL_INVOKED",
       "target": "manage_environment",
@@ -3603,112 +2408,106 @@
       }
     },
     {
-      "eventId": "evt-1795859447444-eade",
-      "timestamp": "2026-11-28T09:50:47.444Z",
+      "eventId": "evt-1795861860705-1f28",
+      "timestamp": "2026-11-28T10:31:00.705Z",
       "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T08:apac.prod.staging",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "initialize",
       "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
+      "source": "mcp",
       "metadata": {
-        "testId": "T08",
-        "pixelDiffPercent": 0
+        "method": "initialize",
+        "target": "initialize",
+        "authMode": "same-origin-studio"
       }
     },
     {
-      "eventId": "evt-1795859447328-5f0a",
-      "timestamp": "2026-11-28T09:50:47.328Z",
+      "eventId": "evt-1795861840337-7100",
+      "timestamp": "2026-11-28T10:30:40.337Z",
       "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T07:apac.prod.staging",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "ping",
       "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
+      "source": "mcp",
       "metadata": {
-        "testId": "T07",
-        "pixelDiffPercent": 0
+        "method": "ping",
+        "target": "ping",
+        "authMode": "same-origin-studio"
       }
     },
     {
-      "eventId": "evt-1795859447210-138f",
-      "timestamp": "2026-11-28T09:50:47.210Z",
+      "eventId": "evt-1795861840197-ea30",
+      "timestamp": "2026-11-28T10:30:40.197Z",
       "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T06:apac.prod.staging",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "initialize",
       "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
+      "source": "mcp",
       "metadata": {
-        "testId": "T06",
-        "pixelDiffPercent": 0
+        "method": "initialize",
+        "target": "initialize",
+        "authMode": "same-origin-studio"
       }
     },
     {
-      "eventId": "evt-1795859447092-55f8",
-      "timestamp": "2026-11-28T09:50:47.093Z",
+      "eventId": "evt-1795861840192-3307",
+      "timestamp": "2026-11-28T10:30:40.192Z",
       "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T05:apac.prod.staging",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "manage_environment",
       "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
+      "source": "mcp",
       "metadata": {
-        "testId": "T05",
-        "pixelDiffPercent": 0
+        "method": "tools/call",
+        "target": "manage_environment",
+        "authMode": "same-origin-studio"
       }
     },
     {
-      "eventId": "evt-1795859446973-fb0b",
-      "timestamp": "2026-11-28T09:50:46.973Z",
+      "eventId": "evt-1795861827266-6e0b",
+      "timestamp": "2026-11-28T10:30:27.266Z",
       "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T04:apac.prod.staging",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "ping",
       "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
+      "source": "mcp",
       "metadata": {
-        "testId": "T04",
-        "pixelDiffPercent": 0
+        "method": "ping",
+        "target": "ping",
+        "authMode": "same-origin-studio"
       }
     },
     {
-      "eventId": "evt-1795859444370-9ded",
-      "timestamp": "2026-11-28T09:50:44.370Z",
+      "eventId": "evt-1795861827175-ec82",
+      "timestamp": "2026-11-28T10:30:27.175Z",
       "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T03:apac.prod.staging",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "manage_environment",
       "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
+      "source": "mcp",
       "metadata": {
-        "testId": "T03",
-        "pixelDiffPercent": 12.55
+        "method": "tools/call",
+        "target": "manage_environment",
+        "authMode": "same-origin-studio"
       }
     },
     {
-      "eventId": "evt-1795859444255-42e0",
-      "timestamp": "2026-11-28T09:50:44.255Z",
+      "eventId": "evt-1795861827169-0749",
+      "timestamp": "2026-11-28T10:30:27.169Z",
       "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T02:apac.prod.staging",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "initialize",
       "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
+      "source": "mcp",
       "metadata": {
-        "testId": "T02",
-        "pixelDiffPercent": 0
+        "method": "initialize",
+        "target": "initialize",
+        "authMode": "same-origin-studio"
       }
     },
     {
-      "eventId": "evt-1795859444140-d9b5",
-      "timestamp": "2026-11-28T09:50:44.141Z",
-      "email": "user-tcchhlxprfng@salesforce.com",
-      "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T01:apac.prod.staging",
-      "actor": "user-tcchhlxprfng@salesforce.com",
-      "source": "rest-api",
-      "metadata": {
-        "testId": "T01",
-        "pixelDiffPercent": 0
-      }
-    },
-    {
-      "eventId": "evt-1795859432180-b3df",
-      "timestamp": "2026-11-28T09:50:32.180Z",
+      "eventId": "evt-1795861825888-4071",
+      "timestamp": "2026-11-28T10:30:25.888Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T08:www.prod.staging",
@@ -3720,8 +2519,8 @@
       }
     },
     {
-      "eventId": "evt-1795859432022-8db3",
-      "timestamp": "2026-11-28T09:50:32.022Z",
+      "eventId": "evt-1795861825789-7fee",
+      "timestamp": "2026-11-28T10:30:25.789Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T07:www.prod.staging",
@@ -3733,8 +2532,8 @@
       }
     },
     {
-      "eventId": "evt-1795859431879-c44b",
-      "timestamp": "2026-11-28T09:50:31.879Z",
+      "eventId": "evt-1795861825678-066d",
+      "timestamp": "2026-11-28T10:30:25.678Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T06:www.prod.staging",
@@ -3746,8 +2545,8 @@
       }
     },
     {
-      "eventId": "evt-1795859431745-ff60",
-      "timestamp": "2026-11-28T09:50:31.745Z",
+      "eventId": "evt-1795861825573-9cfd",
+      "timestamp": "2026-11-28T10:30:25.573Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T05:www.prod.staging",
@@ -3759,8 +2558,8 @@
       }
     },
     {
-      "eventId": "evt-1795859431580-39df",
-      "timestamp": "2026-11-28T09:50:31.580Z",
+      "eventId": "evt-1795861825474-0877",
+      "timestamp": "2026-11-28T10:30:25.474Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T04:www.prod.staging",
@@ -3772,8 +2571,154 @@
       }
     },
     {
-      "eventId": "evt-1795859431088-df13",
-      "timestamp": "2026-11-28T09:50:31.088Z",
+      "eventId": "evt-1795861825366-afd8",
+      "timestamp": "2026-11-28T10:30:25.366Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T03:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T03",
+        "pixelDiffPercent": 0.08
+      }
+    },
+    {
+      "eventId": "evt-1795861825254-9ebe",
+      "timestamp": "2026-11-28T10:30:25.254Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T02:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T02",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861824692-77e9",
+      "timestamp": "2026-11-28T10:30:24.692Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795861824368-32eb",
+      "timestamp": "2026-11-28T10:30:24.368Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "ping",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "ping",
+        "target": "ping",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795861824274-53a1",
+      "timestamp": "2026-11-28T10:30:24.274Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "manage_environment",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "tools/call",
+        "target": "manage_environment",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795861824264-d8a6",
+      "timestamp": "2026-11-28T10:30:24.265Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "initialize",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "initialize",
+        "target": "initialize",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795861403409-ea96",
+      "timestamp": "2026-11-28T10:23:23.410Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T08:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T08",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861403309-8b68",
+      "timestamp": "2026-11-28T10:23:23.309Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T07:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T07",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861403251-b9b7",
+      "timestamp": "2026-11-28T10:23:23.251Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T06:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T06",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861403189-969c",
+      "timestamp": "2026-11-28T10:23:23.189Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T05:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T05",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861403133-8a1c",
+      "timestamp": "2026-11-28T10:23:23.133Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T04:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T04",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861403076-a16e",
+      "timestamp": "2026-11-28T10:23:23.076Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T03:www.prod.staging",
@@ -3785,8 +2730,8 @@
       }
     },
     {
-      "eventId": "evt-1795859430952-ce28",
-      "timestamp": "2026-11-28T09:50:30.952Z",
+      "eventId": "evt-1795861402889-cb46",
+      "timestamp": "2026-11-28T10:23:22.889Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T02:www.prod.staging",
@@ -3798,8 +2743,8 @@
       }
     },
     {
-      "eventId": "evt-1795859418983-d241",
-      "timestamp": "2026-11-28T09:50:18.983Z",
+      "eventId": "evt-1795861402296-d873",
+      "timestamp": "2026-11-28T10:23:22.296Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T01:www.prod.staging",
@@ -3811,8 +2756,8 @@
       }
     },
     {
-      "eventId": "evt-1795859418974-1631",
-      "timestamp": "2026-11-28T09:50:18.974Z",
+      "eventId": "evt-1795861402251-adca",
+      "timestamp": "2026-11-28T10:23:22.252Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
       "target": "T01:www.prod.staging",
@@ -3824,11 +2769,105 @@
       }
     },
     {
-      "eventId": "evt-1795859360634-1f04",
-      "timestamp": "2026-11-28T09:49:20.634Z",
+      "eventId": "evt-1795861260380-8b73",
+      "timestamp": "2026-11-28T10:21:00.380Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "ping",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "ping",
+        "target": "ping",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795861260269-6c04",
+      "timestamp": "2026-11-28T10:21:00.269Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "manage_environment",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "tools/call",
+        "target": "manage_environment",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795861260263-3722",
+      "timestamp": "2026-11-28T10:21:00.263Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "initialize",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "initialize",
+        "target": "initialize",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795861253016-32f1",
+      "timestamp": "2026-11-28T10:20:53.016Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T08:americas.prod.staging",
+      "target": "T12:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T12",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861252889-23ab",
+      "timestamp": "2026-11-28T10:20:52.889Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T11:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T11",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861252770-ef35",
+      "timestamp": "2026-11-28T10:20:52.770Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T10:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T10",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861252659-b5cd",
+      "timestamp": "2026-11-28T10:20:52.659Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T09:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T09",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861252546-df76",
+      "timestamp": "2026-11-28T10:20:52.546Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T08:www.prod.staging",
       "actor": "user-tcchhlxprfng@salesforce.com",
       "source": "rest-api",
       "metadata": {
@@ -3837,11 +2876,11 @@
       }
     },
     {
-      "eventId": "evt-1795859360330-3fc2",
-      "timestamp": "2026-11-28T09:49:20.330Z",
+      "eventId": "evt-1795861252429-eb5a",
+      "timestamp": "2026-11-28T10:20:52.429Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T07:americas.prod.staging",
+      "target": "T07:www.prod.staging",
       "actor": "user-tcchhlxprfng@salesforce.com",
       "source": "rest-api",
       "metadata": {
@@ -3850,11 +2889,24 @@
       }
     },
     {
-      "eventId": "evt-1795859360166-c191",
-      "timestamp": "2026-11-28T09:49:20.166Z",
+      "eventId": "evt-1795861252313-de55",
+      "timestamp": "2026-11-28T10:20:52.313Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T05:americas.prod.staging",
+      "target": "T06:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T06",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861252177-8c22",
+      "timestamp": "2026-11-28T10:20:52.177Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T05:www.prod.staging",
       "actor": "user-tcchhlxprfng@salesforce.com",
       "source": "rest-api",
       "metadata": {
@@ -3863,37 +2915,128 @@
       }
     },
     {
-      "eventId": "evt-1795859359954-76be",
-      "timestamp": "2026-11-28T09:49:19.954Z",
+      "eventId": "evt-1795861252063-8c58",
+      "timestamp": "2026-11-28T10:20:52.063Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T08:americas.prod.staging",
+      "target": "T04:www.prod.staging",
       "actor": "user-tcchhlxprfng@salesforce.com",
       "source": "rest-api",
       "metadata": {
-        "testId": "T08",
+        "testId": "T04",
         "pixelDiffPercent": 0
       }
     },
     {
-      "eventId": "evt-1795859359927-ae62",
-      "timestamp": "2026-11-28T09:49:19.927Z",
+      "eventId": "evt-1795861251953-3617",
+      "timestamp": "2026-11-28T10:20:51.953Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T08:americas.prod.staging",
+      "target": "T03:www.prod.staging",
       "actor": "user-tcchhlxprfng@salesforce.com",
       "source": "rest-api",
       "metadata": {
-        "testId": "T08",
+        "testId": "T03",
+        "pixelDiffPercent": 0.08
+      }
+    },
+    {
+      "eventId": "evt-1795861251902-8140",
+      "timestamp": "2026-11-28T10:20:51.902Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T03:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T03",
+        "pixelDiffPercent": 0.08
+      }
+    },
+    {
+      "eventId": "evt-1795861251787-e8c5",
+      "timestamp": "2026-11-28T10:20:51.787Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T02:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T02",
         "pixelDiffPercent": 0
       }
     },
     {
-      "eventId": "evt-1795859359824-1784",
-      "timestamp": "2026-11-28T09:49:19.825Z",
+      "eventId": "evt-1795861251574-d2cb",
+      "timestamp": "2026-11-28T10:20:51.574Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T07:americas.prod.staging",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795861234177-789b",
+      "timestamp": "2026-11-28T10:20:34.177Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T11:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T11",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861232514-dd39",
+      "timestamp": "2026-11-28T10:20:32.515Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T12:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T12",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861227863-bdf4",
+      "timestamp": "2026-11-28T10:20:27.864Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T09:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T09",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861227400-12b2",
+      "timestamp": "2026-11-28T10:20:27.400Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T10:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T10",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861220115-302c",
+      "timestamp": "2026-11-28T10:20:20.115Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T07:www.prod.staging",
       "actor": "user-tcchhlxprfng@salesforce.com",
       "source": "rest-api",
       "metadata": {
@@ -3902,11 +3045,24 @@
       }
     },
     {
-      "eventId": "evt-1795859359718-50ed",
-      "timestamp": "2026-11-28T09:49:19.718Z",
+      "eventId": "evt-1795861220056-d1b5",
+      "timestamp": "2026-11-28T10:20:20.056Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T06:americas.prod.staging",
+      "target": "T08:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T08",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861219822-d148",
+      "timestamp": "2026-11-28T10:20:19.822Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T06:www.prod.staging",
       "actor": "user-tcchhlxprfng@salesforce.com",
       "source": "rest-api",
       "metadata": {
@@ -3915,11 +3071,180 @@
       }
     },
     {
-      "eventId": "evt-1795859359713-f6ef",
-      "timestamp": "2026-11-28T09:49:19.714Z",
+      "eventId": "evt-1795861218150-2da8",
+      "timestamp": "2026-11-28T10:20:18.150Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T06:americas.prod.staging",
+      "target": "T05:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T05",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861217962-9bc0",
+      "timestamp": "2026-11-28T10:20:17.963Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T12:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T12",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861217936-3fe5",
+      "timestamp": "2026-11-28T10:20:17.936Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T12:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T12",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861217832-c032",
+      "timestamp": "2026-11-28T10:20:17.832Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T11:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T11",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861217732-43ee",
+      "timestamp": "2026-11-28T10:20:17.732Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T10:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T10",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861217628-8994",
+      "timestamp": "2026-11-28T10:20:17.628Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T09:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T09",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861217576-2bbe",
+      "timestamp": "2026-11-28T10:20:17.576Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T02:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T02",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861217523-ac9b",
+      "timestamp": "2026-11-28T10:20:17.523Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T08:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T08",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861217483-a521",
+      "timestamp": "2026-11-28T10:20:17.483Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T03:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T03",
+        "pixelDiffPercent": 0.08
+      }
+    },
+    {
+      "eventId": "evt-1795861217421-63c9",
+      "timestamp": "2026-11-28T10:20:17.421Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T07:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T07",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861217306-12d8",
+      "timestamp": "2026-11-28T10:20:17.307Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T07:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T07",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861217244-616f",
+      "timestamp": "2026-11-28T10:20:17.245Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T07:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T07",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861217207-9b3d",
+      "timestamp": "2026-11-28T10:20:17.207Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T04:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T04",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861217126-c1b0",
+      "timestamp": "2026-11-28T10:20:17.126Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T06:www.prod.staging",
       "actor": "user-tcchhlxprfng@salesforce.com",
       "source": "rest-api",
       "metadata": {
@@ -3928,11 +3253,24 @@
       }
     },
     {
-      "eventId": "evt-1795859359495-1847",
-      "timestamp": "2026-11-28T09:49:19.495Z",
+      "eventId": "evt-1795861217110-7e30",
+      "timestamp": "2026-11-28T10:20:17.110Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T05:americas.prod.staging",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795861217018-39dc",
+      "timestamp": "2026-11-28T10:20:17.018Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T05:www.prod.staging",
       "actor": "user-tcchhlxprfng@salesforce.com",
       "source": "rest-api",
       "metadata": {
@@ -3941,11 +3279,11 @@
       }
     },
     {
-      "eventId": "evt-1795859359434-d4f8",
-      "timestamp": "2026-11-28T09:49:19.434Z",
+      "eventId": "evt-1795861216892-4b12",
+      "timestamp": "2026-11-28T10:20:16.892Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T05:americas.prod.staging",
+      "target": "T05:www.prod.staging",
       "actor": "user-tcchhlxprfng@salesforce.com",
       "source": "rest-api",
       "metadata": {
@@ -3954,11 +3292,24 @@
       }
     },
     {
-      "eventId": "evt-1795859359333-49e7",
-      "timestamp": "2026-11-28T09:49:19.333Z",
+      "eventId": "evt-1795861216798-9e43",
+      "timestamp": "2026-11-28T10:20:16.798Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T04:americas.prod.staging",
+      "target": "T05:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T05",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861216686-8c1c",
+      "timestamp": "2026-11-28T10:20:16.686Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T04:www.prod.staging",
       "actor": "user-tcchhlxprfng@salesforce.com",
       "source": "rest-api",
       "metadata": {
@@ -3967,16 +3318,716 @@
       }
     },
     {
-      "eventId": "evt-1795859359178-209d",
-      "timestamp": "2026-11-28T09:49:19.178Z",
+      "eventId": "evt-1795861216547-bdbc",
+      "timestamp": "2026-11-28T10:20:16.547Z",
       "email": "user-tcchhlxprfng@salesforce.com",
       "action": "VISUAL_JUDGE_INVOKED",
-      "target": "T04:americas.prod.staging",
+      "target": "T02:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T02",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861216353-f6b6",
+      "timestamp": "2026-11-28T10:20:16.353Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795861216249-9cad",
+      "timestamp": "2026-11-28T10:20:16.249Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T03:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T03",
+        "pixelDiffPercent": 0.08
+      }
+    },
+    {
+      "eventId": "evt-1795861215628-0ac7",
+      "timestamp": "2026-11-28T10:20:15.628Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T12:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T12",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861215519-c86b",
+      "timestamp": "2026-11-28T10:20:15.519Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T11:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T11",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861215408-06e4",
+      "timestamp": "2026-11-28T10:20:15.408Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T10:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T10",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861215290-31f7",
+      "timestamp": "2026-11-28T10:20:15.291Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T09:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T09",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861215186-26b8",
+      "timestamp": "2026-11-28T10:20:15.186Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T08:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T08",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861215076-fa70",
+      "timestamp": "2026-11-28T10:20:15.076Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T07:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T07",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861214961-1e61",
+      "timestamp": "2026-11-28T10:20:14.961Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T06:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T06",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861214848-c28e",
+      "timestamp": "2026-11-28T10:20:14.848Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T05:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T05",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861214740-6dfa",
+      "timestamp": "2026-11-28T10:20:14.740Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T04:www.prod.staging",
       "actor": "user-tcchhlxprfng@salesforce.com",
       "source": "rest-api",
       "metadata": {
         "testId": "T04",
         "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861214630-6af0",
+      "timestamp": "2026-11-28T10:20:14.630Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T02:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T02",
+        "pixelDiffPercent": 0
+      }
+    },
+    {
+      "eventId": "evt-1795861214389-0b04",
+      "timestamp": "2026-11-28T10:20:14.389Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T01:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T01",
+        "pixelDiffPercent": 63.89
+      }
+    },
+    {
+      "eventId": "evt-1795861214281-1c51",
+      "timestamp": "2026-11-28T10:20:14.281Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "VISUAL_JUDGE_INVOKED",
+      "target": "T03:www.prod.staging",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "rest-api",
+      "metadata": {
+        "testId": "T03",
+        "pixelDiffPercent": 0.08
+      }
+    },
+    {
+      "eventId": "evt-1795861116479-60d3",
+      "timestamp": "2026-11-28T10:18:36.479Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "ping",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "ping",
+        "target": "ping",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795861116445-756c",
+      "timestamp": "2026-11-28T10:18:36.449Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "manage_environment",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "tools/call",
+        "target": "manage_environment",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795861116373-3fc1",
+      "timestamp": "2026-11-28T10:18:36.374Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "initialize",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "initialize",
+        "target": "initialize",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795861111665-1af3",
+      "timestamp": "2026-11-28T10:18:31.665Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "ping",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "ping",
+        "target": "ping",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795861111625-eb73",
+      "timestamp": "2026-11-28T10:18:31.625Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "manage_environment",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "tools/call",
+        "target": "manage_environment",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795861111559-014a",
+      "timestamp": "2026-11-28T10:18:31.559Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "initialize",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "initialize",
+        "target": "initialize",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795861107325-8dde",
+      "timestamp": "2026-11-28T10:18:27.325Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "ping",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "ping",
+        "target": "ping",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795861107285-51f8",
+      "timestamp": "2026-11-28T10:18:27.285Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "manage_environment",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "tools/call",
+        "target": "manage_environment",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795861107221-a459",
+      "timestamp": "2026-11-28T10:18:27.221Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "initialize",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "initialize",
+        "target": "initialize",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795861105225-960b",
+      "timestamp": "2026-11-28T10:18:25.225Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "ping",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "ping",
+        "target": "ping",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795861105188-154f",
+      "timestamp": "2026-11-28T10:18:25.188Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "manage_environment",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "tools/call",
+        "target": "manage_environment",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795861105123-986f",
+      "timestamp": "2026-11-28T10:18:25.123Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "initialize",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "initialize",
+        "target": "initialize",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795861074709-36b4",
+      "timestamp": "2026-11-28T10:17:54.709Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "ping",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "ping",
+        "target": "ping",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795861074665-83c6",
+      "timestamp": "2026-11-28T10:17:54.665Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "manage_environment",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "tools/call",
+        "target": "manage_environment",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795861074600-d772",
+      "timestamp": "2026-11-28T10:17:54.600Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "initialize",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "initialize",
+        "target": "initialize",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795861073180-8c21",
+      "timestamp": "2026-11-28T10:17:53.180Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "ping",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "ping",
+        "target": "ping",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795861073132-d9cd",
+      "timestamp": "2026-11-28T10:17:53.133Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "manage_environment",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "tools/call",
+        "target": "manage_environment",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795861073072-fb51",
+      "timestamp": "2026-11-28T10:17:53.072Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "initialize",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "initialize",
+        "target": "initialize",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795860759664-198d",
+      "timestamp": "2026-11-28T10:12:39.664Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "ping",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "ping",
+        "target": "ping",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795860759623-51c3",
+      "timestamp": "2026-11-28T10:12:39.623Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "manage_environment",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "tools/call",
+        "target": "manage_environment",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795860759558-24c8",
+      "timestamp": "2026-11-28T10:12:39.558Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "initialize",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "initialize",
+        "target": "initialize",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795860758137-612f",
+      "timestamp": "2026-11-28T10:12:38.137Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "ping",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "ping",
+        "target": "ping",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795860758103-6090",
+      "timestamp": "2026-11-28T10:12:38.104Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "manage_environment",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "tools/call",
+        "target": "manage_environment",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795860758037-c6cd",
+      "timestamp": "2026-11-28T10:12:38.037Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "initialize",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "initialize",
+        "target": "initialize",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795860752085-5eae",
+      "timestamp": "2026-11-28T10:12:32.085Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "ping",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "ping",
+        "target": "ping",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795860752040-506b",
+      "timestamp": "2026-11-28T10:12:32.041Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "manage_environment",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "tools/call",
+        "target": "manage_environment",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795860751979-fe0e",
+      "timestamp": "2026-11-28T10:12:31.979Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "initialize",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "initialize",
+        "target": "initialize",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795860748621-af3b",
+      "timestamp": "2026-11-28T10:12:28.621Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "ping",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "ping",
+        "target": "ping",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795860748584-f460",
+      "timestamp": "2026-11-28T10:12:28.585Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "manage_environment",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "tools/call",
+        "target": "manage_environment",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795860748514-b269",
+      "timestamp": "2026-11-28T10:12:28.514Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "initialize",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "initialize",
+        "target": "initialize",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795860743818-3800",
+      "timestamp": "2026-11-28T10:12:23.818Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "ping",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "ping",
+        "target": "ping",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795860743776-fef4",
+      "timestamp": "2026-11-28T10:12:23.777Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "manage_environment",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "tools/call",
+        "target": "manage_environment",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795860743714-d6c8",
+      "timestamp": "2026-11-28T10:12:23.714Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "initialize",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "initialize",
+        "target": "initialize",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795860687354-35a6",
+      "timestamp": "2026-11-28T10:11:27.354Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "ping",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "ping",
+        "target": "ping",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795860687311-feda",
+      "timestamp": "2026-11-28T10:11:27.311Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "manage_environment",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "tools/call",
+        "target": "manage_environment",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795860687250-5cd5",
+      "timestamp": "2026-11-28T10:11:27.250Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "initialize",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "initialize",
+        "target": "initialize",
+        "authMode": "same-origin-studio"
+      }
+    },
+    {
+      "eventId": "evt-1795860685622-0c85",
+      "timestamp": "2026-11-28T10:11:25.622Z",
+      "email": "user-tcchhlxprfng@salesforce.com",
+      "action": "MCP_TOOL_INVOKED",
+      "target": "ping",
+      "actor": "user-tcchhlxprfng@salesforce.com",
+      "source": "mcp",
+      "metadata": {
+        "method": "ping",
+        "target": "ping",
+        "authMode": "same-origin-studio"
       }
     }
   ]
