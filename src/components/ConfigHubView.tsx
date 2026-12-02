@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import { Globe, ShieldCheck, Sliders } from 'lucide-react';
 import { AcceptedRule, AppConfig } from '../engine/types';
 import { TestCaseDefinition } from '../config/template.config';
@@ -16,11 +17,16 @@ export interface ConfigHubViewProps {
   suitesByAppId: Record<string, TestCaseDefinition[]>;
   onSelectApp: (appId: string) => void;
   onCreateProperty: (app: AppConfig) => void;
+  onCloneProperty?: (sourceAppId: string) => void;
   onSaveProperty: (app: AppConfig) => void;
   onDeleteProperty: (appId: string) => void;
   onRestoreDefaultProperties?: () => void;
   onSaveSuite: (appId: string, suite: TestCaseDefinition[]) => void;
   onOpenSynthetics: () => void;
+  onOpenCompare?: (appId?: string) => void;
+  onRunLiveGate?: (appId: string) => void;
+  onInspectCheckInWorkbench?: (appId: string, testId: string) => void;
+  onCompareEnvironmentInWorkbench?: (appId: string, envId: string) => void;
   // Policies props
   acceptedRules: AcceptedRule[];
   acceptedCookies: string[];
@@ -30,6 +36,7 @@ export interface ConfigHubViewProps {
   onToggleIgnoreAccepted: () => void;
   onToggleRuleEnabled: (id: string) => void;
   onDeleteRule: (id: string) => void;
+  onCloneRule?: (id: string) => void;
   onAddHeaderRule: (field: string, note?: string) => void;
   onAddCookiePolicy: (name: string) => void;
   onRemoveCookiePolicy: (name: string) => void;
@@ -46,11 +53,16 @@ export const ConfigHubView: React.FC<ConfigHubViewProps> = ({
   suitesByAppId,
   onSelectApp,
   onCreateProperty,
+  onCloneProperty,
   onSaveProperty,
   onDeleteProperty,
   onRestoreDefaultProperties,
   onSaveSuite,
   onOpenSynthetics,
+  onOpenCompare,
+  onRunLiveGate,
+  onInspectCheckInWorkbench,
+  onCompareEnvironmentInWorkbench,
   acceptedRules,
   acceptedCookies,
   acceptedVisualTests,
@@ -59,6 +71,7 @@ export const ConfigHubView: React.FC<ConfigHubViewProps> = ({
   onToggleIgnoreAccepted,
   onToggleRuleEnabled,
   onDeleteRule,
+  onCloneRule,
   onAddHeaderRule,
   onAddCookiePolicy,
   onRemoveCookiePolicy,
@@ -100,13 +113,13 @@ export const ConfigHubView: React.FC<ConfigHubViewProps> = ({
       data-testid="config-hub-view"
       className="flex flex-col flex-1 min-w-0 lg:h-screen lg:overflow-hidden"
     >
-      {/* Condensed 38px Single-Level Flattened Config Bar */}
-      <div className="shrink-0 border-b border-border bg-card px-3">
-        <div className="flex h-9.5 flex-wrap items-center justify-between gap-3">
+      {/* Translucent Studio Config Bar */}
+      <div className="shrink-0 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)]/80 backdrop-blur-xl px-4">
+        <div className="flex h-10 flex-wrap items-center justify-between gap-3">
           <div
             role="tablist"
             aria-label="Configuration sections"
-            className="flex items-center gap-4 h-full"
+            className="flex items-center gap-6 h-full"
           >
             <button
               type="button"
@@ -114,21 +127,23 @@ export const ConfigHubView: React.FC<ConfigHubViewProps> = ({
               aria-selected={activeTab === 'checks'}
               data-testid="config-tab-suite"
               onClick={() => setActiveTab('checks')}
-              className={`relative inline-flex h-9.5 items-center gap-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              className={`relative inline-flex h-10 items-center gap-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 activeTab === 'checks'
                   ? 'font-semibold text-foreground'
                   : 'font-medium text-muted-foreground hover:text-foreground'
               }`}
             >
               <Sliders className="h-3.5 w-3.5 text-primary" />
-              <span>1. Pages &amp; Checks</span>
+              <span>1. Pages to Check</span>
               <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
                 {activeChecksCount}
               </span>
               {activeTab === 'checks' && (
-                <span
+                <motion.span
+                  layoutId="config-tab-line"
+                  transition={{ type: 'spring', stiffness: 480, damping: 36 }}
                   aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 h-0.5 bg-primary"
+                  className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-primary"
                 />
               )}
             </button>
@@ -139,21 +154,23 @@ export const ConfigHubView: React.FC<ConfigHubViewProps> = ({
               aria-selected={activeTab === 'envs'}
               data-testid="setup-tab-envs"
               onClick={() => setActiveTab('envs')}
-              className={`relative inline-flex h-9.5 items-center gap-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              className={`relative inline-flex h-10 items-center gap-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 activeTab === 'envs'
                   ? 'font-semibold text-foreground'
                   : 'font-medium text-muted-foreground hover:text-foreground'
               }`}
             >
               <Globe className="h-3.5 w-3.5 text-primary" />
-              <span>2. Environments &amp; Routing (URL / Header / Edge)</span>
+              <span>2. Environments</span>
               <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
                 {activeEnvsCount}
               </span>
               {activeTab === 'envs' && (
-                <span
+                <motion.span
+                  layoutId="config-tab-line"
+                  transition={{ type: 'spring', stiffness: 480, damping: 36 }}
                   aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 h-0.5 bg-primary"
+                  className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-primary"
                 />
               )}
             </button>
@@ -164,21 +181,23 @@ export const ConfigHubView: React.FC<ConfigHubViewProps> = ({
               aria-selected={activeTab === 'policies'}
               data-testid="config-tab-policies"
               onClick={() => setActiveTab('policies')}
-              className={`relative inline-flex h-9.5 items-center gap-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              className={`relative inline-flex h-10 items-center gap-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 activeTab === 'policies'
                   ? 'font-semibold text-foreground'
                   : 'font-medium text-muted-foreground hover:text-foreground'
               }`}
             >
               <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-              <span>3. Accepted Diff Rules</span>
+              <span>3. Ignored Changes</span>
               <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
                 {totalPolicies}
               </span>
               {activeTab === 'policies' && (
-                <span
+                <motion.span
+                  layoutId="config-tab-line"
+                  transition={{ type: 'spring', stiffness: 480, damping: 36 }}
                   aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 h-0.5 bg-primary"
+                  className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-primary"
                 />
               )}
             </button>
@@ -203,12 +222,14 @@ export const ConfigHubView: React.FC<ConfigHubViewProps> = ({
           onToggleIgnoreAccepted={onToggleIgnoreAccepted}
           onToggleRuleEnabled={onToggleRuleEnabled}
           onDeleteRule={onDeleteRule}
+          onCloneRule={onCloneRule}
           onAddHeaderRule={onAddHeaderRule}
           onAddCookiePolicy={onAddCookiePolicy}
           onRemoveCookiePolicy={onRemoveCookiePolicy}
           onRemoveVisualPolicy={onRemoveVisualPolicy}
           onRemoveVisualParamPolicy={onRemoveVisualParamPolicy}
           onResetPolicies={onResetPolicies}
+          onOpenCompare={onOpenCompare ? () => onOpenCompare(activeAppId) : undefined}
         />
       ) : (
         <SetupView
@@ -220,11 +241,16 @@ export const ConfigHubView: React.FC<ConfigHubViewProps> = ({
           hideInnerTabs
           onSelectApp={onSelectApp}
           onCreateProperty={onCreateProperty}
+          onCloneProperty={onCloneProperty}
           onSaveProperty={onSaveProperty}
           onDeleteProperty={onDeleteProperty}
           onRestoreDefaultProperties={onRestoreDefaultProperties}
           onSaveSuite={onSaveSuite}
           onOpenSynthetics={onOpenSynthetics}
+          onOpenCompare={onOpenCompare}
+          onRunLiveGate={onRunLiveGate}
+          onInspectCheckInWorkbench={onInspectCheckInWorkbench}
+          onCompareEnvironmentInWorkbench={onCompareEnvironmentInWorkbench}
         />
       )}
     </div>

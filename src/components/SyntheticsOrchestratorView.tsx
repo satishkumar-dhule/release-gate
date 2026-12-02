@@ -9,6 +9,7 @@ import {
   Download,
   ExternalLink,
   Globe,
+  History,
   Layers,
   Loader2,
   MoreHorizontal,
@@ -26,6 +27,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { toast } from 'sonner';
 import {
   DEFAULT_TEMPLATE_CONFIG,
@@ -117,9 +119,11 @@ export interface SyntheticsOrchestratorViewProps {
   onOpenSetupForProperty: (appId: string) => void;
   onIngestRunsFromSynthetics?: (newRuns: RunRecord[]) => void;
   onRunPropertyGate?: (appId: string) => void;
+  onCloneProperty?: (sourceAppId: string) => void;
   onDeleteProperty?: (appId: string) => void;
   onRestoreDefaultProperties?: () => void;
   onOpenAboutSlides?: () => void;
+  onOpenRunHistory?: (appId?: string, tab?: 'comparisons' | 'runs') => void;
 }
 
 function verdictTextClass(verdict: OverallVerdict): string {
@@ -188,9 +192,11 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
   onOpenSetupForProperty,
   onIngestRunsFromSynthetics,
   onRunPropertyGate,
+  onCloneProperty,
   onDeleteProperty,
   onRestoreDefaultProperties,
   onOpenAboutSlides,
+  onOpenRunHistory,
 }) => {
   const [serverRawInventory, setServerRawInventory] = useState<Record<string, unknown> | null>(null);
   const [syncingScope, setSyncingScope] = useState<string | null>(null);
@@ -945,24 +951,24 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
   return (
     <div
       data-testid="synthetics-orchestrator-view"
-      className="flex flex-1 flex-col min-w-0 min-h-0 lg:h-screen lg:overflow-hidden"
+      className="flex flex-1 flex-col min-w-0 min-h-0 lg:h-screen lg:overflow-hidden bg-background"
     >
-      {/* Condensed 38px 1-Line Workspace Top Bar: Title + Live Metrics + Quick Nav + Actions */}
-      <div className="flex min-h-9.5 shrink-0 flex-wrap items-center justify-between gap-x-2.5 gap-y-1 border-b border-border bg-card px-3 py-1">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
-          <div className="flex items-baseline gap-1.5">
-            <h1 className="font-display text-xs font-semibold tracking-tight text-foreground whitespace-nowrap">
+      {/* Airy Editorial Top Header Bar */}
+      <div className="flex min-h-13 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-[var(--sc-hairline)] px-5 py-2.5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+          <div className="flex items-baseline gap-2">
+            <h1 className="font-display text-sm font-bold tracking-tight text-foreground whitespace-nowrap">
               1. Sites Overview
             </h1>
-            <span className="text-[10px] font-mono text-muted-foreground">
+            <span className="text-[11px] font-mono text-muted-foreground">
               {inventory.awsRegion}
             </span>
           </div>
 
-          <span className="hidden sm:inline text-border/70" aria-hidden="true">|</span>
+          <span className="hidden sm:inline text-[var(--sc-hairline-strong)]" aria-hidden="true">·</span>
 
           {/* Inline Interactive Summary Metrics */}
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] tabular-nums">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs tabular-nums">
             <button
               type="button"
               onClick={() => setVerdictFilter(verdictFilter === 'NO-GO' ? 'ALL' : 'NO-GO')}
@@ -970,18 +976,18 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
             >
               {noGoPropertyCount} Blocked
             </button>
-            <span className="text-muted-foreground">·</span>
+            <span className="text-muted-foreground opacity-50">·</span>
             <span className="text-muted-foreground font-mono">
               {fleetMetrics.review} Review
             </span>
-            <span className="text-muted-foreground">·</span>
+            <span className="text-muted-foreground opacity-50">·</span>
             <span className="text-emerald-700 dark:text-emerald-400 font-mono">
               {fleetMetrics.go} Ready
             </span>
-            <span className="hidden md:inline text-border/70" aria-hidden="true">|</span>
-            <span className="hidden md:inline font-mono text-muted-foreground">
+            <span className="hidden md:inline text-[var(--sc-hairline-strong)]" aria-hidden="true">·</span>
+            <span className="hidden md:inline font-mono text-[11px] text-muted-foreground">
               {inventory.totalProperties} sites · {inventory.totalChecksManaged} checks ·{' '}
-              <span data-testid="synthetics-total-canaries" className="text-foreground font-medium">
+              <span data-testid="synthetics-total-canaries" className="text-foreground font-semibold">
                 {inventory.totalCanaries}
               </span>{' '}
               canaries
@@ -990,11 +996,11 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
         </div>
 
         {/* Actions */}
-        <div className="flex flex-wrap items-center gap-1 shrink-0" ref={moreMenuRef}>
-          {/* Edge Execution PoP Selector for All Site & Canary Runs */}
-          <div className="inline-flex h-7 items-center gap-1 rounded border border-border bg-background px-1.5">
-            <Globe className="h-3 w-3 text-primary shrink-0" />
-            <span className="font-mono text-[9px] font-bold uppercase text-muted-foreground shrink-0">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full" ref={moreMenuRef}>
+          {/* Borderless Soft-Fill Edge Execution PoP Selector */}
+          <div className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] px-3 hover:bg-[var(--sc-surface-hover)] transition-colors">
+            <Globe className="h-3.5 w-3.5 text-primary shrink-0" />
+            <span className="font-mono text-[10px] font-semibold uppercase text-muted-foreground shrink-0">
               PoP
             </span>
             <select
@@ -1013,19 +1019,6 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
             </select>
           </div>
 
-          {onRestoreDefaultProperties &&
-            apps.length < DEFAULT_TEMPLATE_CONFIG.properties.length && (
-              <button
-                type="button"
-                onClick={onRestoreDefaultProperties}
-                data-testid="btn-restore-default-sites"
-                title={`Restore all ${DEFAULT_TEMPLATE_CONFIG.properties.length} default sites`}
-                className="inline-flex h-7 items-center gap-1 rounded border border-border bg-background px-2 text-[11px] font-medium text-foreground hover:bg-muted cursor-pointer whitespace-nowrap"
-              >
-                <RotateCcw className="h-3 w-3 text-primary" />
-                <span>Restore {DEFAULT_TEMPLATE_CONFIG.properties.length} Sites</span>
-              </button>
-            )}
           <button
             type="button"
             disabled={fanningOutScope !== null}
@@ -1037,12 +1030,12 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
             }
             data-testid="btn-fanout-fleet-all"
             title="Re-test Staging & Production across all sites"
-            className="inline-flex h-7 items-center gap-1 rounded border border-border bg-background px-2 text-[11px] font-medium text-foreground hover:bg-muted disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] px-3 text-xs font-medium text-foreground hover:bg-[var(--sc-surface-hover)] disabled:opacity-50 cursor-pointer whitespace-nowrap transition-colors"
           >
             {fanningOutScope === 'fleet-all' ? (
-              <Loader2 className="h-3 w-3 animate-spin text-primary" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
             ) : (
-              <Layers className="h-3 w-3 text-muted-foreground" />
+              <Layers className="h-3.5 w-3.5 text-muted-foreground" />
             )}
             <span>Test All</span>
           </button>
@@ -1059,12 +1052,12 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
               }
               data-testid="btn-fanout-nogo-blockers"
               title={`Re-test all ${noGoPropertyCount} blocked sites`}
-              className="inline-flex h-7 items-center gap-1 rounded bg-primary px-2.5 text-[11px] font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+              className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50 cursor-pointer whitespace-nowrap shadow-[0_4px_14px_-4px_rgba(37,99,235,0.45)]"
             >
               {fanningOutScope === 'nogo-blockers' ? (
-                <Loader2 className="h-3 w-3 animate-spin" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                <ShieldAlert className="h-3 w-3" />
+                <ShieldAlert className="h-3.5 w-3.5" />
               )}
               <span>Retest {noGoPropertyCount} Blocked</span>
             </button>
@@ -1080,12 +1073,12 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                 })
               }
               data-testid="btn-fanout-active-property"
-              className="inline-flex h-7 items-center gap-1 rounded bg-primary px-2.5 text-[11px] font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+              className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50 cursor-pointer whitespace-nowrap shadow-[0_4px_14px_-4px_rgba(37,99,235,0.45)]"
             >
               {fanningOutScope === `property:${activeAppId}` ? (
-                <Loader2 className="h-3 w-3 animate-spin" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                <Zap className="h-3 w-3" />
+                <Zap className="h-3.5 w-3.5" />
               )}
               <span>Test {activeAppId}</span>
             </button>
@@ -1097,9 +1090,22 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
               onClick={onOpenAboutSlides}
               data-testid="btn-sites-open-about-slides"
               title="Open 5. About & Interactive Architecture Slides"
-              className="inline-flex h-7 items-center gap-1 rounded border border-border bg-background px-2 text-[11px] font-medium text-foreground hover:bg-muted cursor-pointer whitespace-nowrap"
+              className="inline-flex h-8.5 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] px-3 text-xs font-medium text-foreground hover:bg-[var(--sc-surface-hover)] cursor-pointer whitespace-nowrap transition-colors"
             >
               <span>5. About &amp; Slides</span>
+            </button>
+          )}
+
+          {onOpenRunHistory && (
+            <button
+              type="button"
+              onClick={() => onOpenRunHistory(activeAppId, 'comparisons')}
+              data-testid="fleet-open-run-history"
+              title="Browse previous runs and historical comparisons"
+              className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] px-3.5 text-xs font-medium text-foreground hover:bg-[var(--sc-surface-hover)] cursor-pointer whitespace-nowrap transition-colors"
+            >
+              <History className="h-3.5 w-3.5 text-primary" />
+              <span>Previous Runs ({runs.length})</span>
             </button>
           )}
 
@@ -1107,7 +1113,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
             type="button"
             onClick={() => onSelectPropertyAndCompare(activeAppId)}
             title={`Open 2. Compare Gate for ${activeAppId}`}
-            className="inline-flex h-7 items-center gap-1 rounded bg-primary/12 px-2 text-[11px] font-semibold text-primary hover:bg-primary/20 cursor-pointer whitespace-nowrap"
+            className="inline-flex h-8.5 items-center gap-1 rounded-full bg-[var(--sc-accent)]/12 px-3.5 text-xs font-semibold text-primary hover:bg-[var(--sc-accent)]/20 cursor-pointer whitespace-nowrap transition-colors"
           >
             <span>2. Compare ({activeAppId}) →</span>
           </button>
@@ -1119,17 +1125,17 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
               data-testid="btn-synthetics-more"
               aria-label="More site actions"
               aria-expanded={moreMenuOpen}
-              className={`inline-flex h-7 w-7 items-center justify-center rounded border transition-colors cursor-pointer ${
+              className={`inline-flex h-8.5 w-8.5 items-center justify-center rounded-full transition-colors cursor-pointer ${
                 moreMenuOpen
-                  ? 'border-primary bg-accent text-accent-foreground'
-                  : 'border-border bg-background text-muted-foreground hover:text-foreground hover:bg-muted'
+                  ? 'bg-[var(--sc-accent)]/15 text-primary'
+                  : 'bg-[var(--sc-surface-soft)] text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-hover)]'
               }`}
             >
-              <MoreHorizontal className="h-3.5 w-3.5" />
+              <MoreHorizontal className="h-4 w-4" />
             </button>
 
             {moreMenuOpen && (
-              <div className="absolute right-0 top-8 z-40 w-56 rounded-md border border-border bg-popover p-1.5 shadow-lg text-xs">
+              <div className="studio-glass absolute right-0 top-10 z-40 w-56 rounded-2xl p-1.5 text-xs">
                 <button
                   type="button"
                   disabled={fanningOutScope !== null}
@@ -1142,7 +1148,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                     });
                   }}
                   data-testid="btn-fanout-active-property-menu"
-                  className="flex w-full items-center gap-2 rounded px-2.5 py-2 text-left hover:bg-muted disabled:opacity-50 cursor-pointer"
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left hover:bg-[var(--sc-surface-soft)] disabled:opacity-50 cursor-pointer"
                 >
                   <Zap className="h-3.5 w-3.5 text-primary" />
                   <span>Test {activeAppId} Only</span>
@@ -1154,7 +1160,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                     setMoreMenuOpen(false);
                     onOpenSetupForProperty(activeAppId);
                   }}
-                  className="flex w-full items-center gap-2 rounded px-2.5 py-2 text-left hover:bg-muted cursor-pointer"
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left hover:bg-[var(--sc-surface-soft)] cursor-pointer"
                 >
                   <SlidersHorizontal className="h-3.5 w-3.5 text-muted-foreground" />
                   <span>3. Configure Checks &amp; URLs</span>
@@ -1168,7 +1174,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                     handleSyncToAws();
                   }}
                   data-testid="btn-sync-all-aws-synthetics"
-                  className="flex w-full items-center gap-2 rounded px-2.5 py-2 text-left hover:bg-muted disabled:opacity-50 cursor-pointer"
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left hover:bg-[var(--sc-surface-soft)] disabled:opacity-50 cursor-pointer"
                 >
                   <UploadCloud className="h-3.5 w-3.5 text-muted-foreground" />
                   <span>Sync Checks to AWS</span>
@@ -1180,13 +1186,13 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                     setMoreMenuOpen(false);
                     loadInventory(true);
                   }}
-                  className="flex w-full items-center gap-2 rounded px-2.5 py-2 text-left hover:bg-muted cursor-pointer"
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left hover:bg-[var(--sc-surface-soft)] cursor-pointer"
                 >
                   <RefreshCw className="h-3.5 w-3.5 text-muted-foreground" />
                   <span>Refresh AWS Status</span>
                 </button>
 
-                <div className="my-1 border-t border-border" />
+                <div className="my-1 border-t border-[var(--sc-hairline)]" />
 
                 <button
                   type="button"
@@ -1195,7 +1201,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                     handleExportCsv();
                   }}
                   data-testid="btn-export-fleet-csv"
-                  className="flex w-full items-center gap-2 rounded px-2.5 py-2 text-left hover:bg-muted cursor-pointer"
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left hover:bg-[var(--sc-surface-soft)] cursor-pointer"
                 >
                   <Download className="h-3.5 w-3.5 text-muted-foreground" />
                   <span>Export CSV Report</span>
@@ -1214,27 +1220,27 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
         <span>How this portal works: 1. Pick a Site below to inspect → 2. Select any 2 Environments → 3. Review &amp; Accept Diffs</span>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto px-3 py-2 space-y-2">
-      {/* Condensed 1-Line Live Execution & Location Telemetry Strip */}
+      <div className="flex-1 min-h-0 flex flex-col px-5 py-3.5 gap-3 lg:overflow-hidden">
+      {/* Soft-Tinted Live Execution Ribbon */}
       {(liveCanaryExecution || runStreamState) && (
         <div
           data-testid="sites-live-execution-strip"
-          className={`rounded-md border px-2.5 py-1 text-xs transition-colors ${
+          className={`rounded-2xl px-4 py-2 text-xs transition-colors ${
             liveCanaryExecution?.active || runStreamState?.active
-              ? 'border-primary/50 bg-primary/[0.07]'
-              : 'border-emerald-500/40 bg-emerald-500/[0.06]'
+              ? 'bg-[var(--sc-accent)]/10'
+              : 'bg-emerald-500/10'
           }`}
         >
           {liveCanaryExecution ? (
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
                 {liveCanaryExecution.active ? (
-                  <span className="inline-flex items-center gap-1 rounded bg-primary px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-primary-foreground">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-primary-foreground">
                     <Loader2 className="h-2.5 w-2.5 animate-spin" />
                     <span>LIVE {liveCanaryExecution.completedChecks}/{liveCanaryExecution.totalChecks}</span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded bg-emerald-600 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-white">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-white">
                     <Check className="h-2.5 w-2.5" />
                     <span>DONE {liveCanaryExecution.completedChecks}/{liveCanaryExecution.totalChecks}</span>
                   </span>
@@ -1246,22 +1252,22 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                     ? ` ↔ ${liveCanaryExecution.pairedCanaryName}`
                     : ''}
                 </span>
-                <span className="text-muted-foreground">·</span>
+                <span className="text-muted-foreground opacity-50">·</span>
                 <span className="font-mono text-[11px] text-foreground">
                   <strong className="font-bold">{liveCanaryExecution.appId}</strong> ({liveCanaryExecution.targetId})
                 </span>
-                <span className="text-muted-foreground">·</span>
+                <span className="text-muted-foreground opacity-50">·</span>
                 <span className="font-mono text-[10px] text-muted-foreground">
                   {liveCanaryExecution.popCode} ({liveCanaryExecution.edgeIp})
                 </span>
-                <span className="text-muted-foreground hidden lg:inline">·</span>
+                <span className="text-muted-foreground opacity-50 hidden lg:inline">·</span>
                 <span className="font-mono text-[10px] text-muted-foreground truncate max-w-[240px] hidden lg:inline">
                   {liveCanaryExecution.currentPhaseLabel}
                 </span>
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
-                <div className="h-1.5 w-20 overflow-hidden rounded-full bg-muted shrink-0 hidden sm:block">
+                <div className="h-1.5 w-20 overflow-hidden rounded-full bg-black/15 dark:bg-white/15 shrink-0 hidden sm:block">
                   <div
                     className={`h-full transition-all duration-200 ${
                       liveCanaryExecution.active ? 'bg-primary' : 'bg-emerald-500'
@@ -1276,7 +1282,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                     openDeepDive(liveCanaryExecution.canaryName);
                   }}
                   data-testid="sites-live-strip-open-canary"
-                  className="inline-flex h-6 items-center gap-1 rounded border border-border bg-background px-2 text-[10px] font-medium text-foreground hover:bg-muted cursor-pointer"
+                  className="inline-flex h-6.5 items-center gap-1 rounded-full bg-[var(--sc-surface)] px-2.5 text-[10px] font-medium text-foreground hover:bg-[var(--sc-surface-hover)] cursor-pointer"
                 >
                   <Server className="h-2.5 w-2.5 text-primary" />
                   <span>Canary Drawer</span>
@@ -1296,7 +1302,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                     )
                   }
                   data-testid="sites-live-strip-open-single"
-                  className="inline-flex h-6 items-center gap-1 rounded bg-primary px-2 text-[10px] font-semibold text-primary-foreground hover:opacity-90 cursor-pointer"
+                  className="inline-flex h-6.5 items-center gap-1 rounded-full bg-primary px-2.5 text-[10px] font-semibold text-primary-foreground hover:opacity-90 cursor-pointer"
                 >
                   <span>Single Run ({liveCanaryExecution.targetId}) →</span>
                 </button>
@@ -1311,7 +1317,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                     )
                   }
                   data-testid="sites-live-strip-open-compare"
-                  className="inline-flex h-6 items-center gap-1 rounded border border-border bg-background px-2 text-[10px] font-medium text-foreground hover:bg-muted cursor-pointer"
+                  className="inline-flex h-6.5 items-center gap-1 rounded-full bg-[var(--sc-surface)] px-2.5 text-[10px] font-medium text-foreground hover:bg-[var(--sc-surface-hover)] cursor-pointer"
                 >
                   <span>Compare 2 Envs →</span>
                 </button>
@@ -1320,7 +1326,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                     type="button"
                     onClick={() => setLiveCanaryExecution(null)}
                     aria-label="Dismiss live run monitor"
-                    className="inline-flex h-6 w-6 items-center justify-center rounded border border-border bg-background text-muted-foreground hover:text-foreground cursor-pointer"
+                    className="inline-flex h-6.5 w-6.5 items-center justify-center rounded-full bg-[var(--sc-surface)] text-muted-foreground hover:text-foreground cursor-pointer"
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -1329,14 +1335,14 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
             </div>
           ) : runStreamState ? (
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                <span className="inline-flex items-center gap-1 rounded bg-primary/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-primary">
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 font-mono text-[9px] font-semibold text-primary">
                   {runStreamState.active ? 'LIVE COMPARE' : '✓ DONE'}
                 </span>
                 <span className="font-mono text-[11px] font-semibold text-foreground">
                   {runStreamState.suiteAppId}: {runStreamState.targetA} vs {runStreamState.targetB}
                 </span>
-                <span className="text-muted-foreground">·</span>
+                <span className="text-muted-foreground opacity-50">·</span>
                 <span className="font-mono text-[10px] text-muted-foreground truncate">
                   {runStreamState.headlineStatus}
                 </span>
@@ -1344,7 +1350,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
               <button
                 type="button"
                 onClick={() => onSelectPropertyAndCompare(runStreamState.suiteAppId)}
-                className="inline-flex h-6 items-center gap-1 rounded bg-primary px-2 text-[10px] font-semibold text-primary-foreground hover:opacity-90 cursor-pointer"
+                className="inline-flex h-6.5 items-center gap-1 rounded-full bg-primary px-2.5 text-[10px] font-semibold text-primary-foreground hover:opacity-90 cursor-pointer"
               >
                 <span>2. Compare →</span>
               </button>
@@ -1353,32 +1359,32 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
         </div>
       )}
 
-      {/* Slim Filter + Last Run Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <div className="relative w-52 sm:w-60">
-            <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-muted-foreground" />
+      {/* Airy Filter Bar with Pill Segmented Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative w-56 sm:w-64">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search sites or domains…"
               aria-label="Filter sites"
-              className="h-7.5 w-full rounded-md border border-border bg-card pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+              className="studio-input h-8.5 w-full rounded-full pl-8.5 pr-7 text-xs text-foreground placeholder:text-muted-foreground"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Clear search"
-                className="absolute right-2 top-2 text-muted-foreground hover:text-foreground cursor-pointer"
+                className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
 
-          <div className="inline-flex h-7.5 items-center rounded-md border border-border bg-card p-0.5 text-xs">
+          <div className="inline-flex h-8.5 items-center rounded-full bg-[var(--sc-surface-soft)] p-1 text-xs">
             {(
               [
                 { id: 'ALL', label: 'All' },
@@ -1386,27 +1392,37 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                 { id: 'REVIEW', label: 'Review' },
                 { id: 'GO', label: 'Ready' },
               ] as const
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setVerdictFilter(opt.id)}
-                className={`h-6.5 rounded px-2 font-medium cursor-pointer transition-colors whitespace-nowrap ${
-                  verdictFilter === opt.id
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
+            ).map((opt) => {
+              const active = verdictFilter === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setVerdictFilter(opt.id)}
+                  className={`relative h-6.5 rounded-full px-3 font-medium cursor-pointer transition-colors whitespace-nowrap ${
+                    active
+                      ? 'text-primary-foreground'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="sites-verdict-pill"
+                      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                      className="absolute inset-0 rounded-full bg-primary"
+                    />
+                  )}
+                  <span className="relative z-10">{opt.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           <select
             value={regionFilter}
             onChange={(e) => setRegionFilter(e.target.value as RegionCode | 'ALL')}
             aria-label="Filter by region"
-            className="h-7.5 rounded-md border border-border bg-card px-2 text-xs text-foreground focus:border-primary focus:outline-none cursor-pointer"
+            className="studio-input h-8.5 rounded-full px-3 text-xs text-foreground cursor-pointer"
           >
             <option value="ALL">All Regions</option>
             <option value="GLOBAL">Global</option>
@@ -1420,7 +1436,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
               value={networkFilter}
               onChange={(e) => setNetworkFilter(e.target.value as 'ALL' | 'staging' | 'prod')}
               aria-label="Filter by environment"
-              className="h-7.5 rounded-md border border-border bg-card px-2 text-xs text-foreground focus:border-primary focus:outline-none cursor-pointer"
+              className="studio-input h-8.5 rounded-full px-3 text-xs text-foreground cursor-pointer"
             >
               <option value="ALL">All Envs</option>
               <option value="staging">Staging</option>
@@ -1440,7 +1456,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                 })
               }
               data-testid="btn-fanout-selected"
-              className="inline-flex h-7.5 items-center gap-1.5 rounded-md bg-primary px-2.5 text-xs font-semibold text-primary-foreground hover:opacity-90 cursor-pointer"
+              className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground hover:opacity-90 cursor-pointer"
             >
               <Zap className="h-3.5 w-3.5" />
               <span>Test Selected ({selectedCanaryNames.length})</span>
@@ -1448,11 +1464,11 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           {activeBatch && (
             <div
               data-testid="fanout-batch-panel"
-              className="inline-flex h-7.5 items-center gap-2 rounded-md border border-border bg-card px-2.5 text-[11px]"
+              className="inline-flex h-8.5 items-center gap-2 rounded-full bg-[var(--sc-surface-soft)] px-3 text-[11px]"
             >
               <Zap className="h-3 w-3 text-primary shrink-0" />
               <span className="font-medium text-foreground">
@@ -1484,66 +1500,84 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
             </div>
           )}
 
-          <div className="inline-flex h-7.5 items-center rounded-md border border-border bg-card p-0.5 text-xs">
+          <div className="inline-flex h-8.5 items-center rounded-full bg-[var(--sc-surface-soft)] p-1 text-xs">
             <button
               type="button"
               onClick={() => setViewLayout('grouped')}
               data-testid="btn-layout-grouped"
-              className={`h-6.5 rounded px-2.5 font-medium cursor-pointer transition-colors whitespace-nowrap ${
+              className={`relative h-6.5 rounded-full px-3 font-medium cursor-pointer transition-colors whitespace-nowrap ${
                 viewLayout === 'grouped'
-                  ? 'bg-primary text-primary-foreground'
+                  ? 'text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              Sites ({groupedByProperty.length})
+              {viewLayout === 'grouped' && (
+                <motion.span
+                  layoutId="sites-layout-pill"
+                  transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                  className="absolute inset-0 rounded-full bg-primary"
+                />
+              )}
+              <span className="relative z-10">Sites ({groupedByProperty.length})</span>
             </button>
             <button
               type="button"
               onClick={() => setViewLayout('flat')}
               data-testid="btn-layout-flat"
-              className={`h-6.5 rounded px-2.5 font-medium cursor-pointer transition-colors whitespace-nowrap ${
+              className={`relative h-6.5 rounded-full px-3 font-medium cursor-pointer transition-colors whitespace-nowrap ${
                 viewLayout === 'flat'
-                  ? 'bg-primary text-primary-foreground'
+                  ? 'text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              AWS Canaries ({filteredCanaries.length})
+              {viewLayout === 'flat' && (
+                <motion.span
+                  layoutId="sites-layout-pill"
+                  transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                  className="absolute inset-0 rounded-full bg-primary"
+                />
+              )}
+              <span className="relative z-10">Runners ({filteredCanaries.length})</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* High-Density 4-Column Full-Width Sites Table (All 14 Sites Above the Fold) */}
-      <div className="overflow-x-auto rounded-lg border border-border bg-card min-w-0">
+      {/* Serene Elevated Surface Table (Zero Outer Box Cages, Hairline Dividers Only) */}
+      <div
+        data-testid="sites-table-card"
+        className="sc-surface-card flex-1 min-h-0 flex flex-col justify-between rounded-3xl min-w-0 overflow-hidden"
+      >
+        <div className="flex-1 min-h-0 overflow-auto">
         {viewLayout === 'grouped' ? (
           <table className="w-full border-collapse text-left text-xs">
-            <thead>
-              <tr className="border-b border-border bg-muted/35 text-[11px] font-medium text-muted-foreground">
-                <th className="px-3.5 py-2 w-[30%]">
+            <thead className="sticky top-0 z-10 bg-[var(--sc-surface)]/95 backdrop-blur-md">
+              <tr className="border-b border-[var(--sc-hairline)] text-[11px] font-medium text-muted-foreground">
+                <th className="px-5 py-3 w-[30%]">
                   <button
                     type="button"
                     onClick={() => toggleSort('appId')}
                     className="inline-flex items-center gap-1 hover:text-foreground cursor-pointer"
                   >
                     <span>Site &amp; Domain</span>
-                    <ArrowUpDown className="h-3 w-3 opacity-60" />
+                    <ArrowUpDown className="h-3 w-3 text-muted-foreground" />
                   </button>
                 </th>
-                <th className="px-3 py-2 w-[16%] hidden sm:table-cell">Scope</th>
-                <th className="px-3 py-2 w-[34%]">
+                <th className="px-3 py-3 w-[16%] hidden sm:table-cell">Scope</th>
+                <th className="px-3 py-3 w-[34%]">
                   <button
                     type="button"
                     onClick={() => toggleSort('diffs')}
                     className="inline-flex items-center gap-1 hover:text-foreground cursor-pointer"
                   >
                     <span>Status &amp; Differences</span>
-                    <ArrowUpDown className="h-3 w-3 opacity-60" />
+                    <ArrowUpDown className="h-3 w-3 text-muted-foreground" />
                   </button>
                 </th>
-                <th className="px-3.5 py-2 text-right w-[20%]">Actions</th>
+                <th className="px-5 py-3 text-right w-[20%]">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/65">
+            <tbody className="divide-y divide-[var(--sc-hairline)]">
               {groupedByProperty.map((grp) => {
                 const isActive = grp.appId === activeAppId;
                 const isInspected = grp.appId === inspectedAppId;
@@ -1564,7 +1598,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                     ? 'Needs Review'
                     : grp.verdict === 'GO'
                     ? 'Ready'
-                    : grp.verdict;
+                    : 'Awaiting Run';
 
                 return (
                   <tr
@@ -1588,16 +1622,16 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                     }`}
                   >
                     {/* 1. Compact Single-Line Site + Domain */}
-                    <td className="px-3.5 py-2 align-middle">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className="font-mono text-xs font-semibold text-foreground shrink-0">
+                    <td className="px-5 py-3 align-middle">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="font-mono text-xs font-bold text-foreground shrink-0">
                           {grp.appId}
                         </span>
                         <span className="text-xs text-muted-foreground truncate">
                           {grp.canonicalHost}
                         </span>
                         {isRunningThis && liveCanaryExecution && (
-                          <span className="inline-flex items-center gap-1 rounded bg-primary/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary shrink-0">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-primary shrink-0">
                             <Loader2 className="h-2.5 w-2.5 animate-spin" />
                             <span>
                               {liveCanaryExecution.currentCheckId || 'Running'} ({liveCanaryExecution.completedChecks}/{liveCanaryExecution.totalChecks})
@@ -1605,7 +1639,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                           </span>
                         )}
                         {isJustCompletedThis && liveCanaryExecution && (
-                          <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 shrink-0">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 shrink-0">
                             <Check className="h-2.5 w-2.5" />
                             <span>Ran {liveCanaryExecution.completedAt}</span>
                           </span>
@@ -1614,15 +1648,15 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                     </td>
 
                     {/* 2. Region & Checks Scope */}
-                    <td className="px-3 py-2 align-middle whitespace-nowrap hidden sm:table-cell font-mono text-[11px] text-muted-foreground tabular-nums">
+                    <td className="px-3 py-3 align-middle whitespace-nowrap hidden sm:table-cell font-mono text-[11px] text-muted-foreground tabular-nums">
                       <span>{grp.regionCode}</span>
-                      <span className="mx-1.5 text-border">·</span>
+                      <span className="mx-1.5 opacity-40">·</span>
                       <span>{checkTotal} checks</span>
                     </td>
 
                     {/* 3. Plain-English Status & Clickable Differences */}
                     <td
-                      className="px-3 py-2 align-middle whitespace-nowrap"
+                      className="px-3 py-3 align-middle whitespace-nowrap"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <div className="flex items-center gap-2.5 text-xs">
@@ -1642,17 +1676,23 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                         >
                           {grp.verdict === 'GO' ? (
                             <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                          ) : grp.verdict === 'NONE' ? (
+                            <Play className="h-3 w-3 shrink-0" />
                           ) : (
                             <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
                           )}
                           <span>{statusLabel}</span>
                         </button>
 
-                        <span className="text-border" aria-hidden="true">
+                        <span className="text-[var(--sc-hairline-strong)]" aria-hidden="true">
                           |
                         </span>
 
-                        {totalDiffs === 0 ? (
+                        {grp.verdict === 'NONE' ? (
+                          <span className="text-muted-foreground">
+                            Not tested yet · Click Retest or Single Run
+                          </span>
+                        ) : totalDiffs === 0 ? (
                           <span className="text-emerald-700 dark:text-emerald-400">
                             Matches Production
                           </span>
@@ -1675,7 +1715,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                             )}
                             {grp.headerDiffs > 0 &&
                               (grp.cookieDiffs > 0 || grp.visualDiffs > 0) && (
-                                <span className="text-muted-foreground/50">·</span>
+                                <span className="text-muted-foreground">·</span>
                               )}
                             {grp.cookieDiffs > 0 && (
                               <button
@@ -1693,7 +1733,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                               </button>
                             )}
                             {grp.cookieDiffs > 0 && grp.visualDiffs > 0 && (
-                              <span className="text-muted-foreground/50">·</span>
+                              <span className="text-muted-foreground">·</span>
                             )}
                             {grp.visualDiffs > 0 && (
                               <button
@@ -1715,22 +1755,35 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                       </div>
                     </td>
 
-                    {/* 4. Compact Row Actions */}
+                    {/* 4. Restrained Ghost Row Actions + Primary Pill CTA */}
                     <td
-                      className="px-3.5 py-1.5 text-right whitespace-nowrap align-middle"
+                      className="px-5 py-2.5 text-right whitespace-nowrap align-middle"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <div className="inline-flex items-center gap-1.5">
+                      <div className="inline-flex items-center gap-1">
+                        {onOpenRunHistory && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenRunHistory(grp.appId, 'comparisons')}
+                            data-testid={`site-row-history-${grp.appId}`}
+                            title={`Browse previous runs and comparisons for ${grp.appId}`}
+                            className="inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-soft)] transition-colors cursor-pointer"
+                          >
+                            <History className="h-3 w-3 text-primary" />
+                            <span>History</span>
+                          </button>
+                        )}
+
                         {primaryCanary && (
                           <button
                             type="button"
                             onClick={() => openDeepDive(primaryCanary.canaryName)}
                             data-testid={`deepdive-btn-${primaryCanary.canaryName}`}
                             title={`Inspect Staging & Production AWS canaries for ${grp.appId}`}
-                            className={`inline-flex h-6.5 items-center gap-1 rounded border px-2 text-[11px] font-medium transition-colors cursor-pointer ${
+                            className={`inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium transition-colors cursor-pointer ${
                               isInspected
-                                ? 'border-primary bg-accent text-primary'
-                                : 'border-border bg-background text-muted-foreground hover:text-foreground hover:bg-muted'
+                                ? 'bg-[var(--sc-accent)]/15 text-primary'
+                                : 'text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-soft)]'
                             }`}
                           >
                             <Server className="h-3 w-3" />
@@ -1750,12 +1803,12 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                           }
                           data-testid={`fanout-pair-${grp.appId}`}
                           title={`Re-test ${grp.appId}`}
-                          className="inline-flex h-6.5 items-center gap-1 rounded border border-border bg-background px-2 text-[11px] font-medium text-foreground hover:bg-muted disabled:opacity-50 cursor-pointer"
+                          className="inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-soft)] disabled:opacity-50 cursor-pointer transition-colors"
                         >
                           {isRunningThis ? (
                             <Loader2 className="h-3 w-3 animate-spin text-primary" />
                           ) : (
-                            <Play className="h-2.5 w-2.5 fill-current text-muted-foreground" />
+                            <Play className="h-2.5 w-2.5 fill-current" />
                           )}
                           <span>Retest</span>
                         </button>
@@ -1776,7 +1829,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                           }
                           data-testid={`single-run-prop-${grp.appId}`}
                           title={`Open full Single Run view for ${grp.appId}`}
-                          className="inline-flex h-6.5 items-center gap-1 rounded border border-primary/35 bg-primary/10 px-2 text-[11px] font-semibold text-primary hover:bg-primary/15 cursor-pointer"
+                          className="inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold text-primary hover:bg-[var(--sc-accent)]/12 cursor-pointer transition-colors"
                         >
                           <span>Single Run</span>
                         </button>
@@ -1792,7 +1845,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                             )
                           }
                           data-testid={`compare-prop-${grp.appId}`}
-                          className="inline-flex h-6.5 items-center gap-1 rounded bg-primary px-2.5 text-[11px] font-medium text-primary-foreground hover:opacity-90 cursor-pointer"
+                          className="inline-flex h-7 items-center gap-1 rounded-full bg-primary px-3 text-[11px] font-semibold text-primary-foreground hover:opacity-90 cursor-pointer ml-1"
                         >
                           <span>Compare</span>
                           <ArrowRight className="h-3 w-3" />
@@ -1801,7 +1854,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                         {onDeleteProperty &&
                           apps.length > 1 &&
                           (confirmDeleteAppId === grp.appId ? (
-                            <div className="inline-flex items-center gap-1">
+                            <div className="inline-flex items-center gap-1 ml-1">
                               <button
                                 type="button"
                                 onClick={() => {
@@ -1817,7 +1870,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                                   onDeleteProperty(grp.appId);
                                 }}
                                 data-testid={`confirm-delete-prop-row-${grp.appId}`}
-                                className="inline-flex h-6.5 items-center rounded bg-rose-600 px-2 text-[10px] font-semibold text-white hover:bg-rose-700 cursor-pointer"
+                                className="inline-flex h-7 items-center rounded-full bg-rose-600 px-2.5 text-[10px] font-semibold text-white hover:bg-rose-700 cursor-pointer"
                               >
                                 Delete?
                               </button>
@@ -1825,7 +1878,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                                 type="button"
                                 onClick={() => setConfirmDeleteAppId(null)}
                                 aria-label="Cancel delete"
-                                className="inline-flex h-6.5 w-6.5 items-center justify-center rounded border border-border bg-background text-muted-foreground hover:bg-muted cursor-pointer"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--sc-surface-soft)] text-muted-foreground hover:bg-[var(--sc-surface-hover)] cursor-pointer"
                               >
                                 <X className="h-3 w-3" />
                               </button>
@@ -1837,7 +1890,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                               data-testid={`delete-prop-row-${grp.appId}`}
                               title={`Delete ${grp.appId} and all associated runs, suites, canaries, and policies`}
                               aria-label={`Delete property ${grp.appId}`}
-                              className="inline-flex h-6.5 w-6.5 items-center justify-center rounded border border-border bg-background text-muted-foreground hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
                             >
                               <Trash2 className="h-3 w-3" />
                             </button>
@@ -2039,7 +2092,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                 <tr>
                   <td colSpan={7} className="px-4 py-12 text-center">
                     <div className="text-xs font-medium text-foreground">
-                      No canaries match these filters.
+                      No runners match these filters.
                     </div>
                     {hasActiveFilters && (
                       <button
@@ -2057,32 +2110,52 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
             </tbody>
           </table>
         )}
+        </div>
+        <div className="shrink-0 border-t border-[var(--sc-hairline)] px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+          <span>
+            {viewLayout === 'grouped'
+              ? `Showing ${groupedByProperty.length} websites`
+              : `Showing ${filteredCanaries.length} test runners`}
+          </span>
+          <span className="font-mono tabular-nums">
+            Location: {selectedExecutionPopId === 'auto' ? 'Auto (Site Default)' : selectedExecutionPopId}
+          </span>
+        </div>
       </div>
       </div>
 
-      {/* Fixed Right-Hand Slide-Over Drawer for Canary Inspection (Always 100% visible in viewport!) */}
+      {/* Animated Studio-Glass Right-Hand Slide-Over Drawer for Canary Inspection */}
+      <AnimatePresence>
       {deepDiveCanaryName && (
-        <div
-          className="fixed inset-0 z-50 flex justify-end bg-black/35 backdrop-blur-[1px]"
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16 }}
+          className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs p-0 sm:p-3"
           onClick={() => {
             setDeepDiveCanaryName(null);
             setDeepDiveReport(null);
           }}
         >
-          <aside
+          <motion.aside
+            initial={{ x: 48, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{ x: 48, opacity: 0 }}
+            transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
             role="dialog"
             aria-modal="true"
             aria-label={`Canary Inspector ${deepDiveCanaryName}`}
             data-testid="canary-deep-dive-panel"
             onClick={(e) => e.stopPropagation()}
-            className="relative flex h-full w-full max-w-[540px] flex-col border-l border-border bg-card shadow-2xl"
+            className="studio-glass relative flex h-full w-full max-w-[540px] flex-col sm:rounded-3xl overflow-hidden"
           >
             {/* Slide-Over Header */}
-            <div className="flex items-start justify-between gap-3 border-b border-border bg-muted/25 px-5 py-3.5">
+            <div className="flex items-start justify-between gap-3 border-b border-[var(--sc-hairline)] px-6 py-4">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <Server className="h-4 w-4 text-primary shrink-0" />
-                  <h2 className="font-mono text-sm font-bold text-foreground truncate">
+                  <h2 className="font-display text-base font-bold text-foreground truncate">
                     {deepDiveReport ? deepDiveReport.canary.appId : deepDiveCanaryName}
                   </h2>
                   {deepDiveReport && (
@@ -2109,7 +2182,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                   setDeepDiveReport(null);
                 }}
                 aria-label="Close Canary inspector"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+                className="inline-flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-full bg-[var(--sc-surface-soft)] text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -2123,10 +2196,10 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
             ) : (
               <>
                 {/* Instant Staging <-> Prod Switcher & Clear Actions */}
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/80 bg-card px-5 py-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--sc-hairline)] px-6 py-3">
                   <div className="flex flex-wrap items-center gap-1.5">
                     {/* Edge Execution PoP Selector right inside Canary Drawer */}
-                    <div className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-background px-2">
+                    <div className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] px-3">
                       <Globe className="h-3.5 w-3.5 text-primary shrink-0" />
                       <span className="font-mono text-[10px] font-bold uppercase text-muted-foreground shrink-0">
                         PoP
@@ -2154,7 +2227,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                       disabled={startingCanary === deepDiveReport.canary.canaryName}
                       onClick={() => handleStartSingleCanary(deepDiveReport.canary.canaryName)}
                       data-testid="canary-drawer-run-now-btn"
-                      className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50 cursor-pointer"
                     >
                       {startingCanary === deepDiveReport.canary.canaryName ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -2187,7 +2260,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                         )
                       }
                       data-testid="canary-open-single-run-view"
-                      className="inline-flex h-8 items-center gap-1.5 rounded-md border border-primary/40 bg-primary/10 px-2.5 text-xs font-semibold text-primary hover:bg-primary/20 cursor-pointer"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--sc-accent)]/12 px-3 text-xs font-semibold text-primary hover:bg-[var(--sc-accent)]/20 cursor-pointer"
                     >
                       <span>View Single Run</span>
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -2204,7 +2277,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                         )
                       }
                       data-testid="deepdive-open-workbench-compare"
-                      className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-xs font-medium text-foreground hover:bg-muted cursor-pointer"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] px-3 text-xs font-medium text-foreground hover:bg-[var(--sc-surface-hover)] cursor-pointer"
                     >
                       <span>Compare 2 Envs</span>
                     </button>
@@ -2216,7 +2289,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                         type="button"
                         onClick={() => openDeepDive(deepDiveReport.pairedCanaryName!)}
                         title={`Switch to ${deepDiveReport.canary.network === 'staging' ? 'Production' : 'Staging'} canary`}
-                        className="inline-flex h-8 items-center gap-1 rounded-md border border-border bg-background px-2.5 text-xs font-medium text-primary hover:bg-muted cursor-pointer"
+                        className="inline-flex h-8 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] px-3 text-xs font-medium text-primary hover:bg-[var(--sc-surface-hover)] cursor-pointer"
                       >
                         <ArrowLeftRight className="h-3 w-3" />
                         <span>
@@ -2229,7 +2302,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                       type="button"
                       onClick={() => onOpenSetupForProperty(deepDiveReport.canary.appId)}
                       title="Edit checks in Settings"
-                      className="inline-flex h-8 items-center gap-1 rounded-md border border-border bg-background px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+                      className="inline-flex h-8 items-center gap-1 rounded-full px-3 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-soft)] cursor-pointer"
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
                       <span>Edit</span>
@@ -2381,8 +2454,8 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                     </div>
                   )}
 
-                {/* Drawer Tabs — Plain English, Ordered by Operator Priority */}
-                <div className="flex items-center gap-5 border-b border-border bg-muted/15 px-5 text-xs">
+                {/* Drawer Tabs — Animated Spring Indicator */}
+                <div className="flex items-center gap-5 border-b border-[var(--sc-hairline)] px-6 text-xs">
                   {(
                     [
                       { id: 'checks', label: `Checks (${deepDiveReport.checks.length})` },
@@ -2395,7 +2468,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                       key={t.id}
                       type="button"
                       onClick={() => setDeepDiveTab(t.id)}
-                      className={`relative py-2.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
+                      className={`relative py-3 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
                         deepDiveTab === t.id
                           ? 'text-foreground font-semibold'
                           : 'text-muted-foreground hover:text-foreground'
@@ -2403,16 +2476,20 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                     >
                       {t.label}
                       {deepDiveTab === t.id && (
-                        <span className="absolute inset-x-0 bottom-0 h-0.5 bg-primary" />
+                        <motion.span
+                          layoutId="canary-drawer-tab"
+                          transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                          className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-primary"
+                        />
                       )}
                     </button>
                   ))}
                 </div>
 
                 {/* Drawer Body */}
-                <div className="flex-1 overflow-y-auto p-5 space-y-3 text-xs">
+                <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3 text-xs">
                   {deepDiveTab === 'checks' && (
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                         <span>
                           {deepDiveReport.checks.length} synthetic checks executed on{' '}
@@ -2424,7 +2501,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                         <span>Click any check to compare</span>
                       </div>
 
-                      <div className="divide-y divide-border/70 rounded-lg border border-border bg-background overflow-hidden">
+                      <div className="divide-y divide-[var(--sc-hairline)]">
                         {deepDiveReport.checks.map((chk) => {
                           const isStreamForThisCanary =
                             liveCanaryExecution &&
@@ -2761,7 +2838,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                   )}
 
                   {deepDiveTab === 'spec' && (
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       <div className="flex items-center justify-between">
                         <span className="text-[11px] font-medium text-muted-foreground">
                           CreateCanary Spec
@@ -2774,7 +2851,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                               JSON.stringify(deepDiveReport.createCanaryPayloadPreview, null, 2)
                             )
                           }
-                          className="inline-flex h-7 items-center gap-1 rounded border border-border bg-background px-2 text-[11px] font-medium hover:bg-muted cursor-pointer"
+                          className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] px-3 text-[11px] font-medium hover:bg-[var(--sc-surface-hover)] cursor-pointer"
                         >
                           {copiedKey === 'spec' ? (
                             <Check className="h-3 w-3 text-emerald-600" />
@@ -2784,7 +2861,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                           <span>{copiedKey === 'spec' ? 'Copied' : 'Copy JSON'}</span>
                         </button>
                       </div>
-                      <pre className="rounded-lg border border-border bg-muted/30 p-3.5 font-mono text-[11px] leading-relaxed text-foreground overflow-x-auto">
+                      <pre className="rounded-2xl bg-[var(--sc-surface-soft)] p-4 font-mono text-[11px] leading-relaxed text-foreground overflow-x-auto">
                         {JSON.stringify(deepDiveReport.createCanaryPayloadPreview, null, 2)}
                       </pre>
                     </div>
@@ -2792,9 +2869,10 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                 </div>
               </>
             )}
-          </aside>
-        </div>
+          </motion.aside>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
   );
 };

@@ -77,6 +77,15 @@ import {
   type SaaSOrgRole,
   type SaaSPlanTier,
 } from './src/engine/saasTenantEngine';
+import {
+  defaultOrgNamespaceManager,
+  type QuotaResourceCategory,
+} from './src/engine/orgNamespaceEngine';
+import {
+  buildConsumptionBankStatement,
+  buildWorkspaceConsumptionReport,
+  exportBankStatementCsv,
+} from './src/engine/consumptionTrackerEngine';
 import fs from 'fs';
 import {
   executeComplexCatchpointCheck,
@@ -140,6 +149,10 @@ import {
   runGeminiMultimodalVisualJudge,
   runGeminiPortalAgentChat,
 } from './src/engine/agentGeminiServer';
+import {
+  compareScreenshotsVlm,
+  SHARED_VLM_DIFF_PROMPT,
+} from './src/engine/vlmComparisonEngine';
 import {
   generateNextTestId,
   normalizeTestCaseWithCatchpointDefaults,
@@ -207,8 +220,8 @@ async function startServer() {
 
   app.use(express.json({ limit: '5mb' }));
 
-  // In-memory server run store populated with live salesforce.com HTTP flow probes
-  let serverRuns = [...INITIAL_RUNS];
+  // In-memory server run store seeded with INITIAL_RUNS and updated by live HTTP flow probes
+  let serverRuns: typeof INITIAL_RUNS = [...INITIAL_RUNS];
 
   // Runtime mutable Properties, Catchpoint Test Suites, and Folders persisted locally for instant UI configuration
   const runtimeConfigFile = path.resolve(__dirname, '.runtime-catchpoint-config.json');
@@ -222,7 +235,7 @@ async function startServer() {
     return map;
   };
   const DEFAULT_RUNTIME_POLICIES: McpPolicyState = {
-    acceptedRules: INITIAL_RULES.map((r) => ({ ...r })),
+    acceptedRules: [],
     acceptedCookies: [
       '_abck',
       'bm_sz',
@@ -811,6 +824,48 @@ async function startServer() {
     }
     const cleanId = String(prop.id).trim().toLowerCase();
     const exists = runtimeProperties.some((p) => p.id === cleanId);
+
+    // Enforce Org Namespace Capacity Gate on new property creation
+    const authHeader = req.headers.authorization;
+    const token =
+      typeof authHeader === 'string' && authHeader.startsWith('Bearer ')
+        ? authHeader.slice(7).trim()
+        : undefined;
+    const sessionCtx =
+      (token && defaultSaaSTenantManager.resolveSessionContext(token)) ||
+      defaultSaaSTenantManager.getDefaultContext(
+        String(req.body?.actorUserId || 'usr-01-principal'),
+        typeof req.body?.orgId === 'string' ? req.body.orgId : undefined
+      );
+
+    if (!exists && sessionCtx) {
+      defaultOrgNamespaceManager.syncOrgResourceCounts({
+        orgId: sessionCtx.activeOrg.orgId,
+        planTier: sessionCtx.activeOrg.planTier,
+        propertiesCount: sessionCtx.activeOrg.propertyIds.length,
+      });
+      const gate = defaultOrgNamespaceManager.trackAndEnforceAction({
+        orgId: sessionCtx.activeOrg.orgId,
+        orgSlug: sessionCtx.activeOrg.slug,
+        orgName: sessionCtx.activeOrg.name,
+        planTier: sessionCtx.activeOrg.planTier,
+        userId: sessionCtx.user.userId,
+        userEmail: sessionCtx.user.email,
+        category: 'PROPERTY_CREATE',
+        action: 'CREATE_PROPERTY',
+        target: cleanId,
+      });
+      if (!gate.allowed) {
+        res.status(gate.statusCode).json({
+          saved: false,
+          blockedByCapacity: true,
+          error: gate.reason,
+          capacityVerdict: gate,
+        });
+        return;
+      }
+    }
+
     runtimeProperties = exists
       ? runtimeProperties.map((p) => (p.id === cleanId ? { ...p, ...prop, id: cleanId } : p))
       : [...runtimeProperties, { ...prop, id: cleanId }];
@@ -818,6 +873,13 @@ async function startServer() {
       runtimeSuitesByAppId[cleanId] = normalizeSuiteWithCatchpointDefaults(
         DEFAULT_TEMPLATE_CONFIG.testSuite
       );
+    }
+    if (!exists && sessionCtx) {
+      defaultSaaSTenantManager.updateOrgProperties({
+        actorUserId: sessionCtx.user.userId,
+        orgId: sessionCtx.activeOrg.orgId,
+        propertyIds: [...sessionCtx.activeOrg.propertyIds, cleanId],
+      });
     }
     persistRuntimeCatchpointConfig();
     const awsSyntheticsSync = await syncPropertyCanariesToAws(cleanId);
@@ -1267,6 +1329,44 @@ async function startServer() {
       return;
     }
 
+    // Enforce Org Namespace Capacity Gate on Synthetic Run Execution
+    const fanOutAuthToken = extractSaaSBearerToken(req);
+    const fanOutSessionCtx =
+      (fanOutAuthToken && defaultSaaSTenantManager.resolveSessionContext(fanOutAuthToken)) ||
+      defaultSaaSTenantManager.getDefaultContext(
+        String(req.body?.actorUserId || 'usr-01-principal'),
+        typeof req.body?.orgId === 'string' ? req.body.orgId : undefined
+      );
+    if (fanOutSessionCtx) {
+      const gate = defaultOrgNamespaceManager.trackAndEnforceAction({
+        orgId: fanOutSessionCtx.activeOrg.orgId,
+        orgSlug: fanOutSessionCtx.activeOrg.slug,
+        orgName: fanOutSessionCtx.activeOrg.name,
+        planTier: fanOutSessionCtx.activeOrg.planTier,
+        userId: fanOutSessionCtx.user.userId,
+        userEmail: fanOutSessionCtx.user.email,
+        category: 'SYNTHETIC_RUN',
+        action: 'FAN_OUT_SYNTHETICS_EXECUTION',
+        target: `${plan.scope}:${plan.totalCanaries}-canaries`,
+        incrementBy: 1,
+      });
+      if (!gate.allowed) {
+        res.status(gate.statusCode).json({
+          orchestrated: false,
+          blockedByCapacity: true,
+          error: gate.reason,
+          capacityVerdict: gate,
+        });
+        return;
+      }
+      defaultSaaSTenantManager.incrementOrgQuotaUsage({
+        orgId: fanOutSessionCtx.activeOrg.orgId,
+        runsDelta: 1,
+        actorUserId: fanOutSessionCtx.user.userId,
+        actorEmail: fanOutSessionCtx.user.email,
+      });
+    }
+
     const batchId = `fanout-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
     const startedAt = new Date().toISOString();
 
@@ -1552,6 +1652,32 @@ async function startServer() {
           if (fs.existsSync(candidatePath) && fs.statSync(candidatePath).size > 1000) {
             res.type(rawName.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg');
             res.sendFile(candidatePath);
+            return;
+          }
+        }
+      }
+
+      // If this is a newly cloned check (e.g. T09, T10) or cloned property (e.g. www-copy, partners-copy),
+      // fall back to the base property's corresponding or T01 screenshot if available on disk
+      const basePropId = propId.replace(/-copy(-\d+)?$/i, '');
+      const testNum = Number.parseInt(testId.replace(/^T/i, ''), 10);
+      const wrappedTestId =
+        Number.isFinite(testNum) && testNum > 8
+          ? `T0${((testNum - 1) % 8) + 1}`
+          : testId;
+      const fallbackNames = [
+        `${basePropId}-${testId}-${sideSuffix}.jpg`,
+        `${propId}-${wrappedTestId}-${sideSuffix}.jpg`,
+        `${basePropId}-${wrappedTestId}-${sideSuffix}.jpg`,
+        `${basePropId}-T01-${sideSuffix}.jpg`,
+        `www-T01-${sideSuffix}.jpg`,
+      ];
+      for (const fbName of fallbackNames) {
+        for (const dir of ['public', 'dist']) {
+          const fbPath = path.resolve(__dirname, dir, 'screenshots', fbName);
+          if (fs.existsSync(fbPath) && fs.statSync(fbPath).size > 1000) {
+            res.type('image/jpeg');
+            res.sendFile(fbPath);
             return;
           }
         }
@@ -2774,6 +2900,158 @@ async function startServer() {
       ...ztDecision,
       costGateSkippedAi: !ztDecision.aiInvoked,
       costGated: !ztDecision.aiInvoked,
+    });
+  });
+
+  // 8b. Server-Side Multimodal Screenshot Comparison (gemini-2.5-flash-lite -> K8S_VLM_URL InternVL3-1B fallback)
+  app.post(['/api/compare-screenshots', '/api/v1/compare-screenshots'], async (req, res) => {
+    try {
+      const testId = ((req.body?.testId as string) || 'T01').toUpperCase();
+      const testName = (req.body?.testName as string) || testId;
+      const rawUrl = (req.body?.url as string) || 'https://www.salesforce.com/';
+      const candidateTarget = (req.body?.candidateTarget as string) || 'www.prod.staging';
+      const baselineTarget = (req.body?.baselineTarget as string) || 'www.prod.prod';
+      const explicitApp = (req.body?.appId as string) || candidateTarget.split('.')[0] || 'www';
+      const propId = inferPropertyIdFromUrl(rawUrl, explicitApp);
+      const pixelDiffPercent =
+        typeof req.body?.pixelDiffPercent === 'number' ? req.body.pixelDiffPercent : undefined;
+
+      // Enforce Org Namespace AI Visual Evaluation Capacity Limit
+      const authHeader = req.headers.authorization;
+      const token =
+        typeof authHeader === 'string' && authHeader.startsWith('Bearer ')
+          ? authHeader.slice(7).trim()
+          : undefined;
+      const sessionCtx =
+        (token && defaultSaaSTenantManager.resolveSessionContext(token)) ||
+        defaultSaaSTenantManager.getDefaultContext(
+          String(req.body?.actorUserId || 'usr-01-principal'),
+          typeof req.body?.orgId === 'string' ? req.body.orgId : undefined
+        );
+
+      if (sessionCtx) {
+        const aiGate = defaultOrgNamespaceManager.trackAndEnforceAction({
+          orgId: sessionCtx.activeOrg.orgId,
+          orgSlug: sessionCtx.activeOrg.slug,
+          orgName: sessionCtx.activeOrg.name,
+          planTier: sessionCtx.activeOrg.planTier,
+          userId: sessionCtx.user.userId,
+          userEmail: sessionCtx.user.email,
+          category: 'AI_VISUAL_EVAL',
+          action: 'COMPARE_SCREENSHOTS_VLM',
+          target: `${propId}:${testId}`,
+        });
+        if (!aiGate.allowed) {
+          res.status(aiGate.statusCode).json({
+            ok: false,
+            blockedByCapacity: true,
+            error: aiGate.reason,
+            capacityVerdict: aiGate,
+          });
+          return;
+        }
+        defaultSaaSTenantManager.incrementOrgQuotaUsage({
+          orgId: sessionCtx.activeOrg.orgId,
+          aiEvaluationsDelta: 1,
+          actorUserId: sessionCtx.user.userId,
+          actorEmail: sessionCtx.user.email,
+        });
+      }
+
+      let candidateBase64 = typeof req.body?.candidateBase64 === 'string' ? req.body.candidateBase64 : '';
+      let baselineBase64 = typeof req.body?.baselineBase64 === 'string' ? req.body.baselineBase64 : '';
+      let candidateMime = (req.body?.candidateMime as string) || 'image/jpeg';
+      let baselineMime = (req.body?.baselineMime as string) || 'image/jpeg';
+
+      // If client did not send raw base64 payloads, resolve from local public/screenshots or DATA_DIR/screenshots
+      const dataDir = process.env.DATA_DIR || path.join(process.cwd(), '.data');
+      if (!candidateBase64) {
+        const candidates = [
+          path.join(dataDir, 'screenshots', `${propId}-${testId}-sideA.jpg`),
+          path.join(dataDir, 'screenshots', `${propId}-${testId}-sideA.png`),
+          path.join(__dirname, 'public', 'screenshots', `${propId}-${testId}-sideA.jpg`),
+          path.join(__dirname, 'public', 'screenshots', `${propId}-${testId}-sideA.png`),
+        ];
+        for (const p of candidates) {
+          if (fs.existsSync(p)) {
+            candidateBase64 = fs.readFileSync(p).toString('base64');
+            candidateMime = p.endsWith('.png') ? 'image/png' : 'image/jpeg';
+            break;
+          }
+        }
+      }
+      if (!baselineBase64) {
+        const candidates = [
+          path.join(dataDir, 'screenshots', `${propId}-${testId}-sideB.jpg`),
+          path.join(dataDir, 'screenshots', `${propId}-${testId}-sideB.png`),
+          path.join(__dirname, 'public', 'screenshots', `${propId}-${testId}-sideB.jpg`),
+          path.join(__dirname, 'public', 'screenshots', `${propId}-${testId}-sideB.png`),
+        ];
+        for (const p of candidates) {
+          if (fs.existsSync(p)) {
+            baselineBase64 = fs.readFileSync(p).toString('base64');
+            baselineMime = p.endsWith('.png') ? 'image/png' : 'image/jpeg';
+            break;
+          }
+        }
+      }
+
+      const result = await compareScreenshotsVlm({
+        candidateBase64,
+        baselineBase64,
+        candidateMime,
+        baselineMime,
+        testId,
+        testName,
+        url: rawUrl,
+        candidateLabel: candidateTarget,
+        baselineLabel: baselineTarget,
+        pixelDiffPercent,
+      });
+
+      res.json({
+        ...result,
+        promptTemplate: SHARED_VLM_DIFF_PROMPT,
+      });
+    } catch (err) {
+      res.status(500).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'Screenshot comparison failed',
+      });
+    }
+  });
+
+  // 8c. Kubernetes PersistentVolume / Atomic Local JSON Storage Status
+  app.get('/api/v1/storage/status', (_req, res) => {
+    const dataDir = process.env.DATA_DIR || path.join(process.cwd(), '.data');
+    const tenantsFile = path.join(dataDir, 'saas-tenants.json');
+    const usersFile = path.join(dataDir, 'users-store.json');
+    const screenshotsDir = path.join(dataDir, 'screenshots');
+    res.json({
+      ok: true,
+      mode: process.env.DATA_DIR ? 'kubernetes-pvc' : 'local-atomic-json',
+      dataDir,
+      files: {
+        saasTenants: {
+          path: tenantsFile,
+          exists: fs.existsSync(tenantsFile),
+        },
+        usersStore: {
+          path: usersFile,
+          exists: fs.existsSync(usersFile),
+        },
+        screenshotsDir: {
+          path: screenshotsDir,
+          exists: fs.existsSync(screenshotsDir),
+        },
+      },
+      vlmConfig: {
+        primaryModel: 'gemini-2.5-flash-lite',
+        geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
+        k8sFallbackModel: 'InternVL3-1B',
+        k8sFallbackConfigured: Boolean(process.env.K8S_VLM_URL),
+        k8sFallbackTimeoutMs: 35000,
+      },
     });
   });
 
@@ -5102,26 +5380,57 @@ async function startServer() {
       password,
       preferredOrgId,
     });
+    if (result.authenticated && result.context) {
+      const ctx = result.context;
+      const loginPropsPool = [
+        ...DEFAULT_TEMPLATE_CONFIG.properties,
+        ...runtimeProperties.filter(
+          (rp) => !DEFAULT_TEMPLATE_CONFIG.properties.some((dp) => dp.id === rp.id)
+        ),
+      ];
+      defaultOrgNamespaceManager.ensureOrgNamespace({
+        orgId: ctx.activeOrg.orgId,
+        orgSlug: ctx.activeOrg.slug,
+        orgName: ctx.activeOrg.name,
+        planTier: ctx.activeOrg.planTier,
+        initialProperties: loginPropsPool.filter((p) =>
+          ctx.activeOrg.propertyIds.includes(p.id)
+        ),
+        initialRules: INITIAL_RULES,
+      });
+      defaultOrgNamespaceManager.trackAndEnforceAction({
+        orgId: ctx.activeOrg.orgId,
+        orgSlug: ctx.activeOrg.slug,
+        orgName: ctx.activeOrg.name,
+        planTier: ctx.activeOrg.planTier,
+        userId: ctx.user.userId,
+        userEmail: ctx.user.email,
+        category: 'AUTH_SESSION',
+        action: 'USER_LOGIN_AUTHENTICATED',
+        target: ctx.activeOrg.slug,
+      });
+    }
     res.status(result.authenticated ? 200 : 401).json({
       ...result,
       demoPersonas: defaultSaaSTenantManager.listDemoPersonas(),
     });
   });
 
+  app.post('/api/v1/saas/auth/check-availability', (req, res) => {
+    const result = defaultSaaSTenantManager.checkIdentifierAvailability({
+      userId: typeof req.body?.userId === 'string' ? req.body.userId : undefined,
+      email: typeof req.body?.email === 'string' ? req.body.email : undefined,
+      orgName: typeof req.body?.orgName === 'string' ? req.body.orgName : undefined,
+    });
+    res.json(result);
+  });
+
   app.post('/api/v1/saas/auth/quick-switch', (req, res) => {
     const identifier = String(req.body?.identifier || 'usr-01-principal').trim();
     const preferredOrgId =
       typeof req.body?.orgId === 'string' ? req.body.orgId.trim() : undefined;
-    // Quick persona switcher for instant RBAC demonstration across OWNER / RELEASE_ENGINEER / VIEWER
-    const defaultPasscode = process.env.SAAS_ADMIN_PASSCODE || 'AkamaiGate#2026';
-    const result = defaultSaaSTenantManager.loginWithIdentifier({
+    const result = defaultSaaSTenantManager.quickSwitchPersona({
       identifier,
-      password:
-        identifier.includes('sre')
-          ? 'SreRelease#2026'
-          : identifier.includes('qa')
-          ? 'QaAuditor#2026'
-          : defaultPasscode,
       preferredOrgId,
     });
     res.status(result.authenticated ? 200 : 400).json({
@@ -5136,10 +5445,42 @@ async function startServer() {
       email: String(req.body?.email || '').trim(),
       displayName: String(req.body?.displayName || '').trim(),
       password: String(req.body?.password || ''),
+      confirmPassword:
+        typeof req.body?.confirmPassword === 'string' ? req.body.confirmPassword : undefined,
       orgName: typeof req.body?.orgName === 'string' ? req.body.orgName.trim() : undefined,
       planTier: (req.body?.planTier as SaaSPlanTier) || 'PRO',
       jobTitle: typeof req.body?.jobTitle === 'string' ? req.body.jobTitle.trim() : undefined,
     });
+    if (result.authenticated && result.context) {
+      const ctx = result.context;
+      const regPropsPool = [
+        ...DEFAULT_TEMPLATE_CONFIG.properties,
+        ...runtimeProperties.filter(
+          (rp) => !DEFAULT_TEMPLATE_CONFIG.properties.some((dp) => dp.id === rp.id)
+        ),
+      ];
+      defaultOrgNamespaceManager.ensureOrgNamespace({
+        orgId: ctx.activeOrg.orgId,
+        orgSlug: ctx.activeOrg.slug,
+        orgName: ctx.activeOrg.name,
+        planTier: ctx.activeOrg.planTier,
+        initialProperties: regPropsPool.filter((p) =>
+          ctx.activeOrg.propertyIds.includes(p.id)
+        ),
+        initialRules: INITIAL_RULES,
+      });
+      defaultOrgNamespaceManager.trackAndEnforceAction({
+        orgId: ctx.activeOrg.orgId,
+        orgSlug: ctx.activeOrg.slug,
+        orgName: ctx.activeOrg.name,
+        planTier: ctx.activeOrg.planTier,
+        userId: ctx.user.userId,
+        userEmail: ctx.user.email,
+        category: 'AUTH_SESSION',
+        action: 'ORG_NAMESPACE_PROVISIONED',
+        target: ctx.activeOrg.slug,
+      });
+    }
     res.status(result.authenticated ? 201 : 400).json({
       ...result,
       demoPersonas: defaultSaaSTenantManager.listDemoPersonas(),
@@ -5182,6 +5523,22 @@ async function startServer() {
           ? req.body.propertyIds
           : runtimeProperties.map((p) => p.id),
         ssoDomain: typeof req.body?.ssoDomain === 'string' ? req.body.ssoDomain.trim() : undefined,
+      });
+      const createPropsPool = [
+        ...DEFAULT_TEMPLATE_CONFIG.properties,
+        ...runtimeProperties.filter(
+          (rp) => !DEFAULT_TEMPLATE_CONFIG.properties.some((dp) => dp.id === rp.id)
+        ),
+      ];
+      defaultOrgNamespaceManager.ensureOrgNamespace({
+        orgId: createdOrg.orgId,
+        orgSlug: createdOrg.slug,
+        orgName: createdOrg.name,
+        planTier: createdOrg.planTier,
+        initialProperties: createPropsPool.filter((p) =>
+          createdOrg.propertyIds.includes(p.id)
+        ),
+        initialRules: INITIAL_RULES,
       });
       if (token) {
         defaultSaaSTenantManager.switchOrganization(token, createdOrg.orgId);
@@ -5254,10 +5611,38 @@ async function startServer() {
       const sessionCtx = token ? defaultSaaSTenantManager.resolveSessionContext(token) : null;
       const actorUserId =
         sessionCtx?.user.userId || String(req.body?.actorUserId || 'usr-01-principal');
+      const preCtx = defaultSaaSTenantManager.getDefaultContext(actorUserId, orgId);
+      defaultOrgNamespaceManager.syncOrgResourceCounts({
+        orgId: preCtx.activeOrg.orgId,
+        planTier: preCtx.activeOrg.planTier,
+        membersCount: preCtx.activeOrgMembers.length,
+      });
+      const targetIdentifier = String(req.body?.identifierOrEmail || req.body?.email || '').trim();
+      const gate = defaultOrgNamespaceManager.trackAndEnforceAction({
+        orgId: preCtx.activeOrg.orgId,
+        orgSlug: preCtx.activeOrg.slug,
+        orgName: preCtx.activeOrg.name,
+        planTier: preCtx.activeOrg.planTier,
+        userId: preCtx.user.userId,
+        userEmail: preCtx.user.email,
+        category: 'MEMBER_INVITE',
+        action: 'INVITE_ORG_MEMBER',
+        target: targetIdentifier || 'member',
+      });
+      if (!gate.allowed) {
+        res.status(gate.statusCode).json({
+          added: false,
+          blockedByCapacity: true,
+          error: gate.reason,
+          capacityVerdict: gate,
+        });
+        return;
+      }
+
       const member = defaultSaaSTenantManager.inviteOrAddMember({
         actorUserId,
         orgId,
-        identifierOrEmail: String(req.body?.identifierOrEmail || req.body?.email || '').trim(),
+        identifierOrEmail: targetIdentifier,
         displayName:
           typeof req.body?.displayName === 'string' ? req.body.displayName.trim() : undefined,
         role: (req.body?.role as SaaSOrgRole) || 'RELEASE_ENGINEER',
@@ -5265,7 +5650,7 @@ async function startServer() {
       const nextCtx =
         (token && defaultSaaSTenantManager.resolveSessionContext(token)) ||
         defaultSaaSTenantManager.getDefaultContext(actorUserId, orgId);
-      res.status(201).json({ added: true, member, context: nextCtx });
+      res.status(201).json({ added: true, member, context: nextCtx, capacityVerdict: gate });
     } catch (err: unknown) {
       res.status(400).json({
         added: false,
@@ -5332,10 +5717,38 @@ async function startServer() {
       const sessionCtx = token ? defaultSaaSTenantManager.resolveSessionContext(token) : null;
       const actorUserId =
         sessionCtx?.user.userId || String(req.body?.actorUserId || 'usr-01-principal');
+      const preCtx = defaultSaaSTenantManager.getDefaultContext(actorUserId, orgId);
+      defaultOrgNamespaceManager.syncOrgResourceCounts({
+        orgId: preCtx.activeOrg.orgId,
+        planTier: preCtx.activeOrg.planTier,
+        apiKeysCount: preCtx.activeOrgApiKeys.filter((k) => k.status === 'ACTIVE').length,
+      });
+      const keyLabel = String(req.body?.label || '').trim();
+      const gate = defaultOrgNamespaceManager.trackAndEnforceAction({
+        orgId: preCtx.activeOrg.orgId,
+        orgSlug: preCtx.activeOrg.slug,
+        orgName: preCtx.activeOrg.name,
+        planTier: preCtx.activeOrg.planTier,
+        userId: preCtx.user.userId,
+        userEmail: preCtx.user.email,
+        category: 'API_KEY_CREATE',
+        action: 'CREATE_ORG_API_KEY',
+        target: keyLabel || 'api-key',
+      });
+      if (!gate.allowed) {
+        res.status(gate.statusCode).json({
+          created: false,
+          blockedByCapacity: true,
+          error: gate.reason,
+          capacityVerdict: gate,
+        });
+        return;
+      }
+
       const created = defaultSaaSTenantManager.createOrgApiKey({
         actorUserId,
         orgId,
-        label: String(req.body?.label || '').trim(),
+        label: keyLabel,
         scopes: Array.isArray(req.body?.scopes)
           ? req.body.scopes
           : ['runs:trigger', 'verdicts:read'],
@@ -5348,6 +5761,7 @@ async function startServer() {
         apiKey: created.apiKey,
         rawSecretKey: created.rawSecretKey,
         context: nextCtx,
+        capacityVerdict: gate,
       });
     } catch (err: unknown) {
       res.status(400).json({
@@ -5380,6 +5794,406 @@ async function startServer() {
         error: err instanceof Error ? err.message : 'Failed to revoke organization API key',
       });
     }
+  });
+
+  // ==========================================================================
+  // 13c. INDEPENDENT ORG NAMESPACES, CAPACITY ENFORCEMENT & ACTIVITY LEDGER API
+  // ==========================================================================
+  const resolveOrgNamespaceContext = (req: express.Request, explicitOrgId?: string) => {
+    const token = extractSaaSBearerToken(req);
+    const sessionCtx = token ? defaultSaaSTenantManager.resolveSessionContext(token) : null;
+    if (sessionCtx) {
+      if (explicitOrgId && explicitOrgId !== sessionCtx.activeOrg.orgId) {
+        return defaultSaaSTenantManager.getDefaultContext(sessionCtx.user.userId, explicitOrgId);
+      }
+      return sessionCtx;
+    }
+    const actorUserId = String(
+      req.body?.actorUserId || req.query.userId || 'usr-01-principal'
+    ).trim();
+    const targetOrgId =
+      explicitOrgId ||
+      (typeof req.body?.orgId === 'string' ? req.body.orgId.trim() : undefined) ||
+      (typeof req.query.orgId === 'string' ? req.query.orgId.trim() : undefined);
+    return defaultSaaSTenantManager.getDefaultContext(actorUserId, targetOrgId);
+  };
+
+  app.get('/api/v1/saas/orgs/:orgId/namespace', (req, res) => {
+    const orgId = String(req.params.orgId || '').trim();
+    const ctx = resolveOrgNamespaceContext(req, orgId);
+    const org = ctx.activeOrg;
+    const candidatePool = [
+      ...DEFAULT_TEMPLATE_CONFIG.properties,
+      ...runtimeProperties.filter(
+        (rp) => !DEFAULT_TEMPLATE_CONFIG.properties.some((dp) => dp.id === rp.id)
+      ),
+    ];
+    const orgProps = candidatePool.filter((p) => org.propertyIds.includes(p.id));
+    const effectiveOrgProps =
+      orgProps.length > 0 ? orgProps : DEFAULT_TEMPLATE_CONFIG.properties.slice(0, 2);
+    let ns = defaultOrgNamespaceManager.ensureOrgNamespace({
+      orgId: org.orgId,
+      orgSlug: org.slug,
+      orgName: org.name,
+      planTier: org.planTier,
+      initialProperties: effectiveOrgProps,
+      initialRules: INITIAL_RULES,
+    });
+    const existingPropIds = new Set((ns.properties || []).map((p) => p.id));
+    const missingProps = effectiveOrgProps.filter((p) => !existingPropIds.has(p.id));
+    if (!Array.isArray(ns.properties) || ns.properties.length === 0 || missingProps.length > 0) {
+      ns = defaultOrgNamespaceManager.saveOrgWorkspaceState({
+        orgId: org.orgId,
+        properties: [...missingProps, ...(ns.properties || [])],
+      });
+    }
+    const allowedIds = new Set((ns.properties || effectiveOrgProps).map((p) => p.id));
+    const initialOrgRuns = INITIAL_RUNS.filter((r) => allowedIds.has(r.appId));
+    const existingRunKeys = new Set((ns.runs || []).map((r) => r.key));
+    const missingRuns = initialOrgRuns.filter((r) => !existingRunKeys.has(r.key));
+    if (!Array.isArray(ns.runs) || ns.runs.length === 0 || missingRuns.length > 0) {
+      ns = defaultOrgNamespaceManager.saveOrgWorkspaceState({
+        orgId: org.orgId,
+        runs: [...(ns.runs || []), ...missingRuns],
+      });
+    }
+    defaultOrgNamespaceManager.syncOrgResourceCounts({
+      orgId: org.orgId,
+      planTier: org.planTier,
+      propertiesCount: org.propertyIds.length,
+      apiKeysCount: ctx.activeOrgApiKeys.filter((k) => k.status === 'ACTIVE').length,
+      membersCount: ctx.activeOrgMembers.length,
+    });
+    const integrity = defaultOrgNamespaceManager.verifyOrgLedgerIntegrity(org.orgId);
+    res.json({
+      ok: true,
+      namespace: ns,
+      ledgerIntegrity: integrity,
+    });
+  });
+
+  app.put('/api/v1/saas/orgs/:orgId/namespace/state', (req, res) => {
+    const orgId = String(req.params.orgId || '').trim();
+    const ctx = resolveOrgNamespaceContext(req, orgId);
+    const org = ctx.activeOrg;
+    defaultOrgNamespaceManager.ensureOrgNamespace({
+      orgId: org.orgId,
+      orgSlug: org.slug,
+      orgName: org.name,
+      planTier: org.planTier,
+    });
+    const updated = defaultOrgNamespaceManager.saveOrgWorkspaceState({
+      orgId: org.orgId,
+      properties: Array.isArray(req.body?.properties) ? req.body.properties : undefined,
+      suitesByAppId: req.body?.suitesByAppId,
+      foldersByAppId: req.body?.foldersByAppId,
+      runs: Array.isArray(req.body?.runs) ? req.body.runs : undefined,
+      waivers: req.body?.waivers,
+    });
+    res.json({
+      ok: true,
+      namespace: updated,
+    });
+  });
+
+  app.post('/api/v1/saas/orgs/:orgId/activity/track', (req, res) => {
+    const orgId = String(req.params.orgId || '').trim();
+    const ctx = resolveOrgNamespaceContext(req, orgId);
+    const org = ctx.activeOrg;
+    const category = ((req.body?.category as QuotaResourceCategory) || 'SYNTHETIC_RUN');
+    const action = String(req.body?.action || 'USER_ACTIVITY').trim();
+    const target = String(req.body?.target || org.slug).trim();
+    const incrementBy =
+      typeof req.body?.incrementBy === 'number' ? req.body.incrementBy : 1;
+
+    defaultOrgNamespaceManager.syncOrgResourceCounts({
+      orgId: org.orgId,
+      planTier: org.planTier,
+      propertiesCount: org.propertyIds.length,
+      apiKeysCount: ctx.activeOrgApiKeys.filter((k) => k.status === 'ACTIVE').length,
+      membersCount: ctx.activeOrgMembers.length,
+    });
+
+    const verdict = defaultOrgNamespaceManager.trackAndEnforceAction({
+      orgId: org.orgId,
+      orgSlug: org.slug,
+      orgName: org.name,
+      planTier: org.planTier,
+      userId: ctx.user.userId,
+      userEmail: ctx.user.email,
+      category,
+      action,
+      target,
+      incrementBy,
+      metadata: req.body?.metadata,
+    });
+
+    if (verdict.allowed) {
+      if (category === 'SYNTHETIC_RUN') {
+        defaultSaaSTenantManager.incrementOrgQuotaUsage({
+          orgId: org.orgId,
+          runsDelta: incrementBy,
+          actorUserId: ctx.user.userId,
+          actorEmail: ctx.user.email,
+        });
+      } else if (category === 'AI_VISUAL_EVAL') {
+        defaultSaaSTenantManager.incrementOrgQuotaUsage({
+          orgId: org.orgId,
+          aiEvaluationsDelta: incrementBy,
+          actorUserId: ctx.user.userId,
+          actorEmail: ctx.user.email,
+        });
+      }
+    }
+
+    res.status(verdict.statusCode).json({
+      ok: verdict.allowed,
+      blockedByCapacity: !verdict.allowed,
+      verdict,
+      context: defaultSaaSTenantManager.getDefaultContext(ctx.user.userId, org.orgId),
+    });
+  });
+
+  app.post('/api/v1/saas/orgs/:orgId/capacity/configure', (req, res) => {
+    const orgId = String(req.params.orgId || '').trim();
+    const ctx = resolveOrgNamespaceContext(req, orgId);
+    const org = ctx.activeOrg;
+    const updated = defaultOrgNamespaceManager.configureOrgCapacity({
+      orgId: org.orgId,
+      planTier: (req.body?.planTier as SaaSPlanTier) || org.planTier,
+      customLimits: req.body?.customLimits,
+      customUsage: req.body?.customUsage,
+      resetCounters: Boolean(req.body?.resetCounters),
+    });
+    res.json({
+      ok: true,
+      namespace: updated,
+    });
+  });
+
+  const buildAuthoritativeOrgConsumptionPayload = (req: express.Request, rawOrgId: string) => {
+    const ctx = resolveOrgNamespaceContext(req, rawOrgId);
+    const org = ctx.activeOrg;
+    const assignedProps = runtimeProperties.filter((p) => org.propertyIds.includes(p.id));
+    const effectiveProps = assignedProps.length > 0 ? assignedProps : runtimeProperties.slice(0, 2);
+
+    defaultOrgNamespaceManager.ensureOrgNamespace({
+      orgId: org.orgId,
+      orgSlug: org.slug,
+      orgName: org.name,
+      planTier: org.planTier,
+      initialProperties: effectiveProps,
+      initialRules: INITIAL_RULES,
+    });
+    const ns = defaultOrgNamespaceManager.syncOrgResourceCounts({
+      orgId: org.orgId,
+      planTier: org.planTier,
+      propertiesCount: org.propertyIds.length,
+      apiKeysCount: ctx.activeOrgApiKeys.filter((k) => k.status === 'ACTIVE').length,
+      membersCount: ctx.activeOrgMembers.length,
+    });
+    const integrity = defaultOrgNamespaceManager.verifyOrgLedgerIntegrity(org.orgId);
+    const userSummaries = Object.values(ns.userSummaries);
+
+    const report = buildWorkspaceConsumptionReport({
+      orgId: ns.orgId,
+      orgName: ns.orgName,
+      planTier: ns.planTier,
+      currentUserId: ctx.user.userId,
+      limits: ns.limits,
+      usage: ns.usage,
+      properties: effectiveProps,
+      runs: ns.runs,
+      userSummaries,
+      activityLedger: ns.activityLedger,
+    });
+
+    const statement = buildConsumptionBankStatement({
+      orgId: ns.orgId,
+      orgName: ns.orgName,
+      planTier: ns.planTier,
+      currentUserId: ctx.user.userId,
+      limits: ns.limits,
+      usage: ns.usage,
+      properties: effectiveProps,
+      userSummaries,
+      activityLedger: ns.activityLedger,
+    });
+
+    return { ctx, org, ns, integrity, userSummaries, report, statement };
+  };
+
+  app.get('/api/v1/saas/orgs/:orgId/ledger', (req, res) => {
+    const orgId = String(req.params.orgId || '').trim();
+    const { ns, integrity, userSummaries, report, statement } =
+      buildAuthoritativeOrgConsumptionPayload(req, orgId);
+    res.json({
+      ok: true,
+      orgId: ns.orgId,
+      planTier: ns.planTier,
+      limits: ns.limits,
+      usage: ns.usage,
+      userSummaries,
+      ledgerIntegrity: integrity,
+      activityLedger: ns.activityLedger,
+      report,
+      statement,
+    });
+  });
+
+  app.get('/api/v1/saas/orgs/:orgId/consumption/statement', (req, res) => {
+    const orgId = String(req.params.orgId || '').trim();
+    const { ns, integrity, report, statement } = buildAuthoritativeOrgConsumptionPayload(
+      req,
+      orgId
+    );
+    const filterEntryType = String(req.query.entryType || 'ALL').trim();
+    const filterLayerId = String(req.query.layerId || 'ALL').trim();
+    const filterSiteId = String(req.query.siteId || 'ALL').trim();
+    const q = String(req.query.q || '')
+      .trim()
+      .toLowerCase();
+
+    const filteredTransactions = statement.transactions.filter((tx) => {
+      if (filterEntryType !== 'ALL' && tx.entryType !== filterEntryType) return false;
+      if (filterLayerId !== 'ALL' && tx.layerId !== filterLayerId) return false;
+      if (filterSiteId !== 'ALL' && tx.siteId !== filterSiteId) return false;
+      if (!q) return true;
+      return (
+        tx.txId.toLowerCase().includes(q) ||
+        tx.description.toLowerCase().includes(q) ||
+        tx.actorId.toLowerCase().includes(q) ||
+        tx.siteId.toLowerCase().includes(q) ||
+        tx.popCode.toLowerCase().includes(q) ||
+        tx.entryHash.toLowerCase().includes(q)
+      );
+    });
+
+    res.json({
+      ok: true,
+      orgId: ns.orgId,
+      planTier: ns.planTier,
+      limits: ns.limits,
+      usage: ns.usage,
+      ledgerIntegrity: integrity,
+      statement,
+      report,
+      filteredTransactions,
+    });
+  });
+
+  app.post('/api/v1/saas/orgs/:orgId/consumption/record', (req, res) => {
+    const orgId = String(req.params.orgId || '').trim();
+    const ctx = resolveOrgNamespaceContext(req, orgId);
+    const org = ctx.activeOrg;
+    const recordMode = String(req.body?.mode || 'SYNTHETIC_RUN').trim();
+    const targetSite = String(
+      req.body?.target || org.propertyIds[0] || 'www.prod.staging'
+    ).trim();
+    const popCode = String(req.body?.popCode || 'IAD').trim();
+
+    defaultOrgNamespaceManager.syncOrgResourceCounts({
+      orgId: org.orgId,
+      planTier: org.planTier,
+      propertiesCount: org.propertyIds.length,
+      apiKeysCount: ctx.activeOrgApiKeys.filter((k) => k.status === 'ACTIVE').length,
+      membersCount: ctx.activeOrgMembers.length,
+    });
+
+    if (recordMode === 'ZERO_COST_WAIVER') {
+      // Record a $0 Cost-Gate Waiver without debiting the AI Visual Evaluation limit
+      const verdict = defaultOrgNamespaceManager.trackAndEnforceAction({
+        orgId: org.orgId,
+        orgSlug: org.slug,
+        orgName: org.name,
+        planTier: org.planTier,
+        userId: ctx.user.userId,
+        userEmail: ctx.user.email,
+        category: 'AI_VISUAL_EVAL',
+        action: 'PIXEL_GATE_ZERO_COST_WAIVER',
+        target: targetSite,
+        incrementBy: 0,
+        metadata: {
+          costGateWaived: true,
+          incrementBy: 4,
+          popCode,
+          pixelDiffPct: 0.03,
+        },
+      });
+      const payload = buildAuthoritativeOrgConsumptionPayload(req, org.orgId);
+      res.json({
+        ok: true,
+        verdict,
+        statement: payload.statement,
+        report: payload.report,
+        context: defaultSaaSTenantManager.getDefaultContext(ctx.user.userId, org.orgId),
+      });
+      return;
+    }
+
+    const category: QuotaResourceCategory =
+      recordMode === 'AI_VISUAL_EVAL' ? 'AI_VISUAL_EVAL' : 'SYNTHETIC_RUN';
+    const action =
+      recordMode === 'AI_VISUAL_EVAL'
+        ? 'BEDROCK_NOVA_VISUAL_DIFF'
+        : 'TRIGGER_LIVE_SYNTHETIC_GATE_RUN';
+
+    const verdict = defaultOrgNamespaceManager.trackAndEnforceAction({
+      orgId: org.orgId,
+      orgSlug: org.slug,
+      orgName: org.name,
+      planTier: org.planTier,
+      userId: ctx.user.userId,
+      userEmail: ctx.user.email,
+      category,
+      action,
+      target: targetSite,
+      incrementBy: 1,
+      metadata: {
+        popCode,
+        incrementBy: 1,
+      },
+    });
+
+    if (verdict.allowed) {
+      if (category === 'SYNTHETIC_RUN') {
+        defaultSaaSTenantManager.incrementOrgQuotaUsage({
+          orgId: org.orgId,
+          runsDelta: 1,
+          actorUserId: ctx.user.userId,
+          actorEmail: ctx.user.email,
+        });
+      } else if (category === 'AI_VISUAL_EVAL') {
+        defaultSaaSTenantManager.incrementOrgQuotaUsage({
+          orgId: org.orgId,
+          aiEvaluationsDelta: 1,
+          actorUserId: ctx.user.userId,
+          actorEmail: ctx.user.email,
+        });
+      }
+    }
+
+    const payload = buildAuthoritativeOrgConsumptionPayload(req, org.orgId);
+    res.status(verdict.statusCode).json({
+      ok: verdict.allowed,
+      blockedByCapacity: !verdict.allowed,
+      verdict,
+      statement: payload.statement,
+      report: payload.report,
+      context: defaultSaaSTenantManager.getDefaultContext(ctx.user.userId, org.orgId),
+    });
+  });
+
+  app.get('/api/v1/saas/orgs/:orgId/consumption/statement.csv', (req, res) => {
+    const orgId = String(req.params.orgId || '').trim();
+    const { org, statement } = buildAuthoritativeOrgConsumptionPayload(req, orgId);
+    const csv = exportBankStatementCsv(statement);
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${org.slug}-${statement.statementId.toLowerCase()}.csv"`
+    );
+    res.send(csv);
   });
 
   // ==========================================================================

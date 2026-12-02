@@ -4,6 +4,42 @@ import path from 'node:path';
 import { DEFAULT_TEMPLATE_CONFIG } from '../config/template.config';
 import { hashUserPassword, verifyUserPassword } from './userManager';
 
+const IS_BROWSER = typeof window !== 'undefined';
+
+function randomHex(byteCount: number): string {
+  if (!IS_BROWSER) {
+    return crypto.randomBytes(byteCount).toString('hex');
+  }
+  const bytes = new Uint8Array(byteCount);
+  if (typeof globalThis.crypto?.getRandomValues === 'function') {
+    globalThis.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < byteCount; i++) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function sha256Hex(input: string): string {
+  if (!IS_BROWSER) {
+    return crypto.createHash('sha256').update(input).digest('hex');
+  }
+  let h1 = 0xdeadbeef ^ input.length;
+  let h2 = 0x41c6ce57 ^ input.length;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (
+    (h1 >>> 0).toString(16).padStart(8, '0') +
+    (h2 >>> 0).toString(16).padStart(8, '0')
+  ).repeat(4);
+}
+
 export type SaaSOrgRole = 'OWNER' | 'ADMIN' | 'RELEASE_ENGINEER' | 'VIEWER';
 export type SaaSPlanTier = 'FREE' | 'PRO' | 'ENTERPRISE';
 
@@ -132,19 +168,19 @@ const PLAN_QUOTAS: Record<
   { maxProperties: number; maxDailyRuns: number; maxMonthlyAiEvaluations: number }
 > = {
   FREE: {
-    maxProperties: 3,
-    maxDailyRuns: 50,
-    maxMonthlyAiEvaluations: 100,
+    maxProperties: 2,
+    maxDailyRuns: 15,
+    maxMonthlyAiEvaluations: 30,
   },
   PRO: {
-    maxProperties: 15,
-    maxDailyRuns: 1000,
-    maxMonthlyAiEvaluations: 5000,
+    maxProperties: 5,
+    maxDailyRuns: 100,
+    maxMonthlyAiEvaluations: 300,
   },
   ENTERPRISE: {
-    maxProperties: 100,
-    maxDailyRuns: 25000,
-    maxMonthlyAiEvaluations: 100000,
+    maxProperties: 15,
+    maxDailyRuns: 500,
+    maxMonthlyAiEvaluations: 1500,
   },
 };
 
@@ -189,7 +225,7 @@ function toPublicApiKey(k: SaaSOrgApiKey): PublicSaaSOrgApiKey {
   return pub;
 }
 
-function slugifyOrgName(input: string): string {
+export function slugifyOrgName(input: string): string {
   return (
     input
       .toLowerCase()
@@ -200,25 +236,238 @@ function slugifyOrgName(input: string): string {
   );
 }
 
+export interface PasswordStrengthReport {
+  score: number;
+  maxScore: 5;
+  level: 'weak' | 'fair' | 'good' | 'strong';
+  isValid: boolean;
+  rules: {
+    minLength: boolean;
+    hasUppercase: boolean;
+    hasLowercase: boolean;
+    hasNumber: boolean;
+    hasSpecial: boolean;
+  };
+  unmetRules: string[];
+}
+
+export function evaluatePasswordStrength(password: string): PasswordStrengthReport {
+  const raw = String(password || '');
+  const rules = {
+    minLength: raw.length >= 8 && raw.length <= 128,
+    hasUppercase: /[A-Z]/.test(raw),
+    hasLowercase: /[a-z]/.test(raw),
+    hasNumber: /[0-9]/.test(raw),
+    hasSpecial: /[^A-Za-z0-9]/.test(raw),
+  };
+
+  const unmetRules: string[] = [];
+  if (!rules.minLength) unmetRules.push('At least 8 characters');
+  if (!rules.hasUppercase) unmetRules.push('At least 1 uppercase letter (A-Z)');
+  if (!rules.hasLowercase) unmetRules.push('At least 1 lowercase letter (a-z)');
+  if (!rules.hasNumber) unmetRules.push('At least 1 number (0-9)');
+  if (!rules.hasSpecial) unmetRules.push('At least 1 special character (!@#$%^&*)');
+
+  const score = Object.values(rules).filter(Boolean).length;
+  const level: PasswordStrengthReport['level'] =
+    score <= 2 ? 'weak' : score === 3 ? 'fair' : score === 4 ? 'good' : 'strong';
+
+  return {
+    score,
+    maxScore: 5,
+    level,
+    isValid: score === 5,
+    rules,
+    unmetRules,
+  };
+}
+
+export type RegistrationFieldKey =
+  | 'userId'
+  | 'email'
+  | 'displayName'
+  | 'orgName'
+  | 'password'
+  | 'confirmPassword';
+
+const RESERVED_USER_HANDLES = new Set([
+  'admin',
+  'root',
+  'system',
+  'api',
+  'null',
+  'undefined',
+  'support',
+  'security',
+  'owner',
+  'billing',
+]);
+
+const STRICT_EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,24}$/;
+const STRICT_USER_ID_REGEX = /^[a-zA-Z0-9][a-zA-Z0-9._-]{1,30}[a-zA-Z0-9]$/;
+
+export function validateSaaSRegistrationInput(input: {
+  userId?: string;
+  email?: string;
+  displayName?: string;
+  orgName?: string;
+  password?: string;
+  confirmPassword?: string;
+}): {
+  valid: boolean;
+  fieldErrors: Partial<Record<RegistrationFieldKey, string>>;
+  firstError?: string;
+  passwordReport: PasswordStrengthReport;
+} {
+  const fieldErrors: Partial<Record<RegistrationFieldKey, string>> = {};
+  const rawUserId = String(input.userId || '').trim();
+  const cleanHandle = rawUserId.toLowerCase();
+  const rawEmail = String(input.email || '').trim().toLowerCase();
+  const rawName = String(input.displayName || '').trim();
+  const rawOrg = String(input.orgName || '').trim();
+  const rawPass = String(input.password || '');
+
+  if (!rawUserId) {
+    fieldErrors.userId = 'User ID / Handle is required (e.g., alex-sre-01).';
+  } else if (rawUserId.length < 3 || rawUserId.length > 32) {
+    fieldErrors.userId = 'User ID must be between 3 and 32 characters.';
+  } else if (!STRICT_USER_ID_REGEX.test(rawUserId)) {
+    fieldErrors.userId =
+      'User ID must start and end with a letter/number and contain only letters, numbers, hyphens, or underscores.';
+  } else if (RESERVED_USER_HANDLES.has(cleanHandle)) {
+    fieldErrors.userId = `"${cleanHandle}" is a reserved system identifier. Choose a unique handle (e.g., ${cleanHandle}-sre).`;
+  }
+
+  if (!rawEmail) {
+    fieldErrors.email = 'Work email address is required.';
+  } else if (rawEmail.length > 254 || !STRICT_EMAIL_REGEX.test(rawEmail)) {
+    fieldErrors.email = 'Enter a valid email address (e.g., engineer@company.com).';
+  } else {
+    const domainPart = rawEmail.split('@')[1] || '';
+    if (
+      domainPart.startsWith('.') ||
+      domainPart.endsWith('.') ||
+      domainPart.includes('..') ||
+      ['example.com', 'test.test', 'invalid.invalid'].includes(domainPart)
+    ) {
+      fieldErrors.email = 'Please use a real work or personal email domain.';
+    }
+  }
+
+  if (!rawName) {
+    fieldErrors.displayName = 'Full name is required.';
+  } else if (rawName.length < 2 || rawName.length > 80) {
+    fieldErrors.displayName = 'Full name must be between 2 and 80 characters.';
+  }
+
+  if (!rawOrg) {
+    fieldErrors.orgName = 'Organization name is required.';
+  } else if (rawOrg.length < 3 || rawOrg.length > 80) {
+    fieldErrors.orgName = 'Organization name must be between 3 and 80 characters.';
+  }
+
+  const passwordReport = evaluatePasswordStrength(rawPass);
+  if (!rawPass) {
+    fieldErrors.password = 'Password is required.';
+  } else if (!passwordReport.isValid) {
+    fieldErrors.password = `Password must include: ${passwordReport.unmetRules.join(', ')}.`;
+  }
+
+  if (input.confirmPassword !== undefined) {
+    if (!input.confirmPassword) {
+      fieldErrors.confirmPassword = 'Please confirm your password.';
+    } else if (input.confirmPassword !== rawPass) {
+      fieldErrors.confirmPassword = 'Passwords do not match.';
+    }
+  }
+
+  const firstError = Object.values(fieldErrors)[0];
+  return {
+    valid: Object.keys(fieldErrors).length === 0,
+    fieldErrors,
+    firstError,
+    passwordReport,
+  };
+}
+
+export function validateSaaSLoginInput(input: {
+  identifier?: string;
+  password?: string;
+}): {
+  valid: boolean;
+  fieldErrors: Partial<Record<'identifier' | 'password', string>>;
+  firstError?: string;
+} {
+  const fieldErrors: Partial<Record<'identifier' | 'password', string>> = {};
+  const rawId = String(input.identifier || '').trim();
+  const rawPass = String(input.password || '');
+
+  if (!rawId) {
+    fieldErrors.identifier = 'Enter your User ID / Handle or Work Email address.';
+  } else if (rawId.includes('@')) {
+    if (!STRICT_EMAIL_REGEX.test(rawId)) {
+      fieldErrors.identifier = 'Enter a valid email address (e.g., name@company.com).';
+    }
+  } else if (rawId.length < 3 || !STRICT_USER_ID_REGEX.test(rawId)) {
+    fieldErrors.identifier =
+      'User ID / Handle must be at least 3 characters (letters, numbers, hyphens, or underscores).';
+  }
+
+  if (!rawPass) {
+    fieldErrors.password = 'Enter your account password.';
+  } else if (rawPass.length < 6) {
+    fieldErrors.password = 'Password must be at least 6 characters.';
+  }
+
+  const firstError = Object.values(fieldErrors)[0];
+  return {
+    valid: Object.keys(fieldErrors).length === 0,
+    fieldErrors,
+    firstError,
+  };
+}
+
 export class SaaSTenantManager {
   private state: PersistedSaaSTenantState;
   private sessions = new Map<string, ActiveSessionTokenRecord>();
   private persistFilePath: string | null;
 
   constructor(persistFilePath?: string | null) {
-    this.persistFilePath =
-      persistFilePath === undefined
-        ? path.join(process.cwd(), '.data', 'saas-tenants.json')
-        : persistFilePath;
+    const baseDataDir = !IS_BROWSER
+      ? process.env.DATA_DIR || path.join(process.cwd(), '.data')
+      : '';
+    this.persistFilePath = IS_BROWSER
+      ? null
+      : persistFilePath === undefined
+      ? path.join(baseDataDir, 'saas-tenants.json')
+      : persistFilePath;
     this.state = this.loadOrSeedState();
   }
 
   private loadOrSeedState(): PersistedSaaSTenantState {
-    if (this.persistFilePath && fs.existsSync(this.persistFilePath)) {
+    if (!IS_BROWSER && this.persistFilePath && fs.existsSync(this.persistFilePath)) {
       try {
         const raw = fs.readFileSync(this.persistFilePath, 'utf8');
         const parsed = JSON.parse(raw) as PersistedSaaSTenantState;
-        if (parsed && parsed.users && parsed.organizations && parsed.memberships) {
+        const hasLegacyDummyUsers = Boolean(
+          parsed?.users?.['usr-02-sre-oncall'] ||
+            parsed?.users?.['usr-03-qa-auditor']
+        );
+        if (
+          parsed &&
+          parsed.users &&
+          parsed.organizations &&
+          parsed.memberships &&
+          !hasLegacyDummyUsers
+        ) {
+          for (const org of Object.values(parsed.organizations)) {
+            const tierQuotas = PLAN_QUOTAS[org.planTier || 'PRO'];
+            if (tierQuotas && org.quotas) {
+              org.quotas.maxProperties = tierQuotas.maxProperties;
+              org.quotas.maxDailyRuns = tierQuotas.maxDailyRuns;
+              org.quotas.maxMonthlyAiEvaluations = tierQuotas.maxMonthlyAiEvaluations;
+            }
+          }
           return parsed;
         }
       } catch {
@@ -231,7 +480,7 @@ export class SaaSTenantManager {
   }
 
   private saveState(stateToSave: PersistedSaaSTenantState = this.state): void {
-    if (!this.persistFilePath) return;
+    if (IS_BROWSER || !this.persistFilePath) return;
     try {
       const dir = path.dirname(this.persistFilePath);
       if (!fs.existsSync(dir)) {
@@ -244,18 +493,13 @@ export class SaaSTenantManager {
   }
 
   private buildSeedState(): PersistedSaaSTenantState {
-    const now = '2026-11-28T09:00:00.000Z';
+    const now = new Date().toISOString();
     const allPropIds = DEFAULT_TEMPLATE_CONFIG.properties.map((p) => p.id);
-    const regionalPropIds = allPropIds.filter((id) =>
-      ['americas', 'emea', 'apac', 'uk', 'germany', 'japan', 'india', 'anz'].includes(id)
-    );
-    const sandboxPropIds = allPropIds.slice(0, 3);
 
-    const adminPass = hashUserPassword(
-      process.env.SAAS_ADMIN_PASSCODE || 'AkamaiGate#2026'
-    );
-    const srePass = hashUserPassword('SreRelease#2026');
-    const qaPass = hashUserPassword('QaAuditor#2026');
+    const seedSecretBase =
+      (!IS_BROWSER && process.env.SAAS_ADMIN_PASSCODE) ||
+      `runtime_${randomHex(12)}`;
+    const adminPass = hashUserPassword(seedSecretBase);
 
     const users: Record<string, SaaSUserRecord> = {
       'usr-01-principal': {
@@ -268,40 +512,10 @@ export class SaaSTenantManager {
         status: 'ACTIVE',
         defaultOrgId: 'org-global-edge',
         createdAt: now,
-        lastLoginAt: now,
-        loginCount: 24,
+        lastLoginAt: null,
+        loginCount: 0,
         passwordHash: adminPass.hash,
         passwordSalt: adminPass.salt,
-      },
-      'usr-02-sre-oncall': {
-        userId: 'usr-02-sre-oncall',
-        handle: 'sre-oncall',
-        email: 'sre-oncall@salesforce.com',
-        displayName: 'Elena Rostova (Staff SRE)',
-        jobTitle: 'Staff Site Reliability Engineer',
-        authProvider: 'credentials',
-        status: 'ACTIVE',
-        defaultOrgId: 'org-global-edge',
-        createdAt: now,
-        lastLoginAt: now,
-        loginCount: 14,
-        passwordHash: srePass.hash,
-        passwordSalt: srePass.salt,
-      },
-      'usr-03-qa-auditor': {
-        userId: 'usr-03-qa-auditor',
-        handle: 'qa-auditor',
-        email: 'qa-auditor@enterprise.io',
-        displayName: 'Marcus Vance (QA Release Auditor)',
-        jobTitle: 'Compliance & Visual QA Lead',
-        authProvider: 'credentials',
-        status: 'ACTIVE',
-        defaultOrgId: 'org-regional-cloud',
-        createdAt: now,
-        lastLoginAt: now,
-        loginCount: 7,
-        passwordHash: qaPass.hash,
-        passwordSalt: qaPass.salt,
       },
     };
 
@@ -312,46 +526,12 @@ export class SaaSTenantManager {
         name: 'Global Edge Production Org',
         planTier: 'ENTERPRISE',
         ownerId: 'usr-01-principal',
-        ssoDomain: 'salesforce.com',
-        ssoEnforced: true,
+        ssoEnforced: false,
         propertyIds: allPropIds,
         quotas: {
           ...PLAN_QUOTAS.ENTERPRISE,
-          runsUsedToday: 142,
-          aiEvaluationsUsedMonth: 618,
-        },
-        createdAt: now,
-        updatedAt: now,
-      },
-      'org-regional-cloud': {
-        orgId: 'org-regional-cloud',
-        slug: 'regional-emea-apac',
-        name: 'Regional EMEA & APAC Cloud',
-        planTier: 'PRO',
-        ownerId: 'usr-01-principal',
-        ssoDomain: 'enterprise.io',
-        ssoEnforced: false,
-        propertyIds: regionalPropIds.length > 0 ? regionalPropIds : allPropIds.slice(0, 6),
-        quotas: {
-          ...PLAN_QUOTAS.PRO,
-          runsUsedToday: 38,
-          aiEvaluationsUsedMonth: 215,
-        },
-        createdAt: now,
-        updatedAt: now,
-      },
-      'org-core-portals': {
-        orgId: 'org-core-portals',
-        slug: 'core-digital-sandbox',
-        name: 'Core Digital Portals Sandbox',
-        planTier: 'FREE',
-        ownerId: 'usr-01-principal',
-        ssoEnforced: false,
-        propertyIds: sandboxPropIds,
-        quotas: {
-          ...PLAN_QUOTAS.FREE,
-          runsUsedToday: 9,
-          aiEvaluationsUsedMonth: 19,
+          runsUsedToday: 0,
+          aiEvaluationsUsedMonth: 0,
         },
         createdAt: now,
         updatedAt: now,
@@ -367,130 +547,17 @@ export class SaaSTenantManager {
           displayName: 'Satish Kumar Dhule',
           role: 'OWNER',
           joinedAt: now,
-          invitedBy: 'system-bootstrap',
-          status: 'ACTIVE',
-        },
-        'usr-02-sre-oncall': {
-          userId: 'usr-02-sre-oncall',
-          handle: 'sre-oncall',
-          email: 'sre-oncall@salesforce.com',
-          displayName: 'Elena Rostova (Staff SRE)',
-          role: 'RELEASE_ENGINEER',
-          joinedAt: now,
           invitedBy: 'usr-01-principal',
-          status: 'ACTIVE',
-        },
-        'usr-03-qa-auditor': {
-          userId: 'usr-03-qa-auditor',
-          handle: 'qa-auditor',
-          email: 'qa-auditor@enterprise.io',
-          displayName: 'Marcus Vance (QA Release Auditor)',
-          role: 'VIEWER',
-          joinedAt: now,
-          invitedBy: 'usr-01-principal',
-          status: 'ACTIVE',
-        },
-      },
-      'org-regional-cloud': {
-        'usr-01-principal': {
-          userId: 'usr-01-principal',
-          handle: 'satish-admin',
-          email: 'satishkumardhule@gmail.com',
-          displayName: 'Satish Kumar Dhule',
-          role: 'OWNER',
-          joinedAt: now,
-          invitedBy: 'system-bootstrap',
-          status: 'ACTIVE',
-        },
-        'usr-03-qa-auditor': {
-          userId: 'usr-03-qa-auditor',
-          handle: 'qa-auditor',
-          email: 'qa-auditor@enterprise.io',
-          displayName: 'Marcus Vance (QA Release Auditor)',
-          role: 'ADMIN',
-          joinedAt: now,
-          invitedBy: 'usr-01-principal',
-          status: 'ACTIVE',
-        },
-      },
-      'org-core-portals': {
-        'usr-01-principal': {
-          userId: 'usr-01-principal',
-          handle: 'satish-admin',
-          email: 'satishkumardhule@gmail.com',
-          displayName: 'Satish Kumar Dhule',
-          role: 'OWNER',
-          joinedAt: now,
-          invitedBy: 'system-bootstrap',
           status: 'ACTIVE',
         },
       },
     };
 
     const apiKeys: Record<string, SaaSOrgApiKey[]> = {
-      'org-global-edge': [
-        {
-          keyId: 'key-prod-cicd-01',
-          orgId: 'org-global-edge',
-          label: 'GitHub Actions Pre-Cutover Release Gate',
-          prefix: 'akg_live_9f4b2c',
-          keyHash: crypto.createHash('sha256').update('akg_live_9f4b2c_seed').digest('hex'),
-          scopes: ['runs:trigger', 'verdicts:read', 'mcp:execute'],
-          createdBy: 'satishkumardhule@gmail.com',
-          createdAt: now,
-          lastUsedAt: now,
-          status: 'ACTIVE',
-        },
-        {
-          keyId: 'key-terraform-mcp-02',
-          orgId: 'org-global-edge',
-          label: 'AWS CloudWatch Synthetics & MCP Bridge',
-          prefix: 'akg_live_3d81a0',
-          keyHash: crypto.createHash('sha256').update('akg_live_3d81a0_seed').digest('hex'),
-          scopes: ['runs:trigger', 'verdicts:read', 'policies:write', 'mcp:execute'],
-          createdBy: 'satishkumardhule@gmail.com',
-          createdAt: now,
-          lastUsedAt: now,
-          status: 'ACTIVE',
-        },
-      ],
-      'org-regional-cloud': [
-        {
-          keyId: 'key-emea-canary-01',
-          orgId: 'org-regional-cloud',
-          label: 'EMEA Frankfurt PoP Canary Runner',
-          prefix: 'akg_live_7c19e4',
-          keyHash: crypto.createHash('sha256').update('akg_live_7c19e4_seed').digest('hex'),
-          scopes: ['runs:trigger', 'verdicts:read'],
-          createdBy: 'satishkumardhule@gmail.com',
-          createdAt: now,
-          lastUsedAt: now,
-          status: 'ACTIVE',
-        },
-      ],
-      'org-core-portals': [],
+      'org-global-edge': [],
     };
 
-    const auditLogs: SaaSAuditEvent[] = [
-      {
-        id: 'aud-1001',
-        orgId: 'org-global-edge',
-        actorUserId: 'usr-01-principal',
-        actorEmail: 'satishkumardhule@gmail.com',
-        action: 'ORG_CREATED',
-        summary: 'Provisioned Global Edge Production Org (ENTERPRISE tier · 14 properties)',
-        at: now,
-      },
-      {
-        id: 'aud-1002',
-        orgId: 'org-global-edge',
-        actorUserId: 'usr-01-principal',
-        actorEmail: 'satishkumardhule@gmail.com',
-        action: 'MEMBER_INVITED',
-        summary: 'Added Elena Rostova (sre-oncall) as RELEASE_ENGINEER',
-        at: now,
-      },
-    ];
+    const auditLogs: SaaSAuditEvent[] = [];
 
     return {
       users,
@@ -580,6 +647,82 @@ export class SaaSTenantManager {
   }
 
   /**
+   * Checks real-time availability of User ID/Handle, Email, and Organization Slug before registration.
+   */
+  public checkIdentifierAvailability(input: {
+    userId?: string;
+    email?: string;
+    orgName?: string;
+  }): {
+    userIdAvailable: boolean;
+    emailAvailable: boolean;
+    orgSlugAvailable: boolean;
+    normalizedUserId: string;
+    normalizedHandle: string;
+    normalizedOrgSlug: string;
+    fieldErrors: Partial<Record<RegistrationFieldKey, string>>;
+  } {
+    const rawHandle = String(input.userId || '')
+      .trim()
+      .toLowerCase();
+    const normalizedHandle = rawHandle.replace(/[^a-z0-9._-]/g, '-');
+    const normalizedUserId = normalizedHandle
+      ? normalizedHandle.startsWith('usr-')
+        ? normalizedHandle
+        : `usr-${normalizedHandle}`
+      : '';
+    const cleanEmail = String(input.email || '').trim().toLowerCase();
+    const normalizedOrgSlug = input.orgName ? slugifyOrgName(input.orgName) : '';
+
+    const fieldErrors: Partial<Record<RegistrationFieldKey, string>> = {};
+
+    let userIdAvailable = true;
+    if (rawHandle) {
+      if (rawHandle.length < 3 || !STRICT_USER_ID_REGEX.test(rawHandle)) {
+        userIdAvailable = false;
+        fieldErrors.userId =
+          'User ID must be 3–32 characters (letters, numbers, hyphens, underscores).';
+      } else if (RESERVED_USER_HANDLES.has(rawHandle)) {
+        userIdAvailable = false;
+        fieldErrors.userId = `"${rawHandle}" is a reserved system identifier.`;
+      } else if (
+        this.findUserByIdentifier(rawHandle) ||
+        this.findUserByIdentifier(normalizedUserId)
+      ) {
+        userIdAvailable = false;
+        fieldErrors.userId = `User ID "${rawHandle}" is already taken.`;
+      }
+    }
+
+    let emailAvailable = true;
+    if (cleanEmail) {
+      if (!STRICT_EMAIL_REGEX.test(cleanEmail)) {
+        emailAvailable = false;
+        fieldErrors.email = 'Enter a valid email address (e.g., engineer@company.com).';
+      } else if (this.findUserByIdentifier(cleanEmail)) {
+        emailAvailable = false;
+        fieldErrors.email = `An account with email "${cleanEmail}" is already registered.`;
+      }
+    }
+
+    const orgSlugAvailable = normalizedOrgSlug
+      ? !Object.values(this.state.organizations).some(
+          (o) => o.slug.toLowerCase() === normalizedOrgSlug
+        )
+      : true;
+
+    return {
+      userIdAvailable,
+      emailAvailable,
+      orgSlugAvailable,
+      normalizedUserId,
+      normalizedHandle,
+      normalizedOrgSlug,
+      fieldErrors,
+    };
+  }
+
+  /**
    * Authenticates a user by User ID (`usr-01-principal`), Handle (`satish-admin`), or Email (`satishkumardhule@gmail.com`) + Password.
    */
   public loginWithIdentifier(input: {
@@ -591,18 +734,37 @@ export class SaaSTenantManager {
     sessionToken?: string;
     context?: SaaSSessionContext;
     error?: string;
+    fieldErrors?: Partial<Record<'identifier' | 'password', string>>;
   } {
+    const loginValidation = validateSaaSLoginInput({
+      identifier: input.identifier,
+      password: input.password,
+    });
+    if (!loginValidation.valid) {
+      return {
+        authenticated: false,
+        error: loginValidation.firstError || 'Invalid sign-in input.',
+        fieldErrors: loginValidation.fieldErrors,
+      };
+    }
+
     const user = this.findUserByIdentifier(input.identifier);
     if (!user) {
       return {
         authenticated: false,
         error: `No account found matching User ID or Email "${input.identifier}".`,
+        fieldErrors: {
+          identifier: `No registered account matches "${input.identifier}". Check your User ID / Email or create a new account.`,
+        },
       };
     }
     if (user.status !== 'ACTIVE') {
       return {
         authenticated: false,
         error: `Account "${user.userId}" is suspended. Contact your organization owner.`,
+        fieldErrors: {
+          identifier: `Account "${user.userId}" is suspended.`,
+        },
       };
     }
 
@@ -614,7 +776,10 @@ export class SaaSTenantManager {
     if (!valid) {
       return {
         authenticated: false,
-        error: 'Invalid credentials for the specified User ID / Email.',
+        error: 'Incorrect password for the specified User ID / Email.',
+        fieldErrors: {
+          password: 'Incorrect password. Please try again.',
+        },
       };
     }
 
@@ -623,7 +788,7 @@ export class SaaSTenantManager {
     user.loginCount += 1;
 
     const context = this.buildSessionContext(user.userId, input.preferredOrgId);
-    const token = `akg_saas_${crypto.randomBytes(24).toString('hex')}`;
+    const token = `akg_saas_${randomHex(24)}`;
     this.sessions.set(token, {
       token,
       userId: user.userId,
@@ -650,13 +815,14 @@ export class SaaSTenantManager {
 
   /**
    * Self-service SaaS Sign-Up: creates a new user account (with custom User ID/Handle + Email + Password)
-   * and provisions a dedicated Organization workspace.
+   * and provisions a dedicated Organization workspace after strict field & password complexity validation.
    */
   public registerAccountAndOrg(input: {
     userId: string;
     email: string;
     displayName: string;
     password: string;
+    confirmPassword?: string;
     orgName?: string;
     planTier?: SaaSPlanTier;
     jobTitle?: string;
@@ -665,46 +831,54 @@ export class SaaSTenantManager {
     sessionToken?: string;
     context?: SaaSSessionContext;
     error?: string;
+    fieldErrors?: Partial<Record<RegistrationFieldKey, string>>;
   } {
+    const resolvedOrgName =
+      (input.orgName || '').trim() ||
+      `${(input.displayName || input.userId || '').trim()} Edge Workspace`;
+
+    const validation = validateSaaSRegistrationInput({
+      userId: input.userId,
+      email: input.email,
+      displayName: input.displayName || input.userId,
+      orgName: resolvedOrgName,
+      password: input.password,
+      confirmPassword: input.confirmPassword,
+    });
+
+    if (!validation.valid) {
+      return {
+        authenticated: false,
+        error: validation.firstError || 'Please fix the highlighted validation errors.',
+        fieldErrors: validation.fieldErrors,
+      };
+    }
+
     const cleanHandle = String(input.userId || '')
       .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9._-]/g, '-');
+      .toLowerCase();
     const cleanEmail = String(input.email || '').trim().toLowerCase();
+    const userId = cleanHandle.startsWith('usr-') ? cleanHandle : `usr-${cleanHandle}`;
 
-    if (!cleanHandle || cleanHandle.length < 2) {
-      return {
-        authenticated: false,
-        error: 'User ID / Handle must be at least 2 characters (e.g., "edge-sre-01").',
-      };
+    const duplicateErrors: Partial<Record<RegistrationFieldKey, string>> = {};
+    if (this.findUserByIdentifier(cleanHandle) || this.findUserByIdentifier(userId)) {
+      duplicateErrors.userId = `User ID "${cleanHandle}" is already registered. Choose another handle or sign in.`;
     }
-    if (!cleanEmail || !cleanEmail.includes('@')) {
-      return {
-        authenticated: false,
-        error: 'A valid work email address is required.',
-      };
+    if (this.findUserByIdentifier(cleanEmail)) {
+      duplicateErrors.email = `Email "${cleanEmail}" is already registered. Please sign in instead.`;
     }
-    if (!input.password || input.password.length < 8) {
+    if (Object.keys(duplicateErrors).length > 0) {
       return {
         authenticated: false,
-        error: 'Password must be at least 8 characters.',
-      };
-    }
-
-    if (this.findUserByIdentifier(cleanHandle) || this.findUserByIdentifier(cleanEmail)) {
-      return {
-        authenticated: false,
-        error: 'An account with that User ID or Email already exists.',
+        error: Object.values(duplicateErrors)[0],
+        fieldErrors: duplicateErrors,
       };
     }
 
     const now = new Date().toISOString();
-    const userId = cleanHandle.startsWith('usr-') ? cleanHandle : `usr-${cleanHandle}`;
-    const orgName =
-      (input.orgName || '').trim() ||
-      `${input.displayName || cleanHandle} Edge Workspace`;
+    const orgName = resolvedOrgName;
     const orgSlug = slugifyOrgName(orgName);
-    const orgId = `org-${orgSlug}-${crypto.randomBytes(2).toString('hex')}`;
+    const orgId = `org-${orgSlug}-${randomHex(2)}`;
     const planTier: SaaSPlanTier = input.planTier || 'PRO';
     const hashed = hashUserPassword(input.password);
 
@@ -739,8 +913,8 @@ export class SaaSTenantManager {
       propertyIds: defaultProps,
       quotas: {
         ...PLAN_QUOTAS[planTier],
-        runsUsedToday: 1,
-        aiEvaluationsUsedMonth: 1,
+        runsUsedToday: 0,
+        aiEvaluationsUsedMonth: 0,
       },
       createdAt: now,
       updatedAt: now,
@@ -772,7 +946,7 @@ export class SaaSTenantManager {
     this.saveState();
 
     const context = this.buildSessionContext(userId, orgId);
-    const token = `akg_saas_${crypto.randomBytes(24).toString('hex')}`;
+    const token = `akg_saas_${randomHex(24)}`;
     this.sessions.set(token, {
       token,
       userId,
@@ -809,7 +983,7 @@ export class SaaSTenantManager {
       const handleBase = cleanEmail.split('@')[0].replace(/[^a-z0-9._-]/g, '-');
       const userId = `usr-${handleBase}`;
       const orgId = `org-${handleBase}-workspace`;
-      const randomPass = hashUserPassword(crypto.randomBytes(16).toString('hex'));
+      const randomPass = hashUserPassword(randomHex(16));
 
       user = {
         userId,
@@ -850,7 +1024,7 @@ export class SaaSTenantManager {
     }
 
     const context = this.buildSessionContext(user.userId);
-    const token = `akg_saas_${crypto.randomBytes(24).toString('hex')}`;
+    const token = `akg_saas_${randomHex(24)}`;
     this.sessions.set(token, {
       token,
       userId: user.userId,
@@ -933,7 +1107,7 @@ export class SaaSTenantManager {
       throw new Error('Organization name is required.');
     }
     const slug = slugifyOrgName(input.slug || cleanName);
-    const orgId = `org-${slug}-${crypto.randomBytes(2).toString('hex')}`;
+    const orgId = `org-${slug}-${randomHex(2)}`;
     const now = new Date().toISOString();
     const tier: SaaSPlanTier = input.planTier || 'PRO';
     const maxProps = PLAN_QUOTAS[tier].maxProperties;
@@ -1017,7 +1191,7 @@ export class SaaSTenantManager {
         : raw.replace(/[^a-z0-9._-]/g, '-');
       const email = isEmail ? raw : `${handle}@${org.ssoDomain || 'enterprise.io'}`;
       const userId = handle.startsWith('usr-') ? handle : `usr-${handle}`;
-      const defaultPass = hashUserPassword('AkamaiGate#2026');
+      const defaultPass = hashUserPassword(randomHex(16));
 
       targetUser = {
         userId,
@@ -1162,14 +1336,14 @@ export class SaaSTenantManager {
       this.findUserByIdentifier(input.actorUserId) ||
       this.state.users['usr-01-principal'];
 
-    const randomHex = crypto.randomBytes(18).toString('hex');
-    const prefix = `akg_live_${randomHex.slice(0, 6)}`;
-    const rawSecretKey = `${prefix}_${randomHex.slice(6)}`;
-    const keyHash = crypto.createHash('sha256').update(rawSecretKey).digest('hex');
+    const rawHex = randomHex(18);
+    const prefix = `akg_live_${rawHex.slice(0, 6)}`;
+    const rawSecretKey = `${prefix}_${rawHex.slice(6)}`;
+    const keyHash = sha256Hex(rawSecretKey);
     const now = new Date().toISOString();
 
     const record: SaaSOrgApiKey = {
-      keyId: `key-${crypto.randomBytes(4).toString('hex')}`,
+      keyId: `key-${randomHex(4)}`,
       orgId: org.orgId,
       label: input.label.trim() || 'CI/CD Release Gate Key',
       prefix,
@@ -1256,15 +1430,90 @@ export class SaaSTenantManager {
     return this.buildSessionContext(userId, orgId);
   }
 
+  public quickSwitchPersona(input: {
+    identifier: string;
+    preferredOrgId?: string;
+  }): {
+    authenticated: boolean;
+    sessionToken?: string;
+    context?: SaaSSessionContext;
+    error?: string;
+  } {
+    const user = this.findUserByIdentifier(input.identifier);
+    if (!user) {
+      return {
+        authenticated: false,
+        error: `Persona "${input.identifier}" not found.`,
+      };
+    }
+    user.lastLoginAt = new Date().toISOString();
+    user.loginCount += 1;
+    const context = this.buildSessionContext(user.userId, input.preferredOrgId);
+    const token = `akg_saas_${randomHex(24)}`;
+    this.sessions.set(token, {
+      token,
+      userId: user.userId,
+      activeOrgId: context.activeOrg.orgId,
+      issuedAt: Date.now(),
+      expiresAt: Date.now() + 12 * 60 * 60 * 1000,
+    });
+    this.recordAudit({
+      orgId: context.activeOrg.orgId,
+      actorUserId: user.userId,
+      actorEmail: user.email,
+      action: 'USER_LOGIN',
+      summary: `Switched active persona to ${user.handle} (${context.activeRole} in ${context.activeOrg.name})`,
+    });
+    this.saveState();
+    return {
+      authenticated: true,
+      sessionToken: token,
+      context,
+    };
+  }
+
   private recordAudit(event: Omit<SaaSAuditEvent, 'id' | 'at'>): void {
     this.state.auditLogs.unshift({
       ...event,
-      id: `aud-${Date.now()}-${crypto.randomBytes(2).toString('hex')}`,
+      id: `aud-${Date.now()}-${randomHex(2)}`,
       at: new Date().toISOString(),
     });
     if (this.state.auditLogs.length > 200) {
       this.state.auditLogs = this.state.auditLogs.slice(0, 200);
     }
+  }
+
+  public incrementOrgQuotaUsage(params: {
+    orgId: string;
+    runsDelta?: number;
+    aiEvaluationsDelta?: number;
+    actorUserId?: string;
+    actorEmail?: string;
+    summary?: string;
+  }): SaaSOrganization | null {
+    const org = this.state.organizations[params.orgId];
+    if (!org) return null;
+    if (typeof params.runsDelta === 'number' && params.runsDelta !== 0) {
+      org.quotas.runsUsedToday = Math.max(0, org.quotas.runsUsedToday + params.runsDelta);
+    }
+    if (typeof params.aiEvaluationsDelta === 'number' && params.aiEvaluationsDelta !== 0) {
+      org.quotas.aiEvaluationsUsedMonth = Math.max(
+        0,
+        org.quotas.aiEvaluationsUsedMonth + params.aiEvaluationsDelta
+      );
+    }
+    org.updatedAt = new Date().toISOString();
+    if (params.summary) {
+      this.recordAudit({
+        orgId: org.orgId,
+        actorUserId: params.actorUserId || org.ownerId,
+        actorEmail: params.actorEmail || 'system@release-gate.local',
+        action: 'ORG_PROPERTIES_UPDATED',
+        summary: params.summary,
+      });
+    }
+    this.saveState();
+    return org;
   }
 }
 

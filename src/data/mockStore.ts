@@ -923,7 +923,10 @@ export function buildInitialComparison(
     return applyRulesToItem(rawItem, comparisonId, rules, kind, options);
   });
 
-  const headlineVerdict = calculateHeadlineVerdict(items, kind, false, false);
+  const headlineVerdict =
+    items.length === 0
+      ? ('NONE' as const)
+      : calculateHeadlineVerdict(items, kind, false, false);
 
   const counts = {
     same: items.filter((i) => i.itemVerdict === 'same').length,

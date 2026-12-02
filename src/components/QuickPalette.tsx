@@ -40,10 +40,10 @@ export const QuickPalette: React.FC<QuickPaletteProps> = ({
       <div
         role="dialog"
         aria-label="Command palette"
-        className="w-full max-w-xl rounded-lg border border-border bg-popover shadow-2xl overflow-hidden"
+        className="studio-glass w-full max-w-xl rounded-2xl text-popover-foreground overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex h-11 items-center gap-2.5 border-b border-border px-3.5">
+        <div className="flex h-12 items-center gap-2.5 border-b border-[var(--sc-hairline)] px-4">
           <Search className="h-4 w-4 text-muted-foreground shrink-0" />
           <input
             ref={inputRef}
@@ -95,7 +95,7 @@ export const QuickPalette: React.FC<QuickPaletteProps> = ({
           </button>
         </div>
 
-        <div className="max-h-80 overflow-y-auto divide-y divide-border/50">
+        <div className="max-h-80 overflow-y-auto divide-y divide-[var(--sc-hairline)]">
           {filtered.map((item, idx) => {
             const active = idx === cursor;
             return (
@@ -107,8 +107,8 @@ export const QuickPalette: React.FC<QuickPaletteProps> = ({
                   item.onSelect();
                   onClose();
                 }}
-                className={`flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-xs cursor-pointer transition-colors ${
-                  active ? 'bg-accent text-accent-foreground' : 'hover:bg-muted/60'
+                className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-xs cursor-pointer transition-colors ${
+                  active ? 'bg-[var(--sc-accent)]/14 text-foreground' : 'hover:bg-[var(--sc-surface-soft)] text-foreground'
                 }`}
               >
                 <div className="min-w-0">
@@ -139,7 +139,7 @@ export const QuickPalette: React.FC<QuickPaletteProps> = ({
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-border bg-muted/30 px-3.5 py-2 font-mono text-[10px] text-muted-foreground">
+        <div className="flex items-center justify-between border-t border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] px-4 py-2 font-mono text-[10px] text-muted-foreground">
           <span>↑↓ Navigate · ↵ Open · Esc Close</span>
           <span>? Keyboard Shortcuts</span>
         </div>
@@ -177,30 +177,30 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({
       <div
         role="dialog"
         aria-label="Keyboard shortcuts"
-        className="w-full max-w-md rounded-lg border border-border bg-popover p-4 shadow-2xl"
+        className="studio-glass w-full max-w-md rounded-2xl p-5 text-popover-foreground"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-border pb-3">
+        <div className="flex items-center justify-between border-b border-[var(--sc-hairline)] pb-3">
           <h2 className="font-display text-sm font-semibold text-foreground">
             Keyboard Shortcuts
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground cursor-pointer"
             aria-label="Close shortcuts"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="mt-2 divide-y divide-border/60 text-xs">
+        <div className="mt-2 divide-y divide-[var(--sc-hairline)] text-xs">
           {SHORTCUT_ROWS.map((row) => (
             <div
               key={row.keys}
               className="flex items-center justify-between py-2.5 gap-4"
             >
               <span className="text-muted-foreground">{row.label}</span>
-              <kbd className="rounded border border-border bg-muted px-2 py-0.5 font-mono text-[11px] font-semibold text-foreground shrink-0">
+              <kbd className="rounded-lg bg-[var(--sc-surface-soft)] px-2.5 py-1 font-mono text-[11px] font-semibold text-foreground shrink-0">
                 {row.keys}
               </kbd>
             </div>

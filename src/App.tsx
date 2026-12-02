@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import { Toaster, toast } from 'sonner';
 import {
   AcceptedRule,
@@ -7,7 +8,11 @@ import {
   RunRecord,
   VisualDifferenceRegion,
 } from './engine/types';
-import { normalizeSuiteWithCatchpointDefaults } from './engine/catchpointCatalog';
+import {
+  clonePropertyConfig,
+  cloneTestInSuite,
+  normalizeSuiteWithCatchpointDefaults,
+} from './engine/catchpointCatalog';
 import {
   DEFAULT_TEMPLATE_CONFIG,
   GLOBAL_EXECUTION_POPS,
@@ -85,6 +90,7 @@ import { QuickPalette, ShortcutsModal } from './components/QuickPalette';
 import {
   DemoPersonaSummary,
   SaaSAccountOrgModal,
+  type SaaSConsoleTab,
   SaaSLoginGateView,
 } from './components/SaaSAccountOrgModal';
 import type { SaaSSessionContext } from './engine/saasTenantEngine';
@@ -97,6 +103,8 @@ import {
   getComparisonTopologyPresets,
   getPropertyEnvironmentTargets,
 } from './engine/targetRoutingModel';
+import { RunComparisonHistoryModal } from './components/RunComparisonHistoryModal';
+import type { SavedComparisonPairInput } from './engine/runHistoryEngine';
 
 type AiJudgeOverride = {
   verdict: 'same' | 'minor' | 'different';
@@ -108,6 +116,18 @@ type AiJudgeOverride = {
   zones?: VisualZoneMetrics | null;
   differences?: VisualDifferenceRegion[];
   costGate?: 'identical-bytes' | 'pixel-gate-passed' | 'ai-judged';
+  vlmComparisonReport?: {
+    source: 'gemini' | 'k8s-fallback';
+    badgeLabel: 'Gemini' | 'K8s Fallback';
+    model: string;
+    report: string;
+    parsed: {
+      summary: string;
+      textChanges: string;
+      layoutAndVisuals: string;
+      severity: 'NONE' | 'MINOR' | 'MAJOR';
+    };
+  };
 };
 
 export default function App() {
@@ -204,14 +224,20 @@ export default function App() {
   const [studioMode, setStudioMode] = useState<DevStudioMode>('mcp');
   const [codeEditorUnlocked, setCodeEditorUnlocked] = useState<boolean>(false);
   const preCodeEditorViewRef = useRef<WorkbenchViewMode>('studio');
+  const [runHistoryModalOpen, setRunHistoryModalOpen] = useState<boolean>(false);
+  const [runHistoryInitialTab, setRunHistoryInitialTab] = useState<'comparisons' | 'runs'>('comparisons');
+  const [savedComparisonPairs, setSavedComparisonPairs] = useState<SavedComparisonPairInput[]>([]);
 
   // SaaS Multi-Tenant Identity (User ID / Email) & Organizations State (token held strictly in memory)
   const [saasSessionToken, setSaasSessionToken] = useState<string | null>(null);
   const [saasContext, setSaasContext] = useState<SaaSSessionContext | null>(null);
   const [saasDemoPersonas, setSaasDemoPersonas] = useState<DemoPersonaSummary[]>([]);
   const [saasModalOpen, setSaasModalOpen] = useState<boolean>(false);
-  const [saasSignedOutGate, setSaasSignedOutGate] = useState<boolean>(false);
+  const [saasModalInitialTab, setSaasModalInitialTab] =
+    useState<SaaSConsoleTab>('orgs');
+  const [saasSignedOutGate, setSaasSignedOutGate] = useState<boolean>(true);
   const [scopeWorkspaceToOrg, setScopeWorkspaceToOrg] = useState<boolean>(true);
+  const loadedOrgNamespaceRef = useRef<string | null>(null);
 
   useEffect(() => {
     testFirestoreConnection().catch(() => undefined);
@@ -227,6 +253,66 @@ export default function App() {
       })
       .catch(() => undefined);
   }, []);
+
+  // Hydrate isolated organization namespace whenever the active organization changes
+  useEffect(() => {
+    const activeOrgId = saasContext?.activeOrg?.orgId;
+    if (!activeOrgId) return;
+    let cancelled = false;
+    fetch(`/api/v1/saas/orgs/${encodeURIComponent(activeOrgId)}/namespace`, {
+      headers: {
+        ...(saasSessionToken ? { Authorization: `Bearer ${saasSessionToken}` } : {}),
+      },
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (cancelled || !data?.ok || !data?.namespace) return;
+        const ns = data.namespace;
+        loadedOrgNamespaceRef.current = activeOrgId;
+        const orgProps =
+          Array.isArray(ns.properties) && ns.properties.length > 0
+            ? ns.properties
+            : DEFAULT_TEMPLATE_CONFIG.properties;
+        if (Array.isArray(ns.properties) && ns.properties.length > 0) {
+          setApps(ns.properties);
+        }
+        if (ns.suitesByAppId && Object.keys(ns.suitesByAppId).length > 0) {
+          setSuitesByAppId((prev) => ({ ...prev, ...ns.suitesByAppId }));
+        }
+        const seededForOrg = seedRunsFromConfig({
+          ...DEFAULT_TEMPLATE_CONFIG,
+          properties: orgProps,
+        });
+        if (Array.isArray(ns.runs) && ns.runs.length > 0) {
+          const existingKeys = new Set(ns.runs.map((r: RunRecord) => r.key));
+          const merged = [
+            ...ns.runs,
+            ...seededForOrg.filter((r) => !existingKeys.has(r.key)),
+          ];
+          setRuns(merged);
+        } else {
+          setRuns(seededForOrg);
+        }
+        if (ns.waivers) {
+          if (Array.isArray(ns.waivers.acceptedRules)) {
+            setAcceptedRules(ns.waivers.acceptedRules);
+          }
+          if (Array.isArray(ns.waivers.acceptedCookies)) {
+            setAcceptedCookies(ns.waivers.acceptedCookies);
+          }
+          if (Array.isArray(ns.waivers.acceptedVisualTests)) {
+            setAcceptedVisualTests(ns.waivers.acceptedVisualTests);
+          }
+          if (ns.waivers.acceptedVisualParams) {
+            setAcceptedVisualParams(ns.waivers.acceptedVisualParams);
+          }
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [saasContext?.activeOrg?.orgId, saasSessionToken]);
 
   const [runStreamState, setRunStreamState] = useState<ActiveRunStreamState | null>(
     null
@@ -265,7 +351,7 @@ export default function App() {
     [apps, activeSuite]
   );
 
-  // Sync persisted portal state
+  // Sync persisted portal state & isolated organization namespace on disk
   useEffect(() => {
     savePersistedPortalState({
       ...initialPersisted,
@@ -289,6 +375,30 @@ export default function App() {
       selectedTestId,
       inspectorTab,
     });
+
+    const activeOrgId = saasContext?.activeOrg?.orgId;
+    if (!activeOrgId || loadedOrgNamespaceRef.current !== activeOrgId) return;
+    const timer = setTimeout(() => {
+      fetch(`/api/v1/saas/orgs/${encodeURIComponent(activeOrgId)}/namespace/state`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(saasSessionToken ? { Authorization: `Bearer ${saasSessionToken}` } : {}),
+        },
+        body: JSON.stringify({
+          properties: apps,
+          suitesByAppId,
+          runs,
+          waivers: {
+            acceptedRules,
+            acceptedCookies,
+            acceptedVisualTests,
+            acceptedVisualParams,
+          },
+        }),
+      }).catch(() => undefined);
+    }, 450);
+    return () => clearTimeout(timer);
   }, [
     initialPersisted,
     apps,
@@ -310,6 +420,8 @@ export default function App() {
     selectedRunByTarget,
     selectedTestId,
     inspectorTab,
+    saasContext?.activeOrg?.orgId,
+    saasSessionToken,
   ]);
 
   // Hydrate server runs & config once on mount without blocking UI
@@ -486,27 +598,22 @@ export default function App() {
       suitesByAppId[aId] ||
       normalizeSuiteWithCatchpointDefaults(getPropertyTestSuite(aId));
     return {
-      key: `synthetic-${targetId}`,
+      key: `pending-${targetId}`,
       target: targetId,
       appId: aId || 'www',
       envId: eId || 'prod',
       network: net === 'staging' ? 'staging' : 'prod',
       suiteKey: `config/suites/${aId || 'www'}.csv`,
-      suiteSha256: 'live-init',
+      suiteSha256: 'pending-live-run',
       suiteRowCount: suiteForProp.length,
       startTime: new Date().toISOString(),
       finishTime: new Date().toISOString(),
-      totalTests: suiteForProp.length,
-      passedTests: suiteForProp.length,
+      totalTests: 0,
+      passedTests: 0,
       failedTests: 0,
-      by: DEFAULT_TEMPLATE_CONFIG.branding.defaultOperator.email,
-      label: `latest-${net || 'staging'}`,
-      results: generateTestResults(
-        targetId,
-        net === 'staging' ? 'normal_staging' : 'normal_prod',
-        suiteForProp,
-        liveTemplateConfig
-      ),
+      by: saasContext?.user.email || DEFAULT_TEMPLATE_CONFIG.branding.defaultOperator.email,
+      label: 'not-run-yet',
+      results: [],
     };
   };
 
@@ -1037,25 +1144,53 @@ export default function App() {
       browserDiff?.zones ?? candRes?.zones ?? null;
 
     let apiData: Record<string, unknown> | null = null;
+    let vlmReportData: AiJudgeOverride['vlmComparisonReport'] | undefined = undefined;
     try {
-      const res = await fetch('/api/v1/judge/nova-lite', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          testId,
-          testName,
-          url: pageUrl,
-          candidateTarget: candRun.target,
-          baselineTarget: baseRun.target,
-          candidateStatus: candStatus,
-          baselineStatus: baseStatus,
-          pixelDiffPercent: measuredPixelDiff,
-          changedBox: resolvedChangedBox,
-          zones: resolvedZones,
-          forceAiCompare: true,
+      const [judgeRes, vlmRes] = await Promise.all([
+        fetch('/api/v1/judge/nova-lite', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            testId,
+            testName,
+            url: pageUrl,
+            candidateTarget: candRun.target,
+            baselineTarget: baseRun.target,
+            candidateStatus: candStatus,
+            baselineStatus: baseStatus,
+            pixelDiffPercent: measuredPixelDiff,
+            changedBox: resolvedChangedBox,
+            zones: resolvedZones,
+            forceAiCompare: true,
+          }),
         }),
-      });
-      if (res.ok) apiData = await res.json();
+        fetch('/api/compare-screenshots', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            appId: candRun.appId,
+            testId,
+            testName,
+            url: pageUrl,
+            candidateTarget: candRun.target,
+            baselineTarget: baseRun.target,
+            pixelDiffPercent: measuredPixelDiff,
+          }),
+        }),
+      ]);
+      if (judgeRes.ok) apiData = await judgeRes.json();
+      if (vlmRes.ok) {
+        const vlmJson = await vlmRes.json();
+        if (vlmJson?.ok && vlmJson?.report && vlmJson?.parsed) {
+          vlmReportData = {
+            source: vlmJson.source === 'gemini' ? 'gemini' : 'k8s-fallback',
+            badgeLabel: vlmJson.badgeLabel === 'Gemini' ? 'Gemini' : 'K8s Fallback',
+            model: String(vlmJson.model || 'InternVL3-1B'),
+            report: String(vlmJson.report),
+            parsed: vlmJson.parsed,
+          };
+        }
+      }
     } catch {
       // Deterministic zone fallback below
     }
@@ -1180,7 +1315,7 @@ export default function App() {
 
     const nextOverride: AiJudgeOverride = {
       verdict: finalVerdict,
-      summary,
+      summary: vlmReportData?.parsed?.summary || summary,
       affectedArea:
         resolvedZones || !apiData?.affectedArea
           ? logical.affectedArea
@@ -1201,6 +1336,7 @@ export default function App() {
         finalPixelDiff <= 0.1 && finalVerdict === 'same' && !hasHttpStatusFailure
           ? 'identical-bytes'
           : 'ai-judged',
+      vlmComparisonReport: vlmReportData,
     };
 
     setAiJudgeOverrides((prev) => ({
@@ -1493,10 +1629,68 @@ export default function App() {
     };
   };
 
-  const handleRunLiveGate = (overrideAppId?: string) => {
+  const enforceOrgCapacityGate = async (
+    category:
+      | 'SYNTHETIC_RUN'
+      | 'AI_VISUAL_EVAL'
+      | 'PROPERTY_CREATE'
+      | 'WAIVER_MUTATION'
+      | 'SUITE_MUTATION',
+    action: string,
+    target: string
+  ): Promise<boolean> => {
+    const activeOrgId = saasContext?.activeOrg?.orgId;
+    if (!activeOrgId) return true;
+    try {
+      const resp = await fetch(
+        `/api/v1/saas/orgs/${encodeURIComponent(activeOrgId)}/activity/track`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(saasSessionToken ? { Authorization: `Bearer ${saasSessionToken}` } : {}),
+          },
+          body: JSON.stringify({
+            actorUserId: saasContext.user.userId,
+            category,
+            action,
+            target,
+          }),
+        }
+      );
+      const data = await resp.json().catch(() => null);
+      if (data?.context) {
+        setSaasContext(data.context);
+      }
+      if (resp.status === 429 || data?.blockedByCapacity) {
+        toast.error(
+          data?.verdict?.reason ||
+            `Organization capacity limit reached for ${category}. Action blocked.`
+        );
+        return false;
+      }
+      return true;
+    } catch {
+      return true;
+    }
+  };
+
+  const handleRunLiveGate = async (overrideAppId?: string) => {
     const targetAppId = overrideAppId || activeAppId;
     const prop = apps.find((a) => a.id === targetAppId) || activeProp;
     if (!prop) return;
+
+    // Auto-switch to the running Compare window whenever a run is triggered from nav or any view
+    setActiveAppId(prop.id);
+    setViewMode('workbench');
+
+    const permitted = await enforceOrgCapacityGate(
+      'SYNTHETIC_RUN',
+      'TRIGGER_LIVE_GATE_RUN',
+      prop.id
+    );
+    if (!permitted) return;
+
     const envId = prop.envs[0]?.id || 'prod';
     const tA =
       overrideAppId || candidateTarget.split('.')[0] !== targetAppId
@@ -1506,11 +1700,6 @@ export default function App() {
       overrideAppId || baselineTarget.split('.')[0] !== targetAppId
         ? `${prop.id}.${envId}.prod`
         : baselineTarget;
-
-    if (overrideAppId) {
-      setActiveAppId(prop.id);
-      setViewMode('workbench');
-    }
 
     const runA = createFreshRunRecord(tA, 'live-stg');
     const runB = compareMode === 'single' ? runA : createFreshRunRecord(tB, 'live-prd');
@@ -1527,6 +1716,23 @@ export default function App() {
     setBaselineTarget(tB);
     setCandidateRunKey(runA.key);
     setBaselineRunKey(runB.key);
+
+    if (compareMode === 'compare' && runA.key !== runB.key) {
+      setSavedComparisonPairs((prev) => [
+        {
+          id: `cmp-live-${runA.key}-vs-${runB.key}`,
+          appId: prop.id,
+          candidateTarget: tA,
+          baselineTarget: tB,
+          candidateRunKey: runA.key,
+          baselineRunKey: runB.key,
+          comparedAt: runA.startTime,
+          label: `${prop.name}: ${runA.label || runA.key} ↔ ${runB.label || runB.key}`,
+          category: tA === tB ? 'run-over-run' : 'cross-env',
+        },
+        ...prev,
+      ]);
+    }
 
     const popOpt = resolveExecutionPopOption(selectedExecutionPopId);
     const checks = runA.results.map((r) => ({ id: r.id, name: r.name }));
@@ -1549,7 +1755,14 @@ export default function App() {
     );
   };
 
-  const handleRerunSingleCheck = (testId: string) => {
+  const handleRerunSingleCheck = async (testId: string) => {
+    const permitted = await enforceOrgCapacityGate(
+      'SYNTHETIC_RUN',
+      'RERUN_SINGLE_CHECK',
+      `${activeAppId}:${testId}`
+    );
+    if (!permitted) return;
+
     setRerunningTestId(testId);
     const res = activeCandidateRun.results.find((r) => r.id === testId);
     enqueueJob(`Re-run ${testId}`, async () => {
@@ -1602,8 +1815,11 @@ export default function App() {
           baseRun: activeBaselineRun,
           testId,
         });
+        const badgeTag = opinion.vlmComparisonReport?.badgeLabel
+          ? ` [${opinion.vlmComparisonReport.badgeLabel}]`
+          : '';
         toast.success(
-          `Visual Judge (${opinion.verdict.toUpperCase()}): ${opinion.shortCallout}`
+          `Visual Judge${badgeTag} (${opinion.verdict.toUpperCase()}): ${opinion.shortCallout}`
         );
       } finally {
         setRunningAiTestId(null);
@@ -1829,6 +2045,12 @@ export default function App() {
     label: string,
     appId?: string
   ) => {
+    if (scope === 'property-pair' && appId) {
+      setActiveAppId(appId);
+      setViewMode('workbench');
+    } else {
+      setViewMode('synthetics');
+    }
     enqueueJob(`AWS Synthetics Fan-Out: ${label}`, async () => {
       const res = await fetch('/api/v1/synthetics/fan-out', {
         method: 'POST',
@@ -1965,6 +2187,45 @@ export default function App() {
       body: JSON.stringify(newProp),
     }).catch(() => undefined);
     toast.success(`Created property ${newProp.id}`);
+  };
+
+  const handleCloneProperty = (sourceAppId: string) => {
+    const clonedResult = clonePropertyConfig({
+      apps,
+      suitesByAppId,
+      sourceAppId,
+    });
+    if (!clonedResult) return;
+    const { newProp, clonedSuite } = clonedResult;
+    const nextApps = [...apps, newProp];
+    const nextConfig: TemplateConfig = {
+      ...liveTemplateConfig,
+      properties: nextApps,
+      testSuite: clonedSuite,
+    };
+    const seededRuns = seedRunsFromConfig({
+      ...nextConfig,
+      properties: [newProp],
+    });
+    setApps(nextApps);
+    setCustomTopologyEdited(true);
+    setSuitesByAppId((prev) => ({ ...prev, [newProp.id]: clonedSuite }));
+    setRuns((prev) => [...seededRuns, ...prev]);
+    setActiveAppId(newProp.id);
+    const envId = newProp.envs[0]?.id || 'prod';
+    setCandidateTarget(`${newProp.id}.${envId}.staging`);
+    setBaselineTarget(`${newProp.id}.${envId}.prod`);
+    fetch('/api/v1/properties', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newProp),
+    }).catch(() => undefined);
+    fetch(`/api/v1/suites/${encodeURIComponent(newProp.id)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ suite: clonedSuite }),
+    }).catch(() => undefined);
+    toast.success(`Cloned site ${sourceAppId} → ${newProp.id}`);
   };
 
   const handleDeleteProperty = (appId: string) => {
@@ -2417,25 +2678,26 @@ export default function App() {
     [scopeWorkspaceToOrg, activeAppId, apps]
   );
 
-  if (saasSignedOutGate && saasContext) {
+  if (saasSignedOutGate) {
     return (
-      <>
-        <Toaster position="bottom-right" richColors />
+      <MotionConfig reducedMotion="user">
+        <Toaster theme={theme} position="bottom-right" richColors />
         <SaaSLoginGateView
-          context={saasContext}
+          context={saasContext || undefined}
           demoPersonas={saasDemoPersonas}
           onAuthenticated={(nextCtx, nextToken) => {
             handleSaaSContextUpdated(nextCtx, nextToken);
             setSaasSignedOutGate(false);
           }}
         />
-      </>
+      </MotionConfig>
     );
   }
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen lg:h-screen bg-background text-foreground flex flex-col md:flex-row overflow-x-hidden lg:overflow-hidden">
-      <Toaster position="bottom-right" richColors />
+      <Toaster theme={theme} position="bottom-right" richColors />
 
       <TopBar
         viewMode={viewMode}
@@ -2463,7 +2725,23 @@ export default function App() {
         activeUserHandle={saasContext?.user.handle}
         activeUserEmail={saasContext?.user.email}
         activeOrgRole={saasContext?.activeRole}
-        onOpenSaaSConsole={() => setSaasModalOpen(true)}
+        activeOrgPlanTier={saasContext?.activeOrg.planTier}
+        dailyRunsUsed={saasContext?.activeOrg.quotas.runsUsedToday}
+        dailyRunsLimit={saasContext?.activeOrg.quotas.maxDailyRuns}
+        monthlyAiUsed={saasContext?.activeOrg.quotas.aiEvaluationsUsedMonth}
+        monthlyAiLimit={saasContext?.activeOrg.quotas.maxMonthlyAiEvaluations}
+        onOpenSaaSConsole={() => {
+          setSaasModalInitialTab('orgs');
+          setSaasModalOpen(true);
+        }}
+        onOpenConsumptionLayers={() => {
+          setSaasModalInitialTab('capacity');
+          setSaasModalOpen(true);
+        }}
+        onOpenRunHistory={() => {
+          setRunHistoryInitialTab('comparisons');
+          setRunHistoryModalOpen(true);
+        }}
       />
 
       {viewMode === 'synthetics' && (
@@ -2507,9 +2785,17 @@ export default function App() {
             }}
             onIngestRunsFromSynthetics={handleIngestSyntheticsRuns}
             onRunPropertyGate={(appId) => handleRunLiveGate(appId)}
+            onCloneProperty={handleCloneProperty}
             onDeleteProperty={handleDeleteProperty}
             onRestoreDefaultProperties={handleRestoreDefaultProperties}
             onOpenAboutSlides={() => setViewMode('about')}
+            onOpenRunHistory={(appId, tab) => {
+              if (appId && appId !== activeAppId) {
+                setActiveAppId(appId);
+              }
+              setRunHistoryInitialTab(tab || 'comparisons');
+              setRunHistoryModalOpen(true);
+            }}
           />
         </main>
       )}
@@ -2596,6 +2882,10 @@ export default function App() {
               baselineProfile={activeBaselineProfile}
               onSelectTopologyPreset={handleSelectTopologyPreset}
               onUpdateCustomProfiles={handleUpdateCustomProfiles}
+              onOpenRunHistory={(tab) => {
+                setRunHistoryInitialTab(tab || 'comparisons');
+                setRunHistoryModalOpen(true);
+              }}
             />
 
             <div
@@ -2670,6 +2960,22 @@ export default function App() {
                   selectedItem ? lastProbedByTestId[selectedItem.testId] : undefined
                 }
                 appId={activeAppId}
+                configuredSuites={activeSuite}
+                onRunLiveDiff={() => handleRunLiveGate(activeAppId)}
+                onCloneCheck={(testId) => {
+                  const { suite: nextSuite, cloned } = cloneTestInSuite(activeSuite, testId);
+                  handleSaveSuiteForApp(activeAppId, nextSuite);
+                  if (cloned) {
+                    setSelectedTestId(cloned.id);
+                    toast.success(`Cloned check ${testId} → ${cloned.id}`);
+                  }
+                }}
+                onEditCheck={(testId) => {
+                  setSelectedTestId(testId);
+                  setConfigSection('suite');
+                  setSetupInitialTab('suite');
+                  setViewMode('config');
+                }}
                 onPrevCheck={() => {
                   if (filteredDiffResult.prevTestId) {
                     setSelectedTestId(filteredDiffResult.prevTestId);
@@ -2682,6 +2988,13 @@ export default function App() {
                 }}
                 hasPrevCheck={Boolean(filteredDiffResult.prevTestId)}
                 hasNextCheck={Boolean(filteredDiffResult.nextTestId)}
+                vlmComparisonReport={
+                  selectedItem
+                    ? aiJudgeOverrides[`${activeAppId}-${selectedItem.testId}`]
+                        ?.vlmComparisonReport ||
+                      aiJudgeOverrides[selectedItem.testId]?.vlmComparisonReport
+                    : undefined
+                }
               />
             </div>
           </main>
@@ -2698,11 +3011,34 @@ export default function App() {
             suitesByAppId={suitesByAppId}
             onSelectApp={(id) => handleSelectProperty(id, 'config')}
             onCreateProperty={handleCreateProperty}
+            onCloneProperty={handleCloneProperty}
             onSaveProperty={handleSaveProperty}
             onDeleteProperty={handleDeleteProperty}
             onRestoreDefaultProperties={handleRestoreDefaultProperties}
             onSaveSuite={handleSaveSuiteForApp}
             onOpenSynthetics={() => setViewMode('synthetics')}
+            onOpenCompare={(appId) => {
+              if (appId) {
+                handleSelectProperty(appId, 'workbench');
+              } else {
+                setViewMode('workbench');
+              }
+            }}
+            onRunLiveGate={(appId) => handleRunLiveGate(appId)}
+            onInspectCheckInWorkbench={(appId, testId) => {
+              handleSelectProperty(appId, 'workbench');
+              setSelectedTestId(testId);
+            }}
+            onCompareEnvironmentInWorkbench={(appId, envId) => {
+              handleSelectProperty(appId, 'workbench');
+              setCompareMode('compare');
+              const nextCand = `${appId}.${envId}.staging`;
+              setCandidateTarget(nextCand);
+              const matchingRun = runs.find((r) => r.target === nextCand);
+              if (matchingRun) {
+                setCandidateRunKey(matchingRun.key);
+              }
+            }}
             acceptedRules={acceptedRules}
             acceptedCookies={acceptedCookies}
             acceptedVisualTests={acceptedVisualTests}
@@ -2716,6 +3052,28 @@ export default function App() {
             onDeleteRule={(id) =>
               setAcceptedRules((prev) => prev.filter((r) => r.id !== id))
             }
+            onCloneRule={(id) => {
+              const src = acceptedRules.find((r) => r.id === id);
+              if (!src) return;
+              const baseKind = src.kind.replace(/-copy(-\d+)?$/, '');
+              let candidateKind = `${baseKind}-copy`;
+              let counter = 2;
+              while (
+                acceptedRules.some((r) => r.kind.toLowerCase() === candidateKind.toLowerCase())
+              ) {
+                candidateKind = `${baseKind}-copy-${counter}`;
+                counter += 1;
+              }
+              const clonedRule: AcceptedRule = {
+                ...src,
+                id: `rule-${Date.now()}`,
+                kind: candidateKind,
+                note: src.note ? `${src.note} (Copy)` : 'Cloned rule',
+                at: new Date().toISOString(),
+              };
+              setAcceptedRules((prev) => [...prev, clonedRule]);
+              toast.success(`Cloned header rule ${src.kind} → ${candidateKind}`);
+            }}
             onAddHeaderRule={(field, note) => {
               const kind = field.toLowerCase().trim();
               if (!kind) return;
@@ -2875,6 +3233,104 @@ export default function App() {
         onClose={() => setShortcutsOpen(false)}
       />
 
+      <RunComparisonHistoryModal
+        open={runHistoryModalOpen}
+        onClose={() => setRunHistoryModalOpen(false)}
+        initialTab={runHistoryInitialTab}
+        activeAppId={activeAppId}
+        apps={scopedApps}
+        runs={runs}
+        acceptedRules={acceptedRules}
+        comparisonOptions={{
+          apps: scopedApps,
+          acceptedCookies,
+          acceptedVisualTests,
+          ignoreAcceptedDiffs,
+          aiJudgeOverrides,
+        }}
+        savedPairs={savedComparisonPairs}
+        activeCandidateRunKey={activeCandidateRun.key}
+        activeBaselineRunKey={activeBaselineRun.key}
+        onLoadComparison={({
+          appId,
+          candidateTarget: nextCandTarget,
+          baselineTarget: nextBaseTarget,
+          candidateRunKey: nextCandKey,
+          baselineRunKey: nextBaseKey,
+          label,
+          category,
+        }) => {
+          setActiveAppId(appId);
+          setCompareMode('compare');
+          setCandidateTarget(nextCandTarget);
+          setBaselineTarget(nextBaseTarget);
+          setCandidateRunKey(nextCandKey);
+          setBaselineRunKey(nextBaseKey);
+          setSelectedRunByTarget((prev) => ({
+            ...prev,
+            [nextCandTarget]: nextCandKey,
+            ...(nextCandTarget !== nextBaseTarget ? { [nextBaseTarget]: nextBaseKey } : {}),
+          }));
+          if (category === 'custom-pair' || category === 'run-over-run') {
+            setSavedComparisonPairs((prev) => [
+              {
+                id: `cmp-${nextCandKey}-vs-${nextBaseKey}`,
+                appId,
+                candidateTarget: nextCandTarget,
+                baselineTarget: nextBaseTarget,
+                candidateRunKey: nextCandKey,
+                baselineRunKey: nextBaseKey,
+                comparedAt: new Date().toISOString(),
+                label,
+                category,
+              },
+              ...prev.filter(
+                (p) =>
+                  !(
+                    p.candidateRunKey === nextCandKey &&
+                    p.baselineRunKey === nextBaseKey
+                  )
+              ),
+            ]);
+          }
+          setViewMode('workbench');
+          toast.success(
+            `Loaded comparison: ${label || `${nextCandKey} vs ${nextBaseKey}`}`
+          );
+        }}
+        onInspectSingleRun={({ appId, targetId, runKey }) => {
+          setActiveAppId(appId);
+          setCompareMode('single');
+          setDimensionFilter('all');
+          setCandidateTarget(targetId);
+          setCandidateRunKey(runKey);
+          setSelectedRunByTarget((prev) => ({
+            ...prev,
+            [targetId]: runKey,
+          }));
+          setViewMode('workbench');
+          toast.success(`Loaded single run snapshot ${runKey}`);
+        }}
+        onTogglePinBaseline={(runKey) => {
+          setRuns((prev) =>
+            prev.map((r) =>
+              r.key === runKey
+                ? { ...r, pinnedAsBaseline: !r.pinnedAsBaseline }
+                : r
+            )
+          );
+          const targetRun = runs.find((r) => r.key === runKey);
+          toast.success(
+            targetRun?.pinnedAsBaseline
+              ? `Unpinned baseline run ${targetRun.label || runKey}`
+              : `Pinned ${targetRun?.label || runKey} as golden baseline`
+          );
+        }}
+        onTriggerNewRun={(appId) => {
+          handleRunLiveGate(appId);
+        }}
+      />
+
       {saasContext && (
         <SaaSAccountOrgModal
           open={saasModalOpen}
@@ -2887,8 +3343,10 @@ export default function App() {
           onToggleScopeWorkspaceToOrg={setScopeWorkspaceToOrg}
           onContextUpdated={handleSaaSContextUpdated}
           onSignOutToLoginGate={() => setSaasSignedOutGate(true)}
+          initialTab={saasModalInitialTab}
         />
       )}
     </div>
+    </MotionConfig>
   );
 }

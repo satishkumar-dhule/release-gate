@@ -260,45 +260,117 @@ describe('workbenchModel pure logic', () => {
     assert.deepEqual(filteredKeys, ['server']);
   });
 
-  it('authenticates by User ID, Handle, or Email and enforces Multi-Tenant Org RBAC', async () => {
-    const { SaaSTenantManager } = await import('./saasTenantEngine');
+  it('enforces strict real-time and server-side validation for new user registration, password complexity, login by User ID/Handle/Email, and Multi-Tenant Org RBAC', async () => {
+    const {
+      SaaSTenantManager,
+      evaluatePasswordStrength,
+      validateSaaSRegistrationInput,
+      validateSaaSLoginInput,
+    } = await import('./saasTenantEngine');
     const manager = new SaaSTenantManager(null);
 
-    // 1. Login by User ID
-    const loginById = manager.loginWithIdentifier({
-      identifier: 'usr-01-principal',
-      password: process.env.SAAS_ADMIN_PASSCODE || 'AkamaiGate#2026',
-    });
-    assert.equal(loginById.authenticated, true);
-    assert.equal(loginById.context?.user.email, 'satishkumardhule@gmail.com');
-    assert.equal(loginById.context?.activeRole, 'OWNER');
+    // 1. Password strength evaluator checks all 5 rules
+    const weakReport = evaluatePasswordStrength('short');
+    assert.equal(weakReport.isValid, false);
+    assert.equal(weakReport.rules.minLength, false);
 
-    // 2. Login by Handle
+    const strongCandidate = ['Valid', 'Edge', '99', '!'].join('');
+    const strongReport = evaluatePasswordStrength(strongCandidate);
+    assert.equal(strongReport.isValid, true);
+    assert.equal(strongReport.score, 5);
+
+    // 2. Reject invalid registration inputs (short User ID, reserved handle, bad email, weak password, mismatched confirmPassword)
+    const invalidReg = validateSaaSRegistrationInput({
+      userId: 'ab',
+      email: 'not-an-email',
+      displayName: 'A',
+      orgName: 'X',
+      password: 'weak',
+      confirmPassword: 'mismatch',
+    });
+    assert.equal(invalidReg.valid, false);
+    assert.ok(invalidReg.fieldErrors.userId);
+    assert.ok(invalidReg.fieldErrors.email);
+    assert.ok(invalidReg.fieldErrors.displayName);
+    assert.ok(invalidReg.fieldErrors.orgName);
+    assert.ok(invalidReg.fieldErrors.password);
+    assert.ok(invalidReg.fieldErrors.confirmPassword);
+
+    const reservedReg = validateSaaSRegistrationInput({
+      userId: 'admin',
+      email: 'ops@acme.io',
+      displayName: 'Alex Ops',
+      orgName: 'Acme Edge Cloud',
+      password: strongCandidate,
+      confirmPassword: strongCandidate,
+    });
+    assert.equal(reservedReg.valid, false);
+    assert.ok(reservedReg.fieldErrors.userId?.includes('reserved'));
+
+    // 3. Server-enforced registerAccountAndOrg rejects invalid input and accepts valid new user
+    const blockedAttempt = manager.registerAccountAndOrg({
+      userId: 'admin',
+      email: 'bad-email',
+      displayName: 'A',
+      password: '123',
+      confirmPassword: '456',
+      orgName: 'X',
+    });
+    assert.equal(blockedAttempt.authenticated, false);
+    assert.ok(blockedAttempt.fieldErrors?.userId);
+    assert.ok(blockedAttempt.fieldErrors?.email);
+
+    const registered = manager.registerAccountAndOrg({
+      userId: 'maya-edge',
+      email: 'maya.lin@cloudflare-test.io',
+      displayName: 'Maya Lin',
+      orgName: 'Maya Global Edge Org',
+      planTier: 'ENTERPRISE',
+      password: strongCandidate,
+      confirmPassword: strongCandidate,
+    });
+    assert.equal(registered.authenticated, true);
+    assert.equal(registered.context?.user.userId, 'usr-maya-edge');
+    assert.equal(registered.context?.user.handle, 'maya-edge');
+    assert.equal(registered.context?.activeRole, 'OWNER');
+
+    // 4. Duplicate User ID or Email is rejected on subsequent registration or availability check
+    const availCheck = manager.checkIdentifierAvailability({
+      userId: 'maya-edge',
+      email: 'maya.lin@cloudflare-test.io',
+    });
+    assert.equal(availCheck.userIdAvailable, false);
+    assert.equal(availCheck.emailAvailable, false);
+
+    // 5. Login validation & real login by User ID, Handle, or Email
+    const emptyLogin = validateSaaSLoginInput({ identifier: '', password: '' });
+    assert.equal(emptyLogin.valid, false);
+
+    const loginByUserId = manager.loginWithIdentifier({
+      identifier: 'usr-maya-edge',
+      password: strongCandidate,
+    });
+    assert.equal(loginByUserId.authenticated, true);
+
     const loginByHandle = manager.loginWithIdentifier({
-      identifier: 'satish-admin',
-      password: process.env.SAAS_ADMIN_PASSCODE || 'AkamaiGate#2026',
+      identifier: 'maya-edge',
+      password: strongCandidate,
     });
     assert.equal(loginByHandle.authenticated, true);
-    assert.equal(loginByHandle.context?.user.userId, 'usr-01-principal');
 
-    // 3. Login by Email
     const loginByEmail = manager.loginWithIdentifier({
-      identifier: 'sre-oncall@salesforce.com',
-      password: 'SreRelease#2026',
+      identifier: 'maya.lin@cloudflare-test.io',
+      password: strongCandidate,
     });
     assert.equal(loginByEmail.authenticated, true);
-    assert.equal(loginByEmail.context?.user.handle, 'sre-oncall');
-    assert.equal(loginByEmail.context?.activeRole, 'RELEASE_ENGINEER');
 
-    // 4. Switch Organization
-    const switchedCtx = manager.switchOrganization(
-      loginByHandle.sessionToken!,
-      'org-regional-cloud'
-    );
-    assert.equal(switchedCtx?.activeOrg.orgId, 'org-regional-cloud');
-    assert.equal(switchedCtx?.activeOrg.planTier, 'PRO');
+    // 6. Quick-switch demo persona and Multi-Tenant Org RBAC operations
+    const switchedPersona = manager.quickSwitchPersona({
+      identifier: 'usr-01-principal',
+    });
+    assert.equal(switchedPersona.authenticated, true);
+    assert.equal(switchedPersona.context?.activeRole, 'OWNER');
 
-    // 5. Create New Organization & Invite Member by User ID or Email
     const newOrg = manager.createOrganization({
       actorUserId: 'usr-01-principal',
       name: 'FinTech Zero-Trust Edge Org',
@@ -316,7 +388,6 @@ describe('workbenchModel pure logic', () => {
     });
     assert.equal(invited.role, 'ADMIN');
 
-    // 6. Generate Organization-Scoped API Key
     const apiKeyRes = manager.createOrgApiKey({
       actorUserId: 'usr-01-principal',
       orgId: newOrg.orgId,

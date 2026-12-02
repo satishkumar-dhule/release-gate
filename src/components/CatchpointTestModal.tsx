@@ -4,6 +4,7 @@ import {
   ArrowUp,
   Check,
   Code2,
+  Copy,
   Play,
   Plus,
   RefreshCw,
@@ -42,6 +43,7 @@ export interface CatchpointTestModalProps {
   originalId?: string;
   onClose: () => void;
   onSave: (draft: TestCaseDefinition, originalId?: string) => void;
+  onCloneAsNew?: (draft: TestCaseDefinition) => void;
 }
 
 const HTTP_METHODS: Array<NonNullable<TestCaseDefinition['httpMethod']>> = [
@@ -82,6 +84,7 @@ export const CatchpointTestModal: React.FC<CatchpointTestModalProps> = ({
   originalId,
   onClose,
   onSave,
+  onCloneAsNew,
 }) => {
   const [draft, setDraft] = useState<TestCaseDefinition>(() =>
     normalizeTestCaseWithCatchpointDefaults(initialDraft)
@@ -234,8 +237,7 @@ export const CatchpointTestModal: React.FC<CatchpointTestModalProps> = ({
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const buildValidatedCandidate = (): TestCaseDefinition | null => {
     const cleanHeaders: Record<string, string> = {};
     for (const row of headerRows) {
       const k = row.key.trim();
@@ -271,9 +273,23 @@ export const CatchpointTestModal: React.FC<CatchpointTestModalProps> = ({
     const validation = validateTestDraft(candidate);
     if (!validation.valid) {
       setErrors(validation.errors);
-      return;
+      return null;
     }
+    return candidate;
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const candidate = buildValidatedCandidate();
+    if (!candidate) return;
     onSave(candidate, originalId);
+  };
+
+  const handleCloneDraftAsNew = () => {
+    if (!onCloneAsNew) return;
+    const candidate = buildValidatedCandidate();
+    if (!candidate) return;
+    onCloneAsNew(candidate);
   };
 
   const activeScriptEngine: TestScriptEngine =
@@ -1358,22 +1374,37 @@ export const CatchpointTestModal: React.FC<CatchpointTestModalProps> = ({
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2 border-t border-border pt-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="inline-flex h-8 items-center rounded border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              data-testid="cp-btn-save"
-              className="inline-flex h-8 items-center gap-1.5 rounded bg-primary px-3.5 text-xs font-medium text-primary-foreground hover:opacity-90 cursor-pointer"
-            >
-              <Check className="h-3.5 w-3.5" />
-              <span>{mode === 'create' ? 'Add Complex Check' : 'Save Check Configuration'}</span>
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+            <div>
+              {mode === 'edit' && onCloneAsNew && (
+                <button
+                  type="button"
+                  onClick={handleCloneDraftAsNew}
+                  data-testid="modal-clone-test-btn"
+                  className="inline-flex h-8 items-center gap-1.5 rounded border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted cursor-pointer"
+                >
+                  <Copy className="h-3.5 w-3.5 text-primary" />
+                  <span>Clone as New Check</span>
+                </button>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="inline-flex h-8 items-center rounded border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                data-testid="cp-btn-save"
+                className="inline-flex h-8 items-center gap-1.5 rounded bg-primary px-3.5 text-xs font-medium text-primary-foreground hover:opacity-90 cursor-pointer"
+              >
+                <Check className="h-3.5 w-3.5" />
+                <span>{mode === 'create' ? 'Add Complex Check' : 'Save Check Configuration'}</span>
+              </button>
+            </div>
           </div>
         </form>
       </div>

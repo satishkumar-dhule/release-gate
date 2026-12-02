@@ -77,17 +77,18 @@ export interface PersistedPortalState {
   inspectorTab: 'flow' | 'headers' | 'cookies' | 'image';
 }
 
-export const STORAGE_KEY = 'salesforce-gate-portal-state-v15-consolidated';
-export const CURRENT_VERSION = 15;
+export const STORAGE_KEY = 'release-gate-portal-state-v17-history';
+export const CURRENT_VERSION = 17;
 
 export function isDummySeededRun(r: Partial<RunRecord>): boolean {
   if (!r) return true;
-  if (r.by === 'aws-synthetics-canary') return true;
   if (
     r.label === 'v2026.11-rc1' ||
     r.label === 'v2026.10-prev' ||
     r.label === 'live-baseline' ||
-    r.label === 'prev-baseline'
+    r.label === 'prev-baseline' ||
+    r.label === 'not-run-yet' ||
+    (typeof r.key === 'string' && r.key.startsWith('pending-'))
   ) {
     return true;
   }
@@ -105,24 +106,23 @@ export function buildDefaultRunMap(runs: RunRecord[]): Record<string, string> {
 }
 
 export function getInitialPortalState(): PersistedPortalState {
-  const defaultCandKey =
-    INITIAL_RUNS.find((r) => r.target === 'www.prod.staging')?.key || '';
-  const defaultBaseKey =
-    INITIAL_RUNS.find((r) => r.target === 'www.prod.prod')?.key || '';
-
   const defaultSuitesByAppId: Record<string, TestCaseDefinition[]> = {};
   for (const prop of DEFAULT_TEMPLATE_CONFIG.properties) {
     defaultSuitesByAppId[prop.id] = normalizeSuiteWithCatchpointDefaults(
       PROPERTY_TEST_SUITES[prop.id] || DEFAULT_TEMPLATE_CONFIG.testSuite
     );
   }
+  const candRun = INITIAL_RUNS.find((r) => r.target === 'www.prod.staging');
+  const baseRun = INITIAL_RUNS.find((r) => r.target === 'www.prod.prod');
 
   return {
     version: CURRENT_VERSION,
     dataSourceMode: 'remote-api',
     remoteApiBaseUrl: '/api/v1',
     apps: DEFAULT_TEMPLATE_CONFIG.properties,
-    testSuite: defaultSuitesByAppId.www || normalizeSuiteWithCatchpointDefaults(DEFAULT_TEMPLATE_CONFIG.testSuite),
+    testSuite:
+      defaultSuitesByAppId.www ||
+      normalizeSuiteWithCatchpointDefaults(DEFAULT_TEMPLATE_CONFIG.testSuite),
     suitesByAppId: defaultSuitesByAppId,
     folders: DEFAULT_TEST_FOLDERS,
     runs: INITIAL_RUNS,
@@ -144,8 +144,8 @@ export function getInitialPortalState(): PersistedPortalState {
     focusedTargetId: 'www.prod.staging',
     candidateTarget: 'www.prod.staging',
     baselineTarget: 'www.prod.prod',
-    candidateRunKey: defaultCandKey,
-    baselineRunKey: defaultBaseKey,
+    candidateRunKey: candRun?.key || 'run-www-prod-staging-1',
+    baselineRunKey: baseRun?.key || 'run-www-prod-prod-1',
     selectedRunByTarget: buildDefaultRunMap(INITIAL_RUNS),
     selectedTestId: DEFAULT_TEMPLATE_CONFIG.testSuite[0]?.id || 'T01',
     inspectorTab: 'headers',
@@ -158,7 +158,7 @@ export function loadPersistedPortalState(): PersistedPortalState {
     return fallback;
   }
   try {
-    // Clean up all legacy storage keys that previously cached older states
+    // Clean up all legacy storage keys that previously cached older or dummy-seeded states
     window.localStorage.removeItem('akamai-gate-portal-state-v2');
     window.localStorage.removeItem('salesforce-gate-portal-state-v3');
     window.localStorage.removeItem('salesforce-gate-portal-state-v4');
@@ -171,6 +171,9 @@ export function loadPersistedPortalState(): PersistedPortalState {
     window.localStorage.removeItem('salesforce-gate-portal-state-v11-live');
     window.localStorage.removeItem('salesforce-gate-portal-state-v12-live');
     window.localStorage.removeItem('salesforce-gate-portal-state-v13-live');
+    window.localStorage.removeItem('salesforce-gate-portal-state-v14-live');
+    window.localStorage.removeItem('salesforce-gate-portal-state-v15-consolidated');
+    window.localStorage.removeItem('release-gate-portal-state-v16-zero-dummy');
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<PersistedPortalState>;
@@ -192,6 +195,19 @@ export function loadPersistedPortalState(): PersistedPortalState {
           ...DEFAULT_TEMPLATE_CONFIG.properties.filter((p) => !existingAppIds.has(p.id)),
         ];
 
+    const seededForMerged = seedRunsFromConfig({
+      ...DEFAULT_TEMPLATE_CONFIG,
+      properties: mergedApps,
+    });
+    const existingRunKeys = new Set(liveOnlyRuns.map((r) => r.key));
+    const mergedRuns =
+      liveOnlyRuns.length > 0
+        ? [
+            ...liveOnlyRuns,
+            ...seededForMerged.filter((r) => !existingRunKeys.has(r.key)),
+          ]
+        : seededForMerged;
+
     const mergedSuitesByAppId: Record<string, TestCaseDefinition[]> = {
       ...(fallback.suitesByAppId || {}),
       ...(parsed.suitesByAppId || {}),
@@ -211,7 +227,7 @@ export function loadPersistedPortalState(): PersistedPortalState {
       apps: mergedApps,
       suitesByAppId: mergedSuitesByAppId,
       folders: mergedFolders,
-      runs: liveOnlyRuns.length > 0 ? liveOnlyRuns : fallback.runs,
+      runs: mergedRuns,
     };
   } catch {
     return fallback;

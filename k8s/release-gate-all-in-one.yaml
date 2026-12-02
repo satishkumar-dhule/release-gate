@@ -1,0 +1,165 @@
+# ==============================================================================
+# SYNTHETIC RELEASE GATE — ALL-IN-ONE SELF-HOSTED KUBERNETES MANIFEST BUNDLE
+# ==============================================================================
+# Includes:
+# 1. PersistentVolumeClaim (release-gate-data-pvc) mounted at /data for atomic
+#    JSON account/tenant/run persistence and local screenshot storage.
+# 2. ConfigMap & Secret template for DATA_DIR, GEMINI_API_KEY, K8S_VLM_URL,
+#    and K8S_VLM_TOKEN (InternVL3-1B fallback with 35s timeout).
+# 3. Deployment (All-in-One Control Plane + Playwright Chromium Runner).
+# 4. ClusterIP Service + TLS Ingress.
+# 5. Scheduled CronJob for synthetic release gate evaluation.
+# ==============================================================================
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: release-gate-data-pvc
+  labels:
+    app.kubernetes.io/name: synthetic-release-gate
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: release-gate-config
+  labels:
+    app.kubernetes.io/name: synthetic-release-gate
+data:
+  PORT: "3000"
+  NODE_ENV: "production"
+  DATA_DIR: "/data"
+  K8S_VLM_URL: "http://internvl3-vlm-service.default.svc.cluster.local:8000/v1/chat/completions"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: release-gate-secrets
+  labels:
+    app.kubernetes.io/name: synthetic-release-gate
+type: Opaque
+stringData:
+  # Inject real values at deployment time via kubectl or SealedSecrets; never commit real keys
+  GEMINI_API_KEY: ""
+  K8S_VLM_TOKEN: ""
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: synthetic-release-gate
+  labels:
+    app.kubernetes.io/name: synthetic-release-gate
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: synthetic-release-gate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: synthetic-release-gate
+    spec:
+      containers:
+        - name: release-gate
+          image: ghcr.io/organization/synthetic-release-gate:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+              name: http
+          envFrom:
+            - configMapRef:
+                name: release-gate-config
+            - secretRef:
+                name: release-gate-secrets
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              cpu: "2000m"
+              memory: "2Gi"
+          volumeMounts:
+            - name: release-gate-data
+              mountPath: /data
+          readinessProbe:
+            httpGet:
+              path: /api/v1/storage/status
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /api/v1/storage/status
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 30
+      volumes:
+        - name: release-gate-data
+          persistentVolumeClaim:
+            claimName: release-gate-data-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: synthetic-release-gate-svc
+  labels:
+    app.kubernetes.io/name: synthetic-release-gate
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: 3000
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: synthetic-release-gate
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: synthetic-release-gate-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+spec:
+  rules:
+    - host: release-gate.internal.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: synthetic-release-gate-svc
+                port:
+                  number: 80
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: synthetic-release-gate-scheduled-tick
+  labels:
+    app.kubernetes.io/name: synthetic-release-gate
+spec:
+  schedule: "*/15 * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: trigger-scheduled-run
+              image: curlimages/curl:8.10.1
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  curl -sS -X POST http://synthetic-release-gate-svc/api/v1/schedules/www/trigger \
+                    -H "Content-Type: application/json" \
+                    -d '{"source":"k8s-cronjob"}'

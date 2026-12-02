@@ -4130,3 +4130,104 @@ test('Synthetics resilience prevents 0-canary empty state and completedCanaries 
     'Lambda POST /api/v1/runs/seed-fleet must throttle concurrent invocations to avoid AWS Lambda burst throttling'
   );
 });
+
+import {
+  cloneEnvironmentInApp,
+  clonePropertyConfig,
+  cloneTestInSuite,
+} from './catchpointCatalog';
+
+test('cloneEnvironmentInApp, clonePropertyConfig, and auto-switch to running window on nav run', () => {
+  const sampleApp = DEFAULT_TEMPLATE_CONFIG.properties[0];
+  assert.ok(sampleApp, 'Default sample property must exist');
+
+  // 1. cloneEnvironmentInApp duplicates environment with deep-cloned hostMap/headers and unique ID
+  const firstEnv = sampleApp.envs[0];
+  const { app: afterFirstClone, cloned: clonedEnv1 } = cloneEnvironmentInApp(
+    {
+      ...sampleApp,
+      envs: [
+        {
+          ...firstEnv,
+          headers: { 'aws-cf-cd-staging': 'true' },
+        },
+      ],
+    },
+    firstEnv.id
+  );
+  assert.ok(clonedEnv1, 'cloneEnvironmentInApp must return cloned environment');
+  assert.equal(clonedEnv1?.id, `${firstEnv.id}-copy`);
+  assert.equal(clonedEnv1?.name, `${firstEnv.name} (Copy)`);
+  assert.deepEqual(clonedEnv1?.hostMap, firstEnv.hostMap);
+  assert.deepEqual(clonedEnv1?.headers, { 'aws-cf-cd-staging': 'true' });
+  assert.equal(afterFirstClone.envs.length, 2);
+
+  // Second clone of same source generates -copy-2 without collision
+  const { app: afterSecondClone, cloned: clonedEnv2 } = cloneEnvironmentInApp(
+    afterFirstClone,
+    firstEnv.id
+  );
+  assert.equal(clonedEnv2?.id, `${firstEnv.id}-copy-2`);
+  assert.equal(afterSecondClone.envs.length, 3);
+
+  // 2. clonePropertyConfig duplicates property with all environments and test suite
+  const customSuite = cloneTestInSuite(DEFAULT_TEMPLATE_CONFIG.testSuite, 'T01').suite;
+  const clonedPropRes = clonePropertyConfig({
+    apps: afterFirstClone ? [afterFirstClone] : DEFAULT_TEMPLATE_CONFIG.properties,
+    suitesByAppId: { [sampleApp.id]: customSuite },
+    sourceAppId: sampleApp.id,
+  });
+  assert.ok(clonedPropRes, 'clonePropertyConfig must return newProp and clonedSuite');
+  assert.equal(clonedPropRes?.newProp.id, `${sampleApp.id}-copy`);
+  assert.equal(clonedPropRes?.newProp.envs.length, afterFirstClone.envs.length);
+  assert.equal(clonedPropRes?.clonedSuite.length, customSuite.length);
+
+  // 3. Auto-switch to running window & clone UI controls across views
+  const appSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/App.tsx'), 'utf8');
+  assert.ok(
+    appSrc.includes("// Auto-switch to the running Compare window whenever a run is triggered from nav or any view"),
+    'handleRunLiveGate in App.tsx must unconditionally auto-switch to workbench view'
+  );
+  const topBarSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/TopBar.tsx'), 'utf8');
+  assert.ok(
+    topBarSrc.includes("onSelectView('workbench')") &&
+      topBarSrc.includes('nav-workbench-running-dot'),
+    'TopBar run button must switch to workbench view and show active running dot on Compare nav item'
+  );
+  const setupSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/SetupView.tsx'), 'utf8');
+  assert.ok(
+    setupSrc.includes('clone-env-btn-') &&
+      setupSrc.includes('clone-check-btn-') &&
+      setupSrc.includes('clone-prop-sidebar-') &&
+      setupSrc.includes('setup-run-live-gate') &&
+      setupSrc.includes('setup-open-compare'),
+    'SetupView must expose clone buttons for environments, checks, and sites plus quick Compare/Run nav actions'
+  );
+  const modalSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/CatchpointTestModal.tsx'),
+    'utf8'
+  );
+  assert.ok(
+    modalSrc.includes('modal-clone-test-btn'),
+    'CatchpointTestModal must expose Clone as New Check button when editing a check'
+  );
+  const inspectorSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/EvidenceInspectorPane.tsx'),
+    'utf8'
+  );
+  assert.ok(
+    inspectorSrc.includes('inspector-clone-check-btn') &&
+      inspectorSrc.includes('inspector-edit-check-btn'),
+    'EvidenceInspectorPane must expose Clone and Edit check buttons in the check header bar'
+  );
+  const policiesSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/PoliciesView.tsx'),
+    'utf8'
+  );
+  assert.ok(
+    policiesSrc.includes('clone-rule-btn-') &&
+      policiesSrc.includes('policies-open-compare'),
+    'PoliciesView must expose Clone rule button and Compare quick navigation'
+  );
+});
+

@@ -108,7 +108,43 @@ export interface UserStoreState {
   auditEvents: UserAuditEvent[];
 }
 
-const DEFAULT_STORE_FILE = path.resolve(process.cwd(), '.data', 'users-store.json');
+const IS_BROWSER = typeof window !== 'undefined';
+
+function generateRandomHex(byteCount: number): string {
+  if (!IS_BROWSER) {
+    return crypto.randomBytes(byteCount).toString('hex');
+  }
+  const bytes = new Uint8Array(byteCount);
+  if (typeof globalThis.crypto?.getRandomValues === 'function') {
+    globalThis.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < byteCount; i++) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function fallbackBrowserHash(password: string, salt: string): string {
+  const input = `${salt}:${password}:pbkdf2_fallback`;
+  let h1 = 0xdeadbeef ^ input.length;
+  let h2 = 0x41c6ce57 ^ input.length;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (
+    (h1 >>> 0).toString(16).padStart(8, '0') +
+    (h2 >>> 0).toString(16).padStart(8, '0')
+  ).repeat(4);
+}
+
+const DEFAULT_STORE_FILE = IS_BROWSER
+  ? ''
+  : path.resolve(process.env.DATA_DIR || path.join(process.cwd(), '.data'), 'users-store.json');
 
 /**
  * Pure PBKDF2-HMAC-SHA256 password hash generator (never stores plaintext passwords).
@@ -117,7 +153,10 @@ export function hashUserPassword(
   password: string,
   existingSalt?: string
 ): { salt: string; hash: string } {
-  const salt = existingSalt || crypto.randomBytes(16).toString('hex');
+  const salt = existingSalt || generateRandomHex(16);
+  if (IS_BROWSER) {
+    return { salt, hash: fallbackBrowserHash(password, salt) };
+  }
   const hash = crypto
     .pbkdf2Sync(password, salt, 10000, 32, 'sha256')
     .toString('hex');
@@ -133,6 +172,9 @@ export function verifyUserPassword(
   expectedHash: string
 ): boolean {
   const { hash } = hashUserPassword(password, salt);
+  if (IS_BROWSER) {
+    return hash === expectedHash;
+  }
   const a = Buffer.from(hash, 'hex');
   const b = Buffer.from(expectedHash, 'hex');
   if (a.length !== b.length) return false;
@@ -295,7 +337,7 @@ export class UserManager {
   private storeFilePath: string | null;
 
   constructor(options?: { persistToFile?: boolean; customFilePath?: string }) {
-    const shouldPersist = options?.persistToFile ?? true;
+    const shouldPersist = !IS_BROWSER && (options?.persistToFile ?? true);
     this.storeFilePath = shouldPersist
       ? options?.customFilePath || DEFAULT_STORE_FILE
       : null;
@@ -303,7 +345,7 @@ export class UserManager {
   }
 
   private loadState(): UserStoreState {
-    if (this.storeFilePath && fs.existsSync(this.storeFilePath)) {
+    if (!IS_BROWSER && this.storeFilePath && fs.existsSync(this.storeFilePath)) {
       try {
         const raw = fs.readFileSync(this.storeFilePath, 'utf8');
         const parsed = JSON.parse(raw) as UserStoreState;
@@ -324,7 +366,7 @@ export class UserManager {
 
   private saveState(nextState: UserStoreState = this.state): void {
     this.state = nextState;
-    if (!this.storeFilePath) return;
+    if (IS_BROWSER || !this.storeFilePath) return;
     try {
       const dir = path.dirname(this.storeFilePath);
       if (!fs.existsSync(dir)) {
@@ -383,7 +425,7 @@ export class UserManager {
 
     const { salt, hash } = hashUserPassword(input.password);
     const now = new Date().toISOString();
-    const userId = `usr-${crypto.randomBytes(4).toString('hex')}`;
+    const userId = `usr-${generateRandomHex(4)}`;
 
     const newUser: UserRecord = {
       userId,
@@ -585,7 +627,7 @@ export class UserManager {
     user.stats.lastActiveAt = now;
     user.updatedAt = now;
 
-    const sessionToken = `akg_sess_${crypto.randomBytes(16).toString('hex')}`;
+    const sessionToken = `akg_sess_${generateRandomHex(16)}`;
     this.appendAudit({
       email: normalizedEmail,
       action: 'USER_LOGIN',
@@ -621,9 +663,9 @@ export class UserManager {
 
     // Auto-provision tracking profile if an external CI/CD or SSO operator triggers an action
     if (!user) {
-      const autoPass = hashUserPassword(crypto.randomBytes(16).toString('hex'));
+      const autoPass = hashUserPassword(generateRandomHex(16));
       user = {
-        userId: `usr-${crypto.randomBytes(4).toString('hex')}`,
+        userId: `usr-${generateRandomHex(4)}`,
         email: normalizedEmail,
         name: normalizedEmail.split('@')[0],
         role: 'Ad-Hoc CLI / API Operator',
@@ -736,7 +778,7 @@ export class UserManager {
     metadata?: Record<string, string | number | boolean>;
   }): void {
     const evt: UserAuditEvent = {
-      eventId: `evt-${Date.now()}-${crypto.randomBytes(2).toString('hex')}`,
+      eventId: `evt-${Date.now()}-${generateRandomHex(2)}`,
       timestamp: new Date().toISOString(),
       email: params.email,
       action: params.action,

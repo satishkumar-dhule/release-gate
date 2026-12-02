@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import { Code2, EyeOff, Radio } from 'lucide-react';
 import { AppConfig, ComparisonItem } from '../engine/types';
 import { TemplateConfig, TestCaseDefinition } from '../config/template.config';
@@ -72,12 +73,12 @@ export const DevStudioView: React.FC<DevStudioViewProps> = ({
     >
       {/* Mode switcher is rendered only after unlocking the hidden Code Editor */}
       {codeEditorUnlocked && (
-        <div className="shrink-0 border-b border-border bg-card px-4">
+        <div className="shrink-0 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)]/80 backdrop-blur-xl px-4">
           <div className="flex h-10 flex-wrap items-center justify-between gap-3">
             <div
               role="tablist"
               aria-label="Developer Studio tools"
-              className="flex items-center gap-5"
+              className="flex items-center gap-6"
             >
               <button
                 type="button"
@@ -94,9 +95,11 @@ export const DevStudioView: React.FC<DevStudioViewProps> = ({
                 <Radio className="h-3.5 w-3.5 text-primary" />
                 <span>MCP Console</span>
                 {effectiveMode === 'mcp' && (
-                  <span
+                  <motion.span
+                    layoutId="studio-tool-line"
+                    transition={{ type: 'spring', stiffness: 480, damping: 36 }}
                     aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-0.5 bg-primary"
+                    className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-primary"
                   />
                 )}
               </button>
@@ -116,9 +119,11 @@ export const DevStudioView: React.FC<DevStudioViewProps> = ({
                 <Code2 className="h-3.5 w-3.5 text-primary" />
                 <span>Code Editor</span>
                 {effectiveMode === 'vscode' && (
-                  <span
+                  <motion.span
+                    layoutId="studio-tool-line"
+                    transition={{ type: 'spring', stiffness: 480, damping: 36 }}
                     aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-0.5 bg-primary"
+                    className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-primary"
                   />
                 )}
               </button>
@@ -133,7 +138,7 @@ export const DevStudioView: React.FC<DevStudioViewProps> = ({
                   type="button"
                   data-testid="studio-lock-vscode"
                   onClick={onLockCodeEditor}
-                  className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex h-7 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] px-3 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <EyeOff className="h-3 w-3" />
                   <span>Hide Editor</span>

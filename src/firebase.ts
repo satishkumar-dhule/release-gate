@@ -1,5 +1,6 @@
-import { initializeApp } from 'firebase/app';
+import { FirebaseApp, initializeApp } from 'firebase/app';
 import {
+  Auth,
   GoogleAuthProvider,
   User as FirebaseUser,
   getAuth,
@@ -8,10 +9,12 @@ import {
   signOut as firebaseSignOut,
 } from 'firebase/auth';
 import {
+  Firestore,
   collection,
   doc,
   getDoc,
   getDocFromServer,
+  getFirestore,
   onSnapshot,
   query,
   serverTimestamp,
@@ -19,16 +22,40 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
-import firebaseConfig from '../firebase-applet-config.json';
+const metaEnv = ((import.meta as unknown as { env?: Record<string, string | undefined> }).env ||
+  {}) as Record<string, string | undefined>;
 
-const app = initializeApp(firebaseConfig);
-export const db = getFirestoreInstance();
-export const auth = getAuth(app);
+const resolvedFirebaseConfig = {
+  apiKey: (metaEnv.VITE_FIREBASE_API_KEY || '').trim(),
+  projectId: (metaEnv.VITE_FIREBASE_PROJECT_ID || '').trim(),
+  appId: (metaEnv.VITE_FIREBASE_APP_ID || '').trim(),
+  authDomain: (metaEnv.VITE_FIREBASE_AUTH_DOMAIN || '').trim(),
+  firestoreDatabaseId: (metaEnv.VITE_FIREBASE_FIRESTORE_DATABASE_ID || '').trim(),
+  storageBucket: (metaEnv.VITE_FIREBASE_STORAGE_BUCKET || '').trim(),
+  messagingSenderId: (metaEnv.VITE_FIREBASE_MESSAGING_SENDER_ID || '').trim(),
+};
+
+export function isFirebaseConfigured(): boolean {
+  return Boolean(resolvedFirebaseConfig.apiKey && resolvedFirebaseConfig.projectId);
+}
+
+let app: FirebaseApp | null = null;
+export let db: Firestore | null = null;
+export let auth: Auth | null = null;
 export const googleProvider = new GoogleAuthProvider();
 
-import { getFirestore } from 'firebase/firestore';
-function getFirestoreInstance() {
-  return getFirestore(app, firebaseConfig.firestoreDatabaseId);
+if (isFirebaseConfigured()) {
+  try {
+    app = initializeApp(resolvedFirebaseConfig);
+    db = resolvedFirebaseConfig.firestoreDatabaseId
+      ? getFirestore(app, resolvedFirebaseConfig.firestoreDatabaseId)
+      : getFirestore(app);
+    auth = getAuth(app);
+  } catch {
+    app = null;
+    db = null;
+    auth = null;
+  }
 }
 
 export enum OperationType {
@@ -65,13 +92,13 @@ export function handleFirestoreError(
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
     authInfo: {
-      userId: auth.currentUser?.uid,
-      email: auth.currentUser?.email,
-      emailVerified: auth.currentUser?.emailVerified,
-      isAnonymous: auth.currentUser?.isAnonymous,
-      tenantId: auth.currentUser?.tenantId,
+      userId: auth?.currentUser?.uid,
+      email: auth?.currentUser?.email,
+      emailVerified: auth?.currentUser?.emailVerified,
+      isAnonymous: auth?.currentUser?.isAnonymous,
+      tenantId: auth?.currentUser?.tenantId,
       providerInfo:
-        auth.currentUser?.providerData?.map((provider) => ({
+        auth?.currentUser?.providerData?.map((provider) => ({
           providerId: provider.providerId,
           email: provider.email,
         })) || [],
@@ -84,9 +111,10 @@ export function handleFirestoreError(
 }
 
 /**
- * Startup connectivity validation required by Firebase integration guidelines.
+ * Startup connectivity validation when Firebase credentials are supplied via environment variables.
  */
 export async function testFirestoreConnection(): Promise<void> {
+  if (!db) return;
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
@@ -95,8 +123,6 @@ export async function testFirestoreConnection(): Promise<void> {
     }
   }
 }
-
-void testFirestoreConnection();
 
 /**
  * Defensive payload sanitization matching firebase-blueprint.json constraints.
@@ -143,6 +169,7 @@ export async function syncFirebaseUserAndOrg(params: {
   plan: 'FREE' | 'PRO' | 'ENTERPRISE';
   region: string;
 }): Promise<void> {
+  if (!db) return;
   const uid = sanitizeBlueprintId(params.user.uid);
   const orgId = sanitizeBlueprintId(params.orgId);
   const orgSlug = sanitizeBlueprintSlug(params.orgSlug);
@@ -191,7 +218,6 @@ export async function syncFirebaseUserAndOrg(params: {
   try {
     const existingOrgSnap = await getDoc(orgRef);
     if (!existingOrgSnap.exists()) {
-      // Pillar 7 Atomicity Guarantee: Create /orgs/{orgId} and /orgs/{orgId}/members/{uid} in one atomic batch
       const batch = writeBatch(db);
       batch.set(orgRef, {
         orgId,
@@ -226,9 +252,11 @@ export async function appendFirestoreOrgAuditLog(params: {
   action: string;
   summary: string;
 }): Promise<void> {
-  if (!auth.currentUser) return;
+  if (!db || !auth?.currentUser) return;
   const orgId = sanitizeBlueprintId(params.orgId);
-  const logId = sanitizeBlueprintId(`log-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
+  const logId = sanitizeBlueprintId(
+    `log-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+  );
   const logRef = doc(db, 'orgs', orgId, 'auditLogs', logId);
   try {
     await setDoc(logRef, {

@@ -8,6 +8,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { ComparisonItem } from '../engine/types';
 import { DiffDimensionFilter, FilteredDiffItemsResult } from '../engine/scalableViewEngine';
 import { ActiveRunStreamState } from '../engine/runStreamEngine';
@@ -76,7 +77,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
     return (
       <section
         aria-label="Check queue collapsed"
-        className="flex flex-row lg:flex-col items-center justify-between lg:justify-start border-b border-border bg-card lg:border-b-0 lg:border-r px-2 py-2 lg:px-1.5 lg:py-2.5 gap-2"
+        className="flex flex-row lg:flex-col items-center justify-between lg:justify-start border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)]/75 lg:border-b-0 lg:border-r px-2 py-2 lg:px-1.5 lg:py-3 gap-2"
       >
         {onToggleCollapsed && (
           <button
@@ -84,7 +85,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
             onClick={onToggleCollapsed}
             data-testid="btn-toggle-queue-rail"
             title="Expand check queue"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer shrink-0"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--sc-surface-soft)] text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-hover)] cursor-pointer shrink-0 transition-colors"
           >
             <PanelLeftOpen className="h-4 w-4" />
           </button>
@@ -102,12 +103,12 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
                 onClick={() => onSelectTest(item.testId, pickBestTabForItem(item))}
                 data-testid={`check-row-${item.testId}`}
                 title={`${item.testId} · ${item.testName}`}
-                className={`inline-flex h-7 w-9 items-center justify-center rounded font-mono text-[11px] font-semibold transition-colors cursor-pointer shrink-0 ${
+                className={`inline-flex h-7 w-9 items-center justify-center rounded-xl font-mono text-[11px] font-semibold transition-colors cursor-pointer shrink-0 ${
                   active
-                    ? 'bg-primary text-primary-foreground'
+                    ? 'bg-primary text-primary-foreground shadow-xs'
                     : hasAnyDiff
-                    ? 'bg-rose-500/10 text-rose-700 dark:text-rose-400 hover:bg-rose-500/20'
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                    ? 'bg-rose-500/12 text-rose-700 dark:text-rose-400 hover:bg-rose-500/20'
+                    : 'text-muted-foreground hover:bg-[var(--sc-surface-soft)] hover:text-foreground'
                 }`}
               >
                 {item.testId}
@@ -122,26 +123,26 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
   return (
     <section
       aria-label="Check queue"
-      className="flex flex-col border-b border-border bg-card lg:border-b-0 lg:border-r lg:min-h-0 lg:h-full lg:overflow-hidden"
+      className="flex flex-col border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)]/75 lg:border-b-0 lg:border-r lg:min-h-0 lg:h-full lg:overflow-hidden"
     >
-      <div className="border-b border-border px-2.5 pt-2 pb-0 space-y-2 shrink-0">
+      <div className="border-b border-[var(--sc-hairline)] px-3 pt-3 pb-0 space-y-2.5 shrink-0">
         <div className="flex items-center gap-1.5">
           <div className="relative flex-1 min-w-0">
-            <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => onChangeSearchQuery(e.target.value)}
               placeholder="Filter checks…"
               aria-label="Filter checks"
-              className="h-8 w-full rounded-md border border-border bg-background pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+              className="studio-input h-8.5 w-full rounded-full pl-8.5 pr-7 text-xs text-foreground placeholder:text-muted-foreground"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => onChangeSearchQuery('')}
                 aria-label="Clear check filter"
-                className="absolute right-2 top-2 text-muted-foreground hover:text-foreground cursor-pointer"
+                className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -153,7 +154,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
               onClick={onOpenManageTests}
               data-testid="btn-quick-manage-tests"
               title="Add, edit, or remove test checks"
-              className="inline-flex h-8 items-center gap-1 rounded-md border border-border bg-background px-2.5 text-xs font-medium text-foreground hover:bg-muted whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex h-8.5 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] px-3 text-xs font-medium text-foreground hover:bg-[var(--sc-surface-hover)] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
             >
               <Plus className="h-3.5 w-3.5 text-primary" />
               <span>Test</span>
@@ -165,7 +166,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
               onClick={onToggleCollapsed}
               data-testid="btn-toggle-queue-rail"
               title="Collapse check queue to maximize inspector"
-              className="hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:text-foreground hover:bg-muted shrink-0 cursor-pointer"
+              className="hidden lg:inline-flex h-8.5 w-8.5 items-center justify-center rounded-full bg-[var(--sc-surface-soft)] text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-hover)] shrink-0 cursor-pointer transition-colors"
             >
               <PanelLeftClose className="h-3.5 w-3.5" />
             </button>
@@ -185,7 +186,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
                 type="button"
                 onClick={() => onChangeDimensionFilter(tab.id)}
                 data-testid={`filter-dim-${tab.id}`}
-                className={`relative inline-flex items-center gap-1 pb-2 text-[11px] whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                className={`relative inline-flex items-center gap-1 pb-2.5 text-[11px] whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                   active
                     ? 'font-semibold text-foreground'
                     : 'font-medium text-muted-foreground hover:text-foreground'
@@ -196,23 +197,25 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
                   {count}
                 </span>
                 {active && (
-                  <span
+                  <motion.span
+                    layoutId="checklist-dim-pill"
+                    transition={{ type: 'spring', stiffness: 460, damping: 34 }}
                     aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-0.5 bg-primary"
+                    className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-primary"
                   />
                 )}
               </button>
             );
           })}
           {compareMode === 'single' && (
-            <span className="pb-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">
-              Single Run Mode
+            <span className="pb-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">
+              Single Run
             </span>
           )}
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 max-h-[220px] lg:max-h-none overflow-y-auto divide-y divide-border/60">
+      <div className="flex-1 min-h-0 max-h-[220px] lg:max-h-none overflow-y-auto divide-y divide-[var(--sc-hairline)]">
         {items.map((item) => {
           const active = item.testId === selectedTestId;
           const counts = getItemDiffCounts(item, ignoreAcceptedDiffs);
@@ -235,14 +238,20 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
             <div
               key={item.testId}
               data-testid={`check-row-${item.testId}`}
-              className={`flex items-start justify-between gap-1.5 px-2.5 py-2 transition-colors ${
+              className={`relative flex items-start justify-between gap-2 px-3.5 py-2.5 transition-colors ${
                 isCurrentlyRunningCheck
-                  ? 'bg-primary/[0.12] ring-1 ring-inset ring-primary/50'
+                  ? 'bg-[var(--sc-accent)]/12'
                   : active
-                  ? 'bg-accent/65 ring-1 ring-inset ring-primary/25'
-                  : 'hover:bg-muted/50'
+                  ? 'bg-[var(--sc-accent)]/10'
+                  : 'hover:bg-[var(--sc-surface-soft)]'
               }`}
             >
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r-full bg-primary"
+                />
+              )}
               <button
                 type="button"
                 onClick={() => onSelectTest(item.testId, pickBestTabForItem(item))}
@@ -320,7 +329,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
                 {compareMode === 'single' ? (
                   <>
                     <span
-                      className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                         statusIsErr || failedAssertions > 0
                           ? 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
                           : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
@@ -332,7 +341,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
                       type="button"
                       title="Inspect captured headers"
                       onClick={() => onSelectTest(item.testId, 'headers')}
-                      className="cursor-pointer rounded px-1 py-0.5 text-[10px] text-muted-foreground hover:bg-muted hover:text-foreground"
+                      className="cursor-pointer rounded-full px-1.5 py-0.5 text-[10px] text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground transition-colors"
                     >
                       {Object.keys(item.candidateResult?.capturedHeaders || {}).length} hdr
                     </button>
@@ -340,7 +349,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
                 ) : counts.headerDiffs === 0 &&
                   counts.cookieDiffs === 0 &&
                   !counts.hasVisualDiff ? (
-                  <span className="text-[11px] font-sans font-medium text-emerald-700 dark:text-emerald-400 px-1">
+                  <span className="text-[11px] font-sans font-medium text-emerald-700 dark:text-emerald-400 px-1.5">
                     Match
                   </span>
                 ) : (
@@ -351,7 +360,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
                         title={`${counts.headerDiffs} header differences — click to inspect`}
                         onClick={() => onSelectTest(item.testId, 'headers')}
                         data-testid={`cell-h-${item.testId}`}
-                        className="cursor-pointer rounded px-1.5 py-0.5 font-semibold text-rose-700 dark:text-rose-400 hover:bg-muted"
+                        className="cursor-pointer rounded-full bg-rose-500/10 px-2 py-0.5 font-semibold text-rose-700 dark:text-rose-400 hover:bg-rose-500/20 transition-colors"
                       >
                         Hdr {counts.headerDiffs}
                       </button>
@@ -363,7 +372,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
                         title={`${counts.cookieDiffs} cookie differences — click to inspect`}
                         onClick={() => onSelectTest(item.testId, 'cookies')}
                         data-testid={`cell-c-${item.testId}`}
-                        className="cursor-pointer rounded px-1.5 py-0.5 font-semibold text-amber-700 dark:text-amber-400 hover:bg-muted"
+                        className="cursor-pointer rounded-full bg-amber-500/10 px-2 py-0.5 font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 transition-colors"
                       >
                         Cki {counts.cookieDiffs}
                       </button>
@@ -375,7 +384,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
                         title="Visual difference detected — click to inspect"
                         onClick={() => onSelectTest(item.testId, 'image')}
                         data-testid={`cell-v-${item.testId}`}
-                        className="cursor-pointer rounded px-1.5 py-0.5 font-semibold text-primary hover:bg-muted"
+                        className="cursor-pointer rounded-full bg-primary/12 px-2 py-0.5 font-semibold text-primary hover:bg-primary/20 transition-colors"
                       >
                         Vis
                       </button>
@@ -388,26 +397,41 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
         })}
 
         {items.length === 0 && (
-          <div className="px-4 py-8 text-center space-y-2">
-            <div className="text-xs font-medium text-foreground">No checks match this filter</div>
-            {(searchQuery || dimensionFilter !== 'all') && (
-              <button
-                type="button"
-                onClick={() => {
-                  onChangeSearchQuery('');
-                  onChangeDimensionFilter('all');
-                }}
-                className="text-xs font-medium text-primary hover:underline cursor-pointer"
-              >
-                Reset check filters
-              </button>
+          <div className="px-4 py-10 text-center space-y-2">
+            {(facetCounts.all ?? 0) === 0 && !searchQuery ? (
+              <>
+                <div className="font-display text-sm font-bold text-foreground">
+                  No live run executed yet
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Click <span className="font-semibold text-primary">Run Diff</span> above to probe live edge checks.
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="text-xs font-medium text-foreground">
+                  No checks match this filter
+                </div>
+                {(searchQuery || dimensionFilter !== 'all') && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onChangeSearchQuery('');
+                      onChangeDimensionFilter('all');
+                    }}
+                    className="text-xs font-semibold text-primary hover:underline cursor-pointer"
+                  >
+                    Reset check filters
+                  </button>
+                )}
+              </>
             )}
           </div>
         )}
       </div>
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-between border-t border-border px-3 py-2 text-xs text-muted-foreground">
+        <div className="flex items-center justify-between border-t border-[var(--sc-hairline)] px-3.5 py-2.5 text-xs text-muted-foreground">
           <span className="font-mono tabular-nums">
             Page {page} of {totalPages} · {totalItems} checks
           </span>
@@ -416,7 +440,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
               type="button"
               disabled={page <= 1}
               onClick={() => onChangePage(page - 1)}
-              className="inline-flex h-7 w-7 items-center justify-center rounded border border-border bg-background hover:bg-muted disabled:opacity-40 cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] disabled:opacity-40 cursor-pointer transition-colors"
               aria-label="Previous check page"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
@@ -425,7 +449,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
               type="button"
               disabled={page >= totalPages}
               onClick={() => onChangePage(page + 1)}
-              className="inline-flex h-7 w-7 items-center justify-center rounded border border-border bg-background hover:bg-muted disabled:opacity-40 cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] disabled:opacity-40 cursor-pointer transition-colors"
               aria-label="Next check page"
             >
               <ChevronRight className="h-3.5 w-3.5" />

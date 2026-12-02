@@ -8,6 +8,7 @@ import {
 } from './types';
 import {
   TestCaseDefinition,
+  getPropertyTestSuite,
   resolvePropertyHostname,
 } from '../config/template.config';
 import { validateScriptSyntaxQuick } from './scriptTemplates';
@@ -887,6 +888,122 @@ export function reorderEnvironmentInApp(
     ...app,
     envs: nextEnvs.map((e, i) => ({ ...e, order: i + 1 })),
   };
+}
+
+export function cloneEnvironmentInApp(
+  app: AppConfig,
+  envId: string
+): { app: AppConfig; cloned?: EnvironmentConfig } {
+  const srcIdx = app.envs.findIndex(
+    (e) => e.id.toLowerCase() === envId.toLowerCase()
+  );
+  if (srcIdx < 0) return { app };
+  const src = app.envs[srcIdx];
+  const existingIds = new Set(app.envs.map((e) => e.id.toLowerCase()));
+
+  const strippedBase = src.id
+    .toLowerCase()
+    .replace(/-copy(-\d+)?$/, '')
+    .replace(/[^a-z0-9-]/g, '')
+    .slice(0, 12) || 'env';
+  let candidateId = `${strippedBase}-copy`;
+  let counter = 2;
+  while (existingIds.has(candidateId)) {
+    candidateId = `${strippedBase}-copy-${counter}`;
+    counter += 1;
+  }
+
+  const strippedName = src.name.replace(/\s*\(Copy(?:\s+\d+)?\)$/i, '').trim();
+  const clonedName =
+    counter > 2 ? `${strippedName} (Copy ${counter - 1})` : `${strippedName} (Copy)`;
+
+  const cloned: EnvironmentConfig = {
+    ...src,
+    id: candidateId,
+    name: clonedName,
+    tier: src.tier === 'prod' ? 'uat' : src.tier || 'uat',
+    hostMap: { ...(src.hostMap || {}) },
+    headers: src.headers ? { ...src.headers } : undefined,
+    edgeIps: src.edgeIps ? { ...src.edgeIps } : undefined,
+    networks: src.networks && src.networks.length > 0 ? [...src.networks] : ['prod', 'staging'],
+    variables: src.variables ? { ...src.variables } : undefined,
+    order: srcIdx + 2,
+  };
+
+  const nextEnvs = [
+    ...app.envs.slice(0, srcIdx + 1),
+    cloned,
+    ...app.envs.slice(srcIdx + 1),
+  ].map((e, i) => ({ ...e, order: i + 1 }));
+
+  return {
+    app: {
+      ...app,
+      envs: nextEnvs,
+    },
+    cloned: nextEnvs[srcIdx + 1],
+  };
+}
+
+export function clonePropertyConfig(params: {
+  apps: AppConfig[];
+  suitesByAppId: Record<string, TestCaseDefinition[]>;
+  sourceAppId: string;
+}): { newProp: AppConfig; clonedSuite: TestCaseDefinition[] } | null {
+  const src = params.apps.find(
+    (a) => a.id.toLowerCase() === params.sourceAppId.toLowerCase()
+  );
+  if (!src) return null;
+
+  const existingIds = new Set(params.apps.map((a) => a.id.toLowerCase()));
+  const strippedBase = src.id
+    .toLowerCase()
+    .replace(/-copy(-\d+)?$/, '')
+    .replace(/[^a-z0-9-]/g, '')
+    .slice(0, 14) || 'site';
+  let nextPropId = `${strippedBase}-copy`;
+  let counter = 2;
+  while (existingIds.has(nextPropId)) {
+    nextPropId = `${strippedBase}-copy-${counter}`;
+    counter += 1;
+  }
+
+  const strippedName = src.name.replace(/\s*\(Copy(?:\s+\d+)?\)$/i, '').trim();
+  const nextPropName =
+    counter > 2 ? `${strippedName} (Copy ${counter - 1})` : `${strippedName} (Copy)`;
+
+  const newProp: AppConfig = {
+    ...src,
+    id: nextPropId,
+    name: nextPropName,
+    envs: src.envs.map((env, idx) => ({
+      ...env,
+      hostMap: { ...(env.hostMap || {}) },
+      headers: env.headers ? { ...env.headers } : undefined,
+      edgeIps: env.edgeIps ? { ...env.edgeIps } : undefined,
+      networks:
+        env.networks && env.networks.length > 0
+          ? [...env.networks]
+          : ['prod', 'staging'],
+      variables: env.variables ? { ...env.variables } : undefined,
+      order: idx + 1,
+    })),
+  };
+
+  const sourceSuite =
+    params.suitesByAppId[src.id] ||
+    normalizeSuiteWithCatchpointDefaults(getPropertyTestSuite(src.id));
+  const clonedSuite = sourceSuite.map((tc, idx) =>
+    normalizeTestCaseWithCatchpointDefaults(
+      {
+        ...tc,
+        order: idx + 1,
+      },
+      idx
+    )
+  );
+
+  return { newProp, clonedSuite };
 }
 
 export function upsertFolder(

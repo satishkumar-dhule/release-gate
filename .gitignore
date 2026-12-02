@@ -10,4 +10,10 @@ pnpm-debug.log*
 .cache/
 aws-lambda/.dist/
 .runtime-mcp-auth.json
-
+.data/
+.playwright-cli/
+firebase-applet-config.json
+firebase-applet-config.local.json
+*credentials*.json
+*.pem
+*.key
