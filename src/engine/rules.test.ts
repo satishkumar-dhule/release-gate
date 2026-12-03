@@ -4104,10 +4104,20 @@ test('Synthetics resilience prevents 0-canary empty state and completedCanaries 
     'Lambda /api/v1/synthetics/fan-out must return batch with completedCanaries and propertyVerdicts'
   );
 
-  // 6. Simplified navigation, flattened ConfigHub & Fixed Slide-Over Canary Drawer verification
+  // 6. Spec-driven 5-screen navigation (1. Sites, 2. Compare, 3. Configure, 4. Automate, 5. About extreme-last), flattened ConfigHub & Slide-Over Canary Drawer verification
   const topBarSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/TopBar.tsx'), 'utf8');
-  assert.ok(!topBarSrc.includes("label: 'VS Code'"), 'TopBar should have 4 streamlined tabs (no duplicate VS Code tab)');
-  assert.ok(topBarSrc.includes("label: 'Sites'") && topBarSrc.includes("label: 'Settings'"), 'TopBar uses plain-English labels');
+  const workbenchModelSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/engine/workbenchModel.ts'), 'utf8');
+  assert.ok(!workbenchModelSrc.includes("label: 'VS Code'") && !topBarSrc.includes("label: 'VS Code'"), 'Navigation should not include a duplicate VS Code tab');
+  assert.ok(topBarSrc.includes('SPEC_NAV_ITEMS'), 'TopBar derives navigation items from SPEC_NAV_ITEMS single source of truth');
+  assert.ok(
+    workbenchModelSrc.includes("label: 'Sites'") &&
+      workbenchModelSrc.includes("label: 'Compare'") &&
+      workbenchModelSrc.includes("label: 'Configure'") &&
+      workbenchModelSrc.includes("label: 'Automate'") &&
+      workbenchModelSrc.includes("label: 'About'") &&
+      workbenchModelSrc.includes("placement: 'extreme-last'"),
+    'SPEC_NAV_ITEMS defines spec-aligned plain-English labels (1. Sites .. 5. About extreme-last)'
+  );
   const configHubSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/ConfigHubView.tsx'), 'utf8');
   assert.ok(configHubSrc.includes('hideInnerTabs'), 'ConfigHubView must flatten nested SetupView tabs');
   assert.ok(configHubSrc.includes('setup-tab-envs'), 'ConfigHubView must expose flattened Environments tab');

@@ -10,6 +10,7 @@ import {
   Plus,
   Receipt,
   RotateCcw,
+  Search,
   ShieldCheck,
   Sparkles,
   Terminal,
@@ -287,43 +288,39 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
 
   return (
     <div
-      className="w-full space-y-4 pb-6"
+      className="flex flex-1 flex-col min-w-0 min-h-0 bg-[var(--sc-surface)]"
       data-testid="saas-capacity-ledger-panel"
     >
-      {/* Top Executive Consumption & Bank Statement Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--sc-hairline)]">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <h3 className="font-display text-sm font-semibold text-foreground">
-              Consumption Bank Statement &amp; Usage Layers ({context.activeOrg.name})
-            </h3>
-            <span aria-hidden="true" className="text-muted-foreground">
-              ·
-            </span>
-            <span
-              data-testid="consumption-overall-health"
-              className={`font-mono text-xs font-semibold ${healthMeta.toneClass}`}
-            >
-              {healthMeta.label} ({report.headlineUtilPct}% peak)
-            </span>
-            <span aria-hidden="true" className="text-muted-foreground">
-              ·
-            </span>
-            <span
-              data-testid="saas-ledger-integrity-badge"
-              className="inline-flex items-center gap-1 font-mono text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold"
-            >
-              <ShieldCheck className="h-3.5 w-3.5" />
-              {statement.reconciled ? 'Reconciled 0 cr Diff' : 'Audit Pending'} · SHA-256 (
-              {statement.entriesVerifiedCount})
-            </span>
-          </div>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            Double-entry statement <strong className="font-mono text-foreground">{statement.statementId}</strong> — every run, Visual AI check, and $0 pixel-gate waiver is reconciled with running credit balances.
-          </p>
+      {/* Row 1: Unified Action & Telemetry Toolbar matching 1. Sites, 2. Compare, 3. Configure, 4. Automate */}
+      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35 px-4 py-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
+          <Receipt className="h-3.5 w-3.5 text-primary shrink-0" />
+          <span className="font-display font-semibold text-foreground whitespace-nowrap">
+            Statement {statement.statementId}
+          </span>
+          <span aria-hidden="true" className="text-muted-foreground">
+            ·
+          </span>
+          <span
+            data-testid="consumption-overall-health"
+            className={`font-mono text-xs font-semibold tabular-nums ${healthMeta.toneClass}`}
+          >
+            {healthMeta.label} ({report.headlineUtilPct}% peak)
+          </span>
+          <span aria-hidden="true" className="text-muted-foreground">
+            ·
+          </span>
+          <span
+            data-testid="saas-ledger-integrity-badge"
+            className="inline-flex items-center gap-1 font-mono text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold tabular-nums"
+          >
+            <ShieldCheck className="h-3.5 w-3.5" />
+            {statement.reconciled ? 'Reconciled 0 cr Diff' : 'Audit Pending'} · SHA-256 (
+            {statement.entriesVerifiedCount})
+          </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
           {onChangePlanTier && (
             <select
               aria-label="Workspace plan tier"
@@ -339,11 +336,11 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                   setChangingTier(false);
                 }
               }}
-              className="studio-input h-8 rounded-full px-3 text-xs font-mono font-semibold text-foreground cursor-pointer"
+              className="studio-input h-7 max-w-[205px] rounded-lg px-2 text-xs font-mono font-semibold text-foreground cursor-pointer"
             >
-              <option value="FREE">FREE — $0/mo (2 sites · 15 runs/d)</option>
-              <option value="PRO">PRO — $19/mo (5 sites · 100 runs/d)</option>
-              <option value="ENTERPRISE">ENTERPRISE — $49/mo (15 sites · 500 runs/d)</option>
+              <option value="FREE">FREE · $0/mo (2 sites)</option>
+              <option value="PRO">PRO · $19/mo (5 sites)</option>
+              <option value="ENTERPRISE">ENTERPRISE · $49/mo (15 sites)</option>
             </select>
           )}
 
@@ -361,10 +358,10 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                     setRecordingBusy(false);
                   }
                 }}
-                className="inline-flex h-8 items-center gap-1 rounded-full bg-primary/12 px-3 text-xs font-semibold text-primary hover:bg-primary/20 cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
+                className="sc-btn sc-btn-sm sc-btn-accent"
               >
-                <Plus className="h-3.5 w-3.5" />
-                Record Run (−10 cr)
+                <Plus className="h-3 w-3" />
+                <span>Record Run (−10 cr)</span>
               </button>
 
               <button
@@ -379,10 +376,10 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                     setRecordingBusy(false);
                   }
                 }}
-                className="inline-flex h-8 items-center gap-1 rounded-full bg-emerald-500/12 px-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
+                className="sc-btn sc-btn-sm sc-btn-emerald"
               >
-                <Sparkles className="h-3.5 w-3.5" />
-                +$0 Gate Save (0 cr)
+                <Sparkles className="h-3 w-3" />
+                <span>+$0 Gate Save (0 cr)</span>
               </button>
             </>
           )}
@@ -391,43 +388,43 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
             type="button"
             data-testid="saas-simulate-capacity-block-btn"
             onClick={onSimulateLimitReached}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-amber-500/12 px-3 text-xs font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 cursor-pointer whitespace-nowrap shrink-0"
+            className="sc-btn sc-btn-sm sc-btn-amber"
           >
-            <AlertTriangle className="h-3.5 w-3.5" />
-            Simulate Limit Reached
+            <AlertTriangle className="h-3 w-3" />
+            <span>Simulate Limit</span>
           </button>
 
           <button
             type="button"
             data-testid="saas-reset-capacity-counters-btn"
             onClick={onResetCounters}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] px-3 text-xs font-medium text-foreground hover:bg-[var(--sc-surface-hover)] cursor-pointer whitespace-nowrap shrink-0"
+            className="sc-btn sc-btn-sm sc-btn-secondary"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Reset Usage
+            <RotateCcw className="h-3 w-3" />
+            <span>Reset Usage</span>
           </button>
 
           <button
             type="button"
             data-testid="consumption-export-csv-btn"
             onClick={handleExportStatementCsv}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] px-3 text-xs font-medium text-foreground hover:bg-[var(--sc-surface-hover)] cursor-pointer whitespace-nowrap shrink-0"
+            className="sc-btn sc-btn-sm sc-btn-secondary"
           >
-            <Download className="h-3.5 w-3.5" />
-            Statement CSV
+            <Download className="h-3 w-3" />
+            <span>Statement CSV</span>
           </button>
         </div>
       </div>
 
-      {/* Proactive Threshold Alert Strip (75% Soft Warning / 90% Critical / 100% Hard Gate) */}
+      {/* Proactive Threshold Alert Strip (Edge-to-Edge Hairline Banner) */}
       {report.alerts.length > 0 && (
         <div
           data-testid="consumption-threshold-alert-strip"
-          className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+          className="shrink-0 border-b border-amber-500/30 bg-amber-500/10 px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs"
         >
           <div className="flex items-center gap-2 min-w-0">
-            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
-            <div className="min-w-0">
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-400" />
+            <div className="min-w-0 truncate">
               <span className="font-semibold text-foreground">
                 {report.alerts[0].headline}
               </span>
@@ -438,223 +435,228 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
             </div>
           </div>
           <span className="font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-300 tabular-nums shrink-0">
-            {report.alerts.length} active threshold alert{report.alerts.length > 1 ? 's' : ''}
+            {report.alerts.length} active alert{report.alerts.length > 1 ? 's' : ''}
           </span>
         </div>
       )}
 
-      {/* Bank Statement Double-Entry Balance Summary Strip */}
-      <div
-        data-testid="bank-statement-reconciliation-strip"
-        className="rounded-2xl border border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] px-4 py-3 space-y-2"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs border-b border-[var(--sc-hairline)] pb-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <Receipt className="h-3.5 w-3.5 text-primary" />
-            <span className="font-semibold text-foreground">
-              Official Statement Summary ({statement.billingPeriodKey})
-            </span>
-            <span aria-hidden="true" className="text-muted-foreground">
-              ·
-            </span>
-            <span className="font-mono text-[11px] text-muted-foreground">
-              ID: {statement.statementId}
-            </span>
-          </div>
-          <span
-            data-testid="bank-statement-equation-proof"
-            className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums"
-          >
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            {statement.equationProof}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 font-mono tabular-nums">
-          <div>
+      {/* Edge-to-Edge Double-Entry Balance + 5 Quota Entitlement Strip (No floating boxes) */}
+      <div className="shrink-0 border-b border-[var(--sc-hairline)] divide-y divide-[var(--sc-hairline)] bg-[var(--sc-surface)]">
+        {/* Double-Entry Reconciliation Strip */}
+        <div
+          data-testid="bank-statement-reconciliation-strip"
+          className="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[var(--sc-hairline)] font-mono text-xs tabular-nums"
+        >
+          <div className="px-4 py-2">
             <div className="font-sans text-[11px] text-muted-foreground">
               1. Opening Plan Allowance
             </div>
-            <div
-              data-testid="statement-opening-credits"
-              className="text-sm font-bold text-emerald-700 dark:text-emerald-400 mt-0.5"
-            >
-              +{statement.totalCreditsGranted.toLocaleString()} cr
-            </div>
-            <div className="font-sans text-[11px] text-muted-foreground">
-              Included in {statement.planTier} tier
+            <div className="flex items-baseline justify-between gap-2 mt-0.5">
+              <span
+                data-testid="statement-opening-credits"
+                className="text-xs font-bold text-emerald-700 dark:text-emerald-400"
+              >
+                +{statement.totalCreditsGranted.toLocaleString()} cr
+              </span>
+              <span className="font-sans text-[10px] text-muted-foreground">
+                {statement.planTier} tier
+              </span>
             </div>
           </div>
 
-          <div>
+          <div className="px-4 py-2">
             <div className="font-sans text-[11px] text-muted-foreground">
               2. Metered Debits Posted
             </div>
-            <div
-              data-testid="statement-debited-credits"
-              className="text-sm font-bold text-amber-700 dark:text-amber-400 mt-0.5"
-            >
-              −{statement.totalCreditsDebited.toLocaleString()} cr
-            </div>
-            <div className="font-sans text-[11px] text-muted-foreground">
-              Runs (10 cr) · Visual AI (2 cr)
-            </div>
-          </div>
-
-          <div>
-            <div className="font-sans text-[11px] text-muted-foreground">
-              3. 0.1% Cost-Gate Waivers ($0)
-            </div>
-            <div
-              data-testid="statement-waived-credits"
-              className="text-sm font-bold text-sky-700 dark:text-sky-400 mt-0.5"
-            >
-              {statement.totalCreditsWaivedByCostGate.toLocaleString()} cr waived
-            </div>
-            <div className="font-sans text-[11px] text-muted-foreground">
-              Saved ${statement.totalUsdSavedByCostGate.toFixed(2)} (&lt;0.1% diff)
+            <div className="flex items-baseline justify-between gap-2 mt-0.5">
+              <span
+                data-testid="statement-debited-credits"
+                className="text-xs font-bold text-amber-700 dark:text-amber-400"
+              >
+                −{statement.totalCreditsDebited.toLocaleString()} cr
+              </span>
+              <span className="font-sans text-[10px] text-muted-foreground">
+                Runs 10 · AI 2
+              </span>
             </div>
           </div>
 
-          <div>
+          <div className="px-4 py-2">
             <div className="font-sans text-[11px] text-muted-foreground">
-              4. Closing Available Balance
+              3. 0.1% Cost-Gate Waivers
+            </div>
+            <div className="flex items-baseline justify-between gap-2 mt-0.5">
+              <span
+                data-testid="statement-waived-credits"
+                className="text-xs font-bold text-sky-700 dark:text-sky-400"
+              >
+                {statement.totalCreditsWaivedByCostGate.toLocaleString()} cr waived
+              </span>
+              <span className="font-sans text-[10px] text-muted-foreground">
+                ${statement.totalUsdSavedByCostGate.toFixed(2)} saved
+              </span>
+            </div>
+          </div>
+
+          <div className="px-4 py-2">
+            <div className="font-sans text-[11px] text-muted-foreground">
+              4. Closing Balance
+            </div>
+            <div className="flex items-baseline justify-between gap-2 mt-0.5">
+              <span
+                data-testid="statement-closing-credits"
+                className="text-xs font-bold text-foreground"
+              >
+                {statement.closingBalanceCredits.toLocaleString()} cr
+              </span>
+              <span className="font-sans text-[10px] text-emerald-700 dark:text-emerald-400 font-medium">
+                ✓ Reconciled
+              </span>
+            </div>
+          </div>
+
+          <div className="col-span-2 sm:col-span-1 px-4 py-2 flex flex-col justify-center bg-[var(--sc-surface-soft)]/30">
+            <div className="font-sans text-[11px] text-muted-foreground">
+              Double-Entry Equation
             </div>
             <div
-              data-testid="statement-closing-credits"
-              className="text-sm font-bold text-foreground mt-0.5"
+              data-testid="bank-statement-equation-proof"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 truncate mt-0.5"
+              title={statement.equationProof}
             >
-              {statement.closingBalanceCredits.toLocaleString()} cr
-            </div>
-            <div className="font-sans text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
-              ✓ 100% Double-Entry Reconciled
+              <CheckCircle2 className="h-3 w-3 shrink-0" />
+              <span className="truncate">{statement.equationProof}</span>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* 5 Quota Resource Entitlement Meters (tabular-nums) */}
-      <div
-        data-testid="consumption-entitlement-summary-strip"
-        className="grid grid-cols-2 gap-2.5 sm:grid-cols-5"
-      >
-        {[
-          {
-            id: 'runs',
-            label: 'Daily Runs',
-            used: orgLedger?.usage.runsUsedToday ?? context.activeOrg.quotas.runsUsedToday,
-            limit: orgLedger?.limits.maxDailyRuns ?? context.activeOrg.quotas.maxDailyRuns,
-            sub: '10 credits / run',
-          },
-          {
-            id: 'visual',
-            label: 'Visual AI Diffs',
-            used:
-              orgLedger?.usage.aiEvaluationsUsedMonth ??
-              context.activeOrg.quotas.aiEvaluationsUsedMonth,
-            limit:
-              orgLedger?.limits.maxMonthlyAiEvaluations ??
-              context.activeOrg.quotas.maxMonthlyAiEvaluations,
-            sub: '2 cr (or 0 cr if <0.1% diff)',
-          },
-          {
-            id: 'sites',
-            label: 'Monitored Sites',
-            used: orgLedger?.usage.propertiesCount ?? context.activeOrg.propertyIds.length,
-            limit: orgLedger?.limits.maxProperties ?? context.activeOrg.quotas.maxProperties,
-            sub: `${assignedProps.reduce((a, p) => a + (p.envs?.length || 2), 0)} active environments`,
-          },
-          {
-            id: 'keys',
-            label: 'Automation Keys',
-            used:
-              orgLedger?.usage.apiKeysCount ??
-              context.activeOrgApiKeys.filter((k) => k.status === 'ACTIVE').length,
-            limit: orgLedger?.limits.maxApiKeys ?? 5,
-            sub: 'CI/CD & MCP tokens',
-          },
-          {
-            id: 'seats',
-            label: 'Team Seats',
-            used: orgLedger?.usage.membersCount ?? context.activeOrgMembers.length,
-            limit: orgLedger?.limits.maxMembers ?? 5,
-            sub: `${report.memberAttributions.length} active contributors`,
-          },
-        ].map((q) => {
-          const pct = q.limit > 0 ? Math.min(100, Math.round((q.used / q.limit) * 100)) : 0;
-          const blocked = q.used >= q.limit;
-          return (
-            <div
-              key={q.id}
-              data-testid={`consumption-meter-${q.id}`}
-              className={`rounded-2xl px-3 py-2 space-y-1 border border-[var(--sc-hairline)] ${
-                blocked ? 'bg-rose-500/10' : 'bg-[var(--sc-surface-soft)]'
-              }`}
-            >
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-muted-foreground">{q.label}</span>
-                <span
-                  className={`font-mono text-[10px] font-semibold tabular-nums ${
-                    blocked
-                      ? 'text-rose-700 dark:text-rose-400'
-                      : pct >= 75
-                      ? 'text-amber-700 dark:text-amber-400'
-                      : 'text-emerald-700 dark:text-emerald-400'
-                  }`}
-                >
-                  {blocked ? 'FULL (100%)' : `${pct}%`}
-                </span>
-              </div>
-              <div className="font-mono text-sm font-bold text-foreground tabular-nums">
-                {q.used.toLocaleString()} / {q.limit.toLocaleString()}
-              </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/15 dark:bg-white/10">
-                <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${pct}%` }}
-                  transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
-                  className={`h-full rounded-full ${
-                    blocked
-                      ? 'bg-rose-500'
-                      : pct >= 80
-                      ? 'bg-amber-500'
-                      : 'bg-primary'
-                  }`}
-                />
-              </div>
-              <div className="text-[11px] text-muted-foreground truncate">{q.sub}</div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Sub-navigation switcher between Bank Statement Ledger, 4 Consumption Layers, Site/Member Attribution, and Reconciliation Proof */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--sc-hairline)] pb-2">
+        {/* 5 Quota Resource Entitlement Meters (Edge-to-Edge Hairline Grid) */}
         <div
-          className="flex flex-wrap items-center gap-1 rounded-xl bg-[var(--sc-surface-soft)] p-1"
+          data-testid="consumption-entitlement-summary-strip"
+          className="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/25"
+        >
+          {[
+            {
+              id: 'runs',
+              label: 'Daily Runs',
+              used: orgLedger?.usage.runsUsedToday ?? context.activeOrg.quotas.runsUsedToday,
+              limit: orgLedger?.limits.maxDailyRuns ?? context.activeOrg.quotas.maxDailyRuns,
+              sub: '10 cr / run',
+            },
+            {
+              id: 'visual',
+              label: 'Visual AI Diffs',
+              used:
+                orgLedger?.usage.aiEvaluationsUsedMonth ??
+                context.activeOrg.quotas.aiEvaluationsUsedMonth,
+              limit:
+                orgLedger?.limits.maxMonthlyAiEvaluations ??
+                context.activeOrg.quotas.maxMonthlyAiEvaluations,
+              sub: '2 cr (0 if <0.1%)',
+            },
+            {
+              id: 'sites',
+              label: 'Monitored Sites',
+              used: orgLedger?.usage.propertiesCount ?? context.activeOrg.propertyIds.length,
+              limit: orgLedger?.limits.maxProperties ?? context.activeOrg.quotas.maxProperties,
+              sub: `${assignedProps.reduce((a, p) => a + (p.envs?.length || 2), 0)} envs`,
+            },
+            {
+              id: 'keys',
+              label: 'Automation Keys',
+              used:
+                orgLedger?.usage.apiKeysCount ??
+                context.activeOrgApiKeys.filter((k) => k.status === 'ACTIVE').length,
+              limit: orgLedger?.limits.maxApiKeys ?? 5,
+              sub: 'CI/CD & MCP',
+            },
+            {
+              id: 'seats',
+              label: 'Team Seats',
+              used: orgLedger?.usage.membersCount ?? context.activeOrgMembers.length,
+              limit: orgLedger?.limits.maxMembers ?? 5,
+              sub: `${report.memberAttributions.length} actors`,
+            },
+          ].map((q) => {
+            const pct = q.limit > 0 ? Math.min(100, Math.round((q.used / q.limit) * 100)) : 0;
+            const blocked = q.used >= q.limit;
+            return (
+              <div
+                key={q.id}
+                data-testid={`consumption-meter-${q.id}`}
+                className={`px-4 py-2 space-y-1 ${blocked ? 'bg-rose-500/8' : ''}`}
+              >
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="font-medium text-muted-foreground">{q.label}</span>
+                  <span
+                    className={`font-mono text-[10px] font-semibold tabular-nums ${
+                      blocked
+                        ? 'text-rose-700 dark:text-rose-400'
+                        : pct >= 75
+                        ? 'text-amber-700 dark:text-amber-400'
+                        : 'text-emerald-700 dark:text-emerald-400'
+                    }`}
+                  >
+                    {blocked ? 'FULL (100%)' : `${pct}%`}
+                  </span>
+                </div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-mono text-xs font-bold text-foreground tabular-nums">
+                    {q.used.toLocaleString()} / {q.limit.toLocaleString()}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground truncate">{q.sub}</span>
+                </div>
+                <div className="h-1 w-full overflow-hidden rounded-sm bg-black/15 dark:bg-white/10">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${pct}%` }}
+                    transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
+                    className={`h-full rounded-sm ${
+                      blocked
+                        ? 'bg-rose-500'
+                        : pct >= 80
+                        ? 'bg-amber-500'
+                        : 'bg-primary'
+                    }`}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Unified Row 2 Subtoolbar Section Switcher matching 3. Configure & 1. Sites */}
+      <div className="sc-subtoolbar py-0 shrink-0">
+        <div
           role="tablist"
           aria-label="Consumption intelligence layers"
+          className="flex items-center gap-4 h-10 overflow-x-auto"
         >
           {(
             [
               {
                 id: 'statement',
-                label: `1. Bank Statement Ledger (${statement.transactions.length})`,
+                label: '1. Statement Ledger',
+                count: statement.transactions.length,
                 icon: Receipt,
               },
               {
                 id: 'layers',
-                label: '2. Four Consumption Layers & Velocity',
+                label: '2. Consumption Layers',
+                count: 4,
                 icon: Layers,
               },
               {
                 id: 'attribution',
-                label: `3. By Site (${report.siteBreakdowns.length}) & Member (${report.memberAttributions.length})`,
+                label: '3. By Site & Member',
+                count: report.siteBreakdowns.length + report.memberAttributions.length,
                 icon: Users,
               },
               {
                 id: 'reconciliation',
-                label: '4. Math Proof & Quota Audit (5)',
+                label: '4. Math Proof & Quota Audit',
+                count: statement.categoryReconciliations.length,
                 icon: FileSpreadsheet,
               },
             ] as const
@@ -667,16 +669,28 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                 type="button"
                 role="tab"
                 aria-selected={active}
+                data-active={active}
                 data-testid={`consumption-subtab-${t.id}`}
                 onClick={() => setSubTab(t.id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                className={`relative inline-flex h-10 items-center gap-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                   active
-                    ? 'bg-[var(--sc-surface)] text-foreground font-semibold shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'font-semibold text-foreground'
+                    : 'font-medium text-muted-foreground hover:text-foreground'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
-                {t.label}
+                <Icon className="h-3.5 w-3.5 text-primary" />
+                <span>{t.label}</span>
+                <span className="sc-badge bg-[var(--sc-surface-soft)] text-muted-foreground">
+                  {t.count}
+                </span>
+                {active && (
+                  <motion.span
+                    layoutId="consumption-subtab-line"
+                    transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-0.5 rounded-sm bg-primary"
+                  />
+                )}
               </button>
             );
           })}
@@ -685,9 +699,9 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
         <button
           type="button"
           onClick={handleExportLayersCsv}
-          className="font-mono text-[11px] text-primary hover:underline cursor-pointer"
+          className="sc-btn sc-btn-sm sc-btn-secondary font-mono"
         >
-          Export 4-Layer Attribution CSV →
+          Export 4-Layer CSV →
         </button>
       </div>
 
@@ -695,28 +709,31 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
       {subTab === 'statement' && (
         <div
           data-testid="consumption-bank-statement-panel"
-          className="space-y-3"
+          className="flex-1 min-h-0 flex flex-col"
         >
-          {/* Search & Entry-Type / Layer Filter Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          {/* Single-Line Search & Entry-Type / Layer Filter Bar matching 1. Sites & 3. Configure */}
+          <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35 px-4 py-2">
             <div className="flex flex-wrap items-center gap-2">
-              <input
-                type="text"
-                value={ledgerSearch}
-                onChange={(e) => setLedgerSearch(e.target.value)}
-                placeholder="Search Tx ID, memo, site, PoP, actor, or SHA-256…"
-                aria-label="Filter bank statement transactions"
-                data-testid="consumption-ledger-search"
-                className="studio-input h-8 w-64 rounded-xl px-3 text-xs text-foreground"
-              />
+              <div className="relative w-48 sm:w-56">
+                <Search className="pointer-events-none absolute left-2.5 top-2.25 h-3.5 w-3.5 text-muted-foreground" />
+                <input
+                  type="text"
+                  value={ledgerSearch}
+                  onChange={(e) => setLedgerSearch(e.target.value)}
+                  placeholder="Search ID, site, PoP, or SHA…"
+                  aria-label="Filter bank statement transactions"
+                  data-testid="consumption-ledger-search"
+                  className="studio-input h-8 w-full rounded-lg pl-8 pr-3 text-xs text-foreground"
+                />
+              </div>
 
-              <div className="flex flex-wrap items-center gap-1 rounded-xl bg-[var(--sc-surface-soft)] p-1">
+              <div className="sc-segmented">
                 {(
                   [
-                    { id: 'ALL', label: 'All Entries' },
+                    { id: 'ALL', label: 'All' },
                     { id: 'DEBIT_CHARGE', label: 'Debits (−cr)' },
-                    { id: 'ZERO_COST_WAIVER', label: '$0 Gate Waivers' },
-                    { id: 'OPENING_GRANT', label: 'Plan Grants (+cr)' },
+                    { id: 'ZERO_COST_WAIVER', label: '$0 Waivers' },
+                    { id: 'OPENING_GRANT', label: 'Grants (+cr)' },
                     { id: 'HOLD_DECLINED', label: 'Declined (429)' },
                   ] as const
                 ).map((f) => (
@@ -725,11 +742,8 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                     type="button"
                     onClick={() => setEntryTypeFilter(f.id)}
                     data-testid={`statement-filter-${f.id}`}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
-                      entryTypeFilter === f.id
-                        ? 'bg-[var(--sc-surface)] text-foreground font-semibold'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
+                    data-active={entryTypeFilter === f.id}
+                    className="sc-segmented-btn"
                   >
                     {f.label}
                   </button>
@@ -741,7 +755,7 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                 data-testid="statement-layer-filter"
                 value={layerFilter}
                 onChange={(e) => setLayerFilter(e.target.value as 'ALL' | ConsumptionLayerId)}
-                className="studio-input h-8 rounded-xl px-2.5 text-xs text-foreground cursor-pointer"
+                className="studio-input h-8 rounded-lg px-2.5 text-xs text-foreground cursor-pointer"
               >
                 <option value="ALL">All 4 Layers</option>
                 <option value="SYNTHETIC_EXECUTION">Layer 01 · Browser &amp; HTTP Runs</option>
@@ -752,15 +766,15 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
             </div>
 
             <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-              Showing {filteredTransactions.length} of {statement.transactions.length} statement lines
+              {filteredTransactions.length} of {statement.transactions.length} lines
             </span>
           </div>
 
-          {/* Interactive Selected Transaction Receipt Inspector Card */}
+          {/* Interactive Selected Transaction Receipt Inspector Strip (Edge-to-Edge Hairline Bar) */}
           {activeTransaction && (
             <div
               data-testid="bank-statement-tx-receipt"
-              className="rounded-2xl border border-[var(--sc-accent)]/35 bg-[var(--sc-accent)]/6 px-4 py-3 space-y-2"
+              className="shrink-0 border-b border-[var(--sc-hairline)] bg-[var(--sc-accent)]/6 px-4 py-2.5 space-y-1.5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
@@ -768,7 +782,7 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                     Receipt #{activeTransaction.seq} · {activeTransaction.txId}
                   </span>
                   <span
-                    className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                    className={`sc-badge ${
                       formatEntryTypeBadge(activeTransaction.entryType).cls
                     }`}
                   >
@@ -813,7 +827,7 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
 
                 <div>
                   <span className="font-sans text-muted-foreground block">
-                    Quota Counter Transition ({activeTransaction.category})
+                    Quota Counter ({activeTransaction.category})
                   </span>
                   <span className="font-semibold text-foreground">
                     {activeTransaction.quotaBefore} → {activeTransaction.quotaAfter} /{' '}
@@ -833,15 +847,15 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
             </div>
           )}
 
-          {/* Double-Entry Bank Statement Table (Natural Vertical Scroll inside Modal Viewport) */}
-          <div className="rounded-2xl border border-[var(--sc-hairline)] overflow-x-auto">
+          {/* Edge-to-Edge Double-Entry Bank Statement Table */}
+          <div className="flex-1 min-h-0 overflow-auto">
             <table
               data-testid="bank-statement-ledger-table"
-              className="w-full text-left text-xs"
+              className="w-full border-collapse text-left text-xs"
             >
-              <thead className="bg-[var(--sc-surface-soft)] text-[11px] text-muted-foreground border-b border-[var(--sc-hairline)]">
+              <thead className="sticky top-0 z-10 bg-[var(--sc-surface)]/95 backdrop-blur-md sc-table-head">
                 <tr>
-                  <th className="px-3 py-2.5">Seq / Tx ID</th>
+                  <th className="px-4 py-2.5">Seq / Tx ID</th>
                   <th className="px-3 py-2.5">Posted Time</th>
                   <th className="px-3 py-2.5">Type</th>
                   <th className="px-3 py-2.5">Statement Memo &amp; Layer</th>
@@ -850,7 +864,7 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                   <th className="px-3 py-2.5 text-right">Qty × Rate</th>
                   <th className="px-3 py-2.5 text-right">Credit Delta</th>
                   <th className="px-3 py-2.5 text-right">Running Balance</th>
-                  <th className="px-3 py-2.5 text-right">Quota After</th>
+                  <th className="px-4 py-2.5 text-right">Quota After</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--sc-hairline)] font-mono text-[11px] tabular-nums">
@@ -860,7 +874,7 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                       colSpan={10}
                       className="px-4 py-8 text-center font-sans text-muted-foreground"
                     >
-                      No statement transactions match your filter. Click &ldquo;+ Record Run (−10 cr)&rdquo; or &ldquo;+$0 Gate Save&rdquo; above to post a live transaction.
+                      No statement transactions match your filter. Click &ldquo;Record Run (−10 cr)&rdquo; or &ldquo;+$0 Gate Save&rdquo; above to post a live transaction.
                     </td>
                   </tr>
                 ) : (
@@ -878,7 +892,7 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                             : 'hover:bg-[var(--sc-surface-soft)]'
                         }`}
                       >
-                        <td className="px-3 py-2.5 whitespace-nowrap">
+                        <td className="px-4 py-2.5 whitespace-nowrap">
                           <div className="font-bold text-foreground">#{tx.seq}</div>
                           <div className="text-[10px] text-muted-foreground">{tx.txId}</div>
                         </td>
@@ -889,11 +903,7 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                           </div>
                         </td>
                         <td className="px-3 py-2.5 whitespace-nowrap">
-                          <span
-                            className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${badge.cls}`}
-                          >
-                            {badge.label}
-                          </span>
+                          <span className={`sc-badge ${badge.cls}`}>{badge.label}</span>
                         </td>
                         <td className="px-3 py-2.5 font-sans max-w-[270px]">
                           <div className="font-medium text-foreground truncate">
@@ -941,7 +951,7 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                             from {tx.balanceBefore.toLocaleString()} cr
                           </div>
                         </td>
-                        <td className="px-3 py-2.5 text-right whitespace-nowrap text-muted-foreground">
+                        <td className="px-4 py-2.5 text-right whitespace-nowrap text-muted-foreground">
                           {tx.quotaAfter}/{tx.quotaLimit}
                         </td>
                       </tr>
@@ -958,185 +968,182 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
       {subTab === 'layers' && (
         <div
           data-testid="consumption-layers-panel"
-          className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-start lg:divide-x lg:divide-[var(--sc-hairline)]"
+          className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 items-stretch divide-y lg:divide-y-0 lg:divide-x divide-[var(--sc-hairline)] overflow-y-auto"
         >
-          {/* Left 7 Cols: 4 Consumption Layer Stack */}
-          <div className="lg:col-span-7 flex flex-col gap-2 lg:pr-4">
-            <div className="flex items-center justify-between text-xs pb-0.5">
-              <span className="font-semibold text-foreground">
-                01. Consumption Stack by Execution Layer
+          {/* Left 7 Cols: Edge-to-Edge 4 Consumption Layer Sheet */}
+          <div className="lg:col-span-7 flex flex-col divide-y divide-[var(--sc-hairline)]">
+            <div className="flex items-center justify-between px-4 py-2.5 text-xs bg-[var(--sc-surface-soft)]/35">
+              <span className="font-display font-semibold text-foreground">
+                1. Consumption Stack by Execution Layer
               </span>
-              <span className="text-[11px] text-muted-foreground">
-                4 active consumption layers
+              <span className="font-mono text-[11px] text-muted-foreground">
+                4 active execution layers
               </span>
             </div>
 
-            <div className="space-y-2">
-              {report.layers.map((layer) => {
-                const isSelected = layer.id === selectedLayerId;
-                const badge = formatAlertLevelBadge(layer.status);
-                const LayerIcon =
-                  layer.id === 'SYNTHETIC_EXECUTION'
-                    ? Zap
-                    : layer.id === 'VISUAL_AI_JUDGE'
-                    ? Sparkles
-                    : layer.id === 'EDGE_POP_NETWORK'
-                    ? Globe
-                    : Terminal;
-                return (
-                  <button
-                    key={layer.id}
-                    type="button"
-                    onClick={() => setSelectedLayerId(layer.id)}
-                    data-testid={`consumption-layer-card-${layer.id}`}
-                    className={`w-full text-left rounded-xl px-3.5 py-2.5 transition-colors cursor-pointer border ${
-                      isSelected
-                        ? 'border-[var(--sc-accent)]/45 bg-[var(--sc-accent)]/8'
-                        : 'border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)]'
-                    }`}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <LayerIcon className="h-3.5 w-3.5 text-primary shrink-0" />
-                        <span className="font-mono text-[11px] font-semibold text-primary">
-                          {layer.step}
+            {report.layers.map((layer) => {
+              const isSelected = layer.id === selectedLayerId;
+              const badge = formatAlertLevelBadge(layer.status);
+              const LayerIcon =
+                layer.id === 'SYNTHETIC_EXECUTION'
+                  ? Zap
+                  : layer.id === 'VISUAL_AI_JUDGE'
+                  ? Sparkles
+                  : layer.id === 'EDGE_POP_NETWORK'
+                  ? Globe
+                  : Terminal;
+              return (
+                <button
+                  key={layer.id}
+                  type="button"
+                  onClick={() => setSelectedLayerId(layer.id)}
+                  data-testid={`consumption-layer-card-${layer.id}`}
+                  className={`w-full text-left px-4 py-3 transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'bg-[var(--sc-accent)]/8'
+                      : 'hover:bg-[var(--sc-surface-hover)]/45'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <LayerIcon className="h-3.5 w-3.5 text-primary shrink-0" />
+                      <span className="font-mono text-[11px] font-semibold text-primary">
+                        {layer.step}
+                      </span>
+                      <span aria-hidden="true" className="text-muted-foreground">
+                        ·
+                      </span>
+                      <span className="text-xs font-semibold text-foreground truncate">
+                        {layer.title}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 font-mono text-xs tabular-nums shrink-0">
+                      <span className="font-bold text-foreground">
+                        {layer.used.toLocaleString()} / {layer.includedLimit.toLocaleString()}{' '}
+                        <span className="text-[11px] font-normal text-muted-foreground">
+                          {layer.unitLabel}
                         </span>
-                        <span aria-hidden="true" className="text-muted-foreground">
-                          ·
-                        </span>
-                        <span className="text-xs font-semibold text-foreground truncate">
-                          {layer.title}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2 font-mono text-xs tabular-nums shrink-0">
-                        <span className="font-bold text-foreground">
-                          {layer.used.toLocaleString()} / {layer.includedLimit.toLocaleString()}{' '}
-                          <span className="text-[11px] font-normal text-muted-foreground">
-                            {layer.unitLabel}
+                      </span>
+                      <span aria-hidden="true" className="text-muted-foreground">
+                        ·
+                      </span>
+                      <span className={`text-[11px] font-semibold ${badge.toneClass}`}>
+                        {layer.utilizationPct}%
+                      </span>
+                    </div>
+                  </div>
+
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">{layer.subtitle}</p>
+
+                  <div className="mt-2 flex items-center gap-3">
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-sm bg-black/15 dark:bg-white/10">
+                      <div
+                        style={{ width: `${Math.min(100, Math.max(2, layer.utilizationPct))}%` }}
+                        className={`h-full rounded-sm transition-opacity ${badge.barClass}`}
+                      />
+                    </div>
+                    <div className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground tabular-nums shrink-0">
+                      <span>{layer.creditsConsumed.toLocaleString()} cr</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{layer.shareOfTotalCreditsPct}% share</span>
+                      {layer.estimatedSavingsUsd > 0 && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
+                            Saved ${layer.estimatedSavingsUsd.toFixed(2)}
                           </span>
-                        </span>
-                        <span aria-hidden="true" className="text-muted-foreground">
-                          ·
-                        </span>
-                        <span className={`text-[11px] font-semibold ${badge.toneClass}`}>
-                          {layer.utilizationPct}%
-                        </span>
-                      </div>
+                        </>
+                      )}
                     </div>
-
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">{layer.subtitle}</p>
-
-                    <div className="mt-2 flex items-center gap-3">
-                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/15 dark:bg-white/10">
-                        <div
-                          style={{ width: `${Math.min(100, Math.max(2, layer.utilizationPct))}%` }}
-                          className={`h-full rounded-full transition-opacity ${badge.barClass}`}
-                        />
-                      </div>
-                      <div className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground tabular-nums shrink-0">
-                        <span>{layer.creditsConsumed.toLocaleString()} cr</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{layer.shareOfTotalCreditsPct}% share</span>
-                        {layer.estimatedSavingsUsd > 0 && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
-                              Saved ${layer.estimatedSavingsUsd.toFixed(2)}
-                            </span>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Right 5 Cols: 14-Day Daily Consumption Velocity + 0.1% Visual Cost-Gate Ledger + PoP Distribution */}
-          <div className="lg:col-span-5 flex flex-col gap-3 lg:pl-4">
-            <div className="space-y-1">
+          {/* Right 5 Cols: Edge-to-Edge 14-Day Velocity + 0.1% Cost Gate + PoP Distribution */}
+          <div className="lg:col-span-5 flex flex-col divide-y divide-[var(--sc-hairline)]">
+            <div
+              data-testid="consumption-daily-trend-chart"
+              className="p-4 space-y-2.5"
+            >
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-foreground flex items-center gap-1.5">
+                <span className="font-display font-semibold text-foreground flex items-center gap-1.5">
                   <TrendingUp className="h-3.5 w-3.5 text-primary" />
-                  02. 14-Day Consumption Velocity
+                  2. 14-Day Consumption Velocity
                 </span>
                 <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                  Avg {report.burnRateCreditsPerDay.toLocaleString()} credits/day
+                  Avg {report.burnRateCreditsPerDay.toLocaleString()} cr/day
                 </span>
               </div>
 
-              <div
-                data-testid="consumption-daily-trend-chart"
-                className="rounded-xl border border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] px-3 py-2.5 space-y-2"
-              >
-                <div className="flex items-end justify-between gap-1.5 h-16 pt-1">
-                  {report.dailyTrend.map((pt) => {
-                    const heightPct = Math.max(
-                      14,
-                      Math.round((pt.totalCredits / maxDailyCredits) * 100)
-                    );
-                    const isToday = pt.shortLabel === 'Today';
-                    return (
-                      <div
-                        key={pt.dateKey}
-                        title={`${pt.shortLabel}: ${pt.syntheticRuns} runs · ${pt.visualAiEvaluations} AI diffs · ${pt.costGatedZeroDollarSaves} $0 saves (${pt.totalCredits} credits)`}
-                        className="flex-1 flex flex-col items-center justify-end gap-0.5 h-full"
-                      >
-                        <div className="w-full flex-1 flex items-end">
-                          <div
-                            style={{ height: `${heightPct}%` }}
-                            className={`w-full rounded-t-sm transition-opacity ${
-                              isToday
-                                ? 'bg-primary'
-                                : 'bg-primary/40 hover:bg-primary/70'
-                            }`}
-                          />
-                        </div>
-                        <span
-                          className={`font-mono text-[9px] tabular-nums leading-none ${
-                            isToday ? 'font-bold text-primary' : 'text-muted-foreground'
+              <div className="flex items-end justify-between gap-1.5 h-16 pt-1">
+                {report.dailyTrend.map((pt) => {
+                  const heightPct = Math.max(
+                    14,
+                    Math.round((pt.totalCredits / maxDailyCredits) * 100)
+                  );
+                  const isToday = pt.shortLabel === 'Today';
+                  return (
+                    <div
+                      key={pt.dateKey}
+                      title={`${pt.shortLabel}: ${pt.syntheticRuns} runs · ${pt.visualAiEvaluations} AI diffs · ${pt.costGatedZeroDollarSaves} $0 saves (${pt.totalCredits} credits)`}
+                      className="flex-1 flex flex-col items-center justify-end gap-0.5 h-full"
+                    >
+                      <div className="w-full flex-1 flex items-end">
+                        <div
+                          style={{ height: `${heightPct}%` }}
+                          className={`w-full rounded-t-sm transition-opacity ${
+                            isToday
+                              ? 'bg-primary'
+                              : 'bg-primary/40 hover:bg-primary/70'
                           }`}
-                        >
-                          {isToday ? 'Now' : pt.shortLabel.split(' ')[1]}
-                        </span>
+                        />
                       </div>
-                    );
-                  })}
-                </div>
-                <div className="flex items-center justify-between border-t border-[var(--sc-hairline)] pt-1.5 text-[11px] text-muted-foreground font-mono tabular-nums">
-                  <span>
-                    Today:{' '}
-                    <strong className="text-foreground">
-                      {report.dailyTrend[report.dailyTrend.length - 1]?.syntheticRuns || 0} runs
-                    </strong>
-                  </span>
-                  <span>·</span>
-                  <span>
-                    Forecast:{' '}
-                    <strong className="text-foreground">
-                      {report.projectedDaysUntilExhaustion !== null
-                        ? `${report.projectedDaysUntilExhaustion}d remaining`
-                        : '30+ days runway'}
-                    </strong>
-                  </span>
-                </div>
+                      <span
+                        className={`font-mono text-[9px] tabular-nums leading-none ${
+                          isToday ? 'font-bold text-primary' : 'text-muted-foreground'
+                        }`}
+                      >
+                        {isToday ? 'Now' : pt.shortLabel.split(' ')[1]}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center justify-between border-t border-[var(--sc-hairline)] pt-2 text-[11px] text-muted-foreground font-mono tabular-nums">
+                <span>
+                  Today:{' '}
+                  <strong className="text-foreground">
+                    {report.dailyTrend[report.dailyTrend.length - 1]?.syntheticRuns || 0} runs
+                  </strong>
+                </span>
+                <span>·</span>
+                <span>
+                  Forecast:{' '}
+                  <strong className="text-foreground">
+                    {report.projectedDaysUntilExhaustion !== null
+                      ? `${report.projectedDaysUntilExhaustion}d remaining`
+                      : '30+ days runway'}
+                  </strong>
+                </span>
               </div>
             </div>
 
             <div
               data-testid="consumption-cost-gate-card"
-              className="rounded-xl border border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] px-3 py-2.5 space-y-1.5"
+              className="p-4 space-y-2"
             >
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-foreground">
-                  03. 0.1% Visual AI Cost-Gate Savings
+                <span className="font-display font-semibold text-foreground">
+                  3. 0.1% Visual AI Cost-Gate Savings
                 </span>
                 <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
                   ${report.costGateEfficiency.estimatedMonthlySavingsUsd.toFixed(2)} saved
                 </span>
               </div>
-              <div className="grid grid-cols-3 divide-x divide-[var(--sc-hairline)] pt-0.5 text-center font-mono tabular-nums">
+              <div className="grid grid-cols-3 divide-x divide-[var(--sc-hairline)] pt-1 text-center font-mono tabular-nums">
                 <div className="px-1.5">
                   <div className="text-[10px] text-muted-foreground">Total Screens</div>
                   <div className="text-xs font-bold text-foreground">
@@ -1159,10 +1166,10 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
               </div>
             </div>
 
-            <div className="space-y-1">
+            <div className="p-4 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-foreground">
-                  04. Global Edge PoP Probe Share
+                <span className="font-display font-semibold text-foreground">
+                  4. Global Edge PoP Probe Share
                 </span>
                 <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
                   {report.popBreakdowns.length} active PoPs
@@ -1172,7 +1179,7 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                 {report.popBreakdowns.map((pop) => (
                   <div
                     key={pop.popCode}
-                    className="rounded-lg border border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] px-2 py-1.5 flex items-center justify-between"
+                    className="rounded-lg border border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] px-2.5 py-1.5 flex items-center justify-between"
                   >
                     <div>
                       <span className="font-bold text-foreground">{pop.popCode}</span>
@@ -1193,28 +1200,28 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
       {subTab === 'attribution' && (
         <div
           data-testid="consumption-attribution-panel"
-          className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start lg:divide-x lg:divide-[var(--sc-hairline)]"
+          className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 items-stretch divide-y lg:divide-y-0 lg:divide-x divide-[var(--sc-hairline)] overflow-y-auto"
         >
-          {/* Left 7 Cols: Per-Site & Environment Consumption Matrix */}
-          <div className="lg:col-span-7 space-y-2 lg:pr-3">
-            <div className="pb-2 border-b border-[var(--sc-hairline)] flex items-center justify-between">
-              <span className="text-xs font-semibold text-foreground">
-                01. Consumption Attribution by Monitored Website
+          {/* Left 7 Cols: Edge-to-Edge Per-Site Consumption Table */}
+          <div className="lg:col-span-7 flex flex-col">
+            <div className="px-4 py-2.5 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35 flex items-center justify-between">
+              <span className="font-display text-xs font-semibold text-foreground">
+                1. Consumption Attribution by Monitored Website
               </span>
               <span className="text-[11px] text-muted-foreground font-mono tabular-nums">
                 {report.siteBreakdowns.length} websites in workspace
               </span>
             </div>
-            <div className="rounded-2xl border border-[var(--sc-hairline)] overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-[var(--sc-surface-soft)] text-[11px] text-muted-foreground border-b border-[var(--sc-hairline)]">
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead className="sc-table-head">
                   <tr>
-                    <th className="px-3 py-2">Website</th>
+                    <th className="px-4 py-2">Website</th>
                     <th className="px-3 py-2 text-right">Envs</th>
                     <th className="px-3 py-2 text-right">Runs</th>
                     <th className="px-3 py-2 text-right">AI Diffs</th>
                     <th className="px-3 py-2 text-right">$0 Saves</th>
-                    <th className="px-3 py-2 text-right">Share</th>
+                    <th className="px-4 py-2 text-right">Share</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--sc-hairline)] font-mono tabular-nums">
@@ -1224,7 +1231,7 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                       data-testid={`consumption-site-row-${site.appId}`}
                       className="hover:bg-[var(--sc-surface-soft)] transition-colors"
                     >
-                      <td className="px-3 py-2.5 font-sans">
+                      <td className="px-4 py-2.5 font-sans">
                         <div className="flex items-center gap-1.5">
                           <span className="font-mono font-semibold text-foreground">
                             {site.appId}
@@ -1252,7 +1259,7 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                       <td className="px-3 py-2.5 text-right text-emerald-700 dark:text-emerald-400">
                         {site.costGatedSavesCount}
                       </td>
-                      <td className="px-3 py-2.5 text-right">
+                      <td className="px-4 py-2.5 text-right">
                         <span className="font-semibold text-primary">{site.sharePct}%</span>
                         <div className="text-[10px] text-muted-foreground">
                           {site.creditsConsumed} cr
@@ -1265,24 +1272,24 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
             </div>
           </div>
 
-          {/* Right 5 Cols: Per-Member & CI Token Attribution Table */}
-          <div className="lg:col-span-5 space-y-2 lg:pl-3">
-            <div className="pb-2 border-b border-[var(--sc-hairline)] flex items-center justify-between">
-              <span className="text-xs font-semibold text-foreground">
-                02. Usage by Team Member &amp; CI Token
+          {/* Right 5 Cols: Edge-to-Edge Per-Member & CI Token Attribution Table */}
+          <div className="lg:col-span-5 flex flex-col">
+            <div className="px-4 py-2.5 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35 flex items-center justify-between">
+              <span className="font-display text-xs font-semibold text-foreground">
+                2. Usage by Team Member &amp; CI Token
               </span>
               <span className="text-[11px] text-muted-foreground font-mono tabular-nums">
                 {ledgerLoading ? 'Syncing…' : `${report.memberAttributions.length} actors`}
               </span>
             </div>
-            <div className="rounded-2xl border border-[var(--sc-hairline)] overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-[var(--sc-surface-soft)] text-[11px] text-muted-foreground border-b border-[var(--sc-hairline)]">
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead className="sc-table-head">
                   <tr>
-                    <th className="px-3 py-2">Member / Actor</th>
+                    <th className="px-4 py-2">Member / Actor</th>
                     <th className="px-3 py-2 text-right">Runs</th>
                     <th className="px-3 py-2 text-right">Share</th>
-                    <th className="px-3 py-2 text-right">Status</th>
+                    <th className="px-4 py-2 text-right">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--sc-hairline)]">
@@ -1292,7 +1299,7 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                       data-testid={`saas-user-summary-${u.userId}`}
                       className="hover:bg-[var(--sc-surface-soft)] transition-colors"
                     >
-                      <td className="px-3 py-2.5">
+                      <td className="px-4 py-2.5">
                         <div className="flex items-center gap-1.5">
                           <span className="font-mono font-semibold text-foreground">
                             {u.userId}
@@ -1319,7 +1326,7 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                           {u.creditsConsumed} cr
                         </div>
                       </td>
-                      <td className="px-3 py-2.5 text-right font-mono text-[10px] font-semibold">
+                      <td className="px-4 py-2.5 text-right font-mono text-[10px] font-semibold">
                         <span
                           className={
                             u.isRateLimited
@@ -1343,9 +1350,9 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
       {subTab === 'reconciliation' && (
         <div
           data-testid="consumption-reconciliation-panel"
-          className="space-y-3"
+          className="flex-1 min-h-0 flex flex-col overflow-y-auto"
         >
-          <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/8 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="shrink-0 border-b border-emerald-500/30 bg-emerald-500/8 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2">
               <Activity className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
               <div>
@@ -1363,14 +1370,14 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
             </span>
           </div>
 
-          <div className="rounded-2xl border border-[var(--sc-hairline)] overflow-x-auto">
+          <div className="flex-1 min-h-0 overflow-x-auto">
             <table
               data-testid="consumption-reconciliation-table"
-              className="w-full text-left text-xs"
+              className="w-full border-collapse text-left text-xs"
             >
-              <thead className="bg-[var(--sc-surface-soft)] text-[11px] text-muted-foreground border-b border-[var(--sc-hairline)]">
+              <thead className="sc-table-head">
                 <tr>
-                  <th className="px-3 py-2.5">Quota Category</th>
+                  <th className="px-4 py-2.5">Quota Category</th>
                   <th className="px-3 py-2.5">Consumption Layer</th>
                   <th className="px-3 py-2.5 text-right">Event Ledger Units</th>
                   <th className="px-3 py-2.5 text-right">Live Counter Units</th>
@@ -1379,7 +1386,7 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                   <th className="px-3 py-2.5 text-right">Remaining</th>
                   <th className="px-3 py-2.5 text-right">Unit Rate</th>
                   <th className="px-3 py-2.5 text-right">Credits Debited</th>
-                  <th className="px-3 py-2.5 text-right">Audit Proof</th>
+                  <th className="px-4 py-2.5 text-right">Audit Proof</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--sc-hairline)] font-mono text-[11px] tabular-nums">
@@ -1389,7 +1396,7 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                     data-testid={`reconciliation-row-${row.category}`}
                     className="hover:bg-[var(--sc-surface-soft)] transition-colors"
                   >
-                    <td className="px-3 py-2.5 font-sans font-semibold text-foreground">
+                    <td className="px-4 py-2.5 font-sans font-semibold text-foreground">
                       {row.label}
                     </td>
                     <td className="px-3 py-2.5 text-primary">{row.layerId}</td>
@@ -1414,8 +1421,8 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                     <td className="px-3 py-2.5 text-right font-bold text-amber-700 dark:text-amber-400">
                       −{row.creditsDebited} cr
                     </td>
-                    <td className="px-3 py-2.5 text-right">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                    <td className="px-4 py-2.5 text-right">
+                      <span className="sc-badge bg-emerald-500/12 text-emerald-700 dark:text-emerald-300">
                         ✓ RECONCILED
                       </span>
                     </td>

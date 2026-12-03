@@ -194,7 +194,7 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
     keys: ['G', 'M'],
     chordPrefix: 'g',
     category: 'Navigation Chords (G then Key)',
-    label: 'Cloud & MCP',
+    label: '4. Automate (MCP & REST)',
     description: 'Open Terraform IaC, AWS Lambda & MCP JSON-RPC controls',
   },
   {
@@ -202,8 +202,8 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
     keys: ['G', ','],
     chordPrefix: 'g',
     category: 'Navigation Chords (G then Key)',
-    label: 'Settings & Rules',
-    description: 'Manage properties, suites, and accepted drift rules',
+    label: '3. Configure',
+    description: 'Manage sites, checks, environments, and ignored changes',
   },
 
   // Diff & Run Inspector

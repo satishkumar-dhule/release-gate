@@ -1,0 +1,25 @@
+# Prometheus & Grafana Alloy Scrape Configuration for Release Gate Workspace Namespaces
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # 1. Dedicated Metrics Exporter Process (All Workspace Namespaces)
+  - job_name: 'release-gate-metrics-exporter'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets:
+          - 'localhost:9464'
+          - 'localhost:3000'
+        labels:
+          service: 'synthetic-release-gate'
+          exporter: 'release-gate-prometheus-exporter'
+
+  # 2. Single-Tenant Workspace Namespace Scrape Example (Scoped by Workspace ID or Org API Key)
+  - job_name: 'release-gate-workspace-global-edge'
+    metrics_path: '/metrics/org-global-edge'
+    static_configs:
+      - targets:
+          - 'localhost:9464'
+        labels:
+          workspace_namespace: 'urn:release-gate:workspace:global-edge-prod:org-global-edge'

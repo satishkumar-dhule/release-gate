@@ -152,7 +152,12 @@ export function getInitialPortalState(): PersistedPortalState {
   };
 }
 
-export function loadPersistedPortalState(): PersistedPortalState {
+export function resolveWorkspaceStorageKey(orgId?: string | null): string {
+  const cleanOrgId = typeof orgId === 'string' && orgId.trim() ? orgId.trim() : '';
+  return cleanOrgId ? `${STORAGE_KEY}:ns:${cleanOrgId}` : STORAGE_KEY;
+}
+
+export function loadPersistedPortalState(orgId?: string | null): PersistedPortalState {
   const fallback = getInitialPortalState();
   if (typeof window === 'undefined' || !window.localStorage) {
     return fallback;
@@ -174,7 +179,8 @@ export function loadPersistedPortalState(): PersistedPortalState {
     window.localStorage.removeItem('salesforce-gate-portal-state-v14-live');
     window.localStorage.removeItem('salesforce-gate-portal-state-v15-consolidated');
     window.localStorage.removeItem('release-gate-portal-state-v16-zero-dummy');
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const storageKey = resolveWorkspaceStorageKey(orgId);
+    const raw = window.localStorage.getItem(storageKey);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<PersistedPortalState>;
     const liveOnlyRuns = Array.isArray(parsed.runs)
@@ -187,17 +193,11 @@ export function loadPersistedPortalState(): PersistedPortalState {
     ) {
       return fallback;
     }
-    const existingAppIds = new Set((parsed.apps || []).map((a) => a.id));
-    const mergedApps = parsed.customTopologyEdited
-      ? parsed.apps
-      : [
-          ...(parsed.apps || []),
-          ...DEFAULT_TEMPLATE_CONFIG.properties.filter((p) => !existingAppIds.has(p.id)),
-        ];
+    const isolatedApps = parsed.apps;
 
     const seededForMerged = seedRunsFromConfig({
       ...DEFAULT_TEMPLATE_CONFIG,
-      properties: mergedApps,
+      properties: isolatedApps,
     });
     const existingRunKeys = new Set(liveOnlyRuns.map((r) => r.key));
     const mergedRuns =
@@ -208,10 +208,10 @@ export function loadPersistedPortalState(): PersistedPortalState {
           ]
         : seededForMerged;
 
-    const mergedSuitesByAppId: Record<string, TestCaseDefinition[]> = {
-      ...(fallback.suitesByAppId || {}),
-      ...(parsed.suitesByAppId || {}),
-    };
+    const isolatedSuitesByAppId: Record<string, TestCaseDefinition[]> =
+      parsed.suitesByAppId && Object.keys(parsed.suitesByAppId).length > 0
+        ? parsed.suitesByAppId
+        : fallback.suitesByAppId || {};
     const mergedFolders: TestFolder[] =
       Array.isArray(parsed.folders) && parsed.folders.length > 0
         ? parsed.folders
@@ -224,8 +224,8 @@ export function loadPersistedPortalState(): PersistedPortalState {
         parsed.acceptedVisualParams && typeof parsed.acceptedVisualParams === 'object'
           ? parsed.acceptedVisualParams
           : {},
-      apps: mergedApps,
-      suitesByAppId: mergedSuitesByAppId,
+      apps: isolatedApps,
+      suitesByAppId: isolatedSuitesByAppId,
       folders: mergedFolders,
       runs: mergedRuns,
     };
@@ -234,12 +234,16 @@ export function loadPersistedPortalState(): PersistedPortalState {
   }
 }
 
-export function savePersistedPortalState(state: PersistedPortalState): void {
+export function savePersistedPortalState(
+  state: PersistedPortalState,
+  orgId?: string | null
+): void {
   if (typeof window === 'undefined' || !window.localStorage) return;
   try {
     const liveRuns = state.runs.filter((r) => !isDummySeededRun(r));
+    const storageKey = resolveWorkspaceStorageKey(orgId);
     window.localStorage.setItem(
-      STORAGE_KEY,
+      storageKey,
       JSON.stringify({
         ...state,
         runs: liveRuns,
@@ -250,8 +254,9 @@ export function savePersistedPortalState(state: PersistedPortalState): void {
   }
 }
 
-export function clearPersistedPortalState(): PersistedPortalState {
+export function clearPersistedPortalState(orgId?: string | null): PersistedPortalState {
   if (typeof window !== 'undefined' && window.localStorage) {
+    window.localStorage.removeItem(resolveWorkspaceStorageKey(orgId));
     window.localStorage.removeItem(STORAGE_KEY);
     window.localStorage.removeItem('salesforce-gate-portal-state-v3');
     window.localStorage.removeItem('akamai-gate-portal-state-v2');

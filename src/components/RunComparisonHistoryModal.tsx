@@ -318,12 +318,12 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
         className={`flex flex-col w-full border border-[var(--sc-hairline)] bg-[var(--sc-surface)] text-foreground shadow-2xl transition-all overflow-hidden ${
           expanded
             ? 'h-[96vh] max-w-[97vw] rounded-2xl'
-            : 'h-[88vh] max-h-[900px] max-w-6xl rounded-2xl'
+            : 'h-[88vh] max-h-[900px] max-w-7xl rounded-2xl'
         }`}
       >
         {/* Top Modal Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--sc-hairline)] px-5 py-3.5 shrink-0">
-          <div className="min-w-0">
+        <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 border-b border-[var(--sc-hairline)] px-5 py-3 shrink-0">
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <History className="h-4 w-4 text-primary shrink-0" />
               <h2 className="font-display text-base font-bold tracking-tight text-foreground truncate">
@@ -336,15 +336,15 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                 {filteredComparisons.length} comparisons · {filteredRuns.length} runs
               </span>
             </div>
-            <p className="mt-0.5 text-xs text-muted-foreground">
+            <p className="mt-0.5 text-xs text-muted-foreground truncate">
               Inspect any historical release comparison, compare Latest vs Previous Run on the same environment, or pair any two run snapshots.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
             {/* Site Scope Toggle */}
             <div
-              className="inline-flex items-center rounded-lg bg-[var(--sc-surface-soft)] p-0.5 border border-[var(--sc-hairline)]"
+              className="sc-segmented"
               role="group"
               aria-label="Filter by site scope"
             >
@@ -352,21 +352,22 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                 type="button"
                 onClick={() => setScopeAppId(activeAppId)}
                 data-testid="history-scope-active-site"
-                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                title={activeProp?.name || activeAppId}
+                className={`h-6.5 px-2.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                   scopeAppId === activeAppId
-                    ? 'bg-[var(--sc-surface)] text-foreground shadow-xs font-semibold'
+                    ? 'bg-primary text-primary-foreground shadow-xs font-semibold'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                {activeProp?.name || activeAppId} ({activeAppId})
+                Site: {activeAppId}
               </button>
               <button
                 type="button"
                 onClick={() => setScopeAppId('ALL')}
                 data-testid="history-scope-all-sites"
-                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                className={`h-6.5 px-2.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                   scopeAppId === 'ALL'
-                    ? 'bg-[var(--sc-surface)] text-foreground shadow-xs font-semibold'
+                    ? 'bg-primary text-primary-foreground shadow-xs font-semibold'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -382,7 +383,7 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                   onTriggerNewRun(scopeAppId === 'ALL' ? activeAppId : scopeAppId);
                 }}
                 data-testid="history-trigger-new-run"
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-90 cursor-pointer transition-opacity whitespace-nowrap"
+                className="sc-btn sc-btn-primary"
               >
                 <Play className="h-3 w-3 fill-current" />
                 <span>Run New Check</span>
@@ -393,7 +394,7 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
               type="button"
               onClick={handleExportCsv}
               data-testid="history-export-csv"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] px-2.5 text-xs font-medium text-foreground hover:bg-[var(--sc-surface-hover)] cursor-pointer transition-colors whitespace-nowrap"
+              className="sc-btn sc-btn-secondary"
             >
               <Download className="h-3.5 w-3.5 text-muted-foreground" />
               <span>Export CSV</span>
@@ -403,7 +404,7 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
               type="button"
               onClick={() => setExpanded((v) => !v)}
               data-testid="history-expand-toggle"
-              className="inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors whitespace-nowrap"
+              className="sc-btn sc-btn-secondary"
             >
               {expanded ? (
                 <>
@@ -423,7 +424,7 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
               onClick={onClose}
               data-testid="history-close-btn"
               aria-label="Close history modal"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+              className="sc-btn sc-btn-icon sc-btn-secondary"
             >
               <X className="h-4 w-4" />
             </button>
@@ -458,7 +459,7 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                   type="button"
                   onClick={() => handleQuickRunOverRun('staging')}
                   data-testid="btn-preset-staging-ror"
-                  className="inline-flex h-7 items-center gap-1 rounded-md border border-[var(--sc-hairline)] bg-[var(--sc-surface)] px-2.5 text-xs font-medium text-foreground hover:bg-[var(--sc-surface-hover)] cursor-pointer transition-colors whitespace-nowrap"
+                  className="sc-btn sc-btn-sm sc-btn-secondary"
                 >
                   <span>Staging: Latest vs Previous Run</span>
                 </button>
@@ -466,7 +467,7 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                   type="button"
                   onClick={() => handleQuickRunOverRun('prod')}
                   data-testid="btn-preset-prod-ror"
-                  className="inline-flex h-7 items-center gap-1 rounded-md border border-[var(--sc-hairline)] bg-[var(--sc-surface)] px-2.5 text-xs font-medium text-foreground hover:bg-[var(--sc-surface-hover)] cursor-pointer transition-colors whitespace-nowrap"
+                  className="sc-btn sc-btn-sm sc-btn-secondary"
                 >
                   <span>Prod: Latest vs Previous Run</span>
                 </button>
@@ -483,7 +484,7 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                   onChange={(e) => setBuilderCandKey(e.target.value)}
                   data-testid="history-builder-select-cand"
                   aria-label="Side A Candidate Run Snapshot"
-                  className="studio-input h-8.5 w-full rounded-lg px-2.5 font-mono text-xs text-foreground tabular-nums"
+                  className="studio-input h-8 w-full rounded-lg px-2.5 font-mono text-xs text-foreground tabular-nums"
                 >
                   {scopedRunsForBuilder.map((item) => (
                     <option key={`builder-a-${item.run.key}`} value={item.run.key}>
@@ -504,7 +505,7 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                   data-testid="history-builder-swap"
                   title="Swap Side A and Side B runs"
                   aria-label="Swap Side A and Side B runs"
-                  className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-lg border border-[var(--sc-hairline)] bg-[var(--sc-surface)] text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+                  className="sc-btn sc-btn-icon sc-btn-secondary"
                 >
                   <ArrowLeftRight className="h-3.5 w-3.5" />
                 </button>
@@ -519,7 +520,7 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                   onChange={(e) => setBuilderBaseKey(e.target.value)}
                   data-testid="history-builder-select-base"
                   aria-label="Side B Baseline Run Snapshot"
-                  className="studio-input h-8.5 w-full rounded-lg px-2.5 font-mono text-xs text-foreground tabular-nums"
+                  className="studio-input h-8 w-full rounded-lg px-2.5 font-mono text-xs text-foreground tabular-nums"
                 >
                   {scopedRunsForBuilder.map((item) => (
                     <option key={`builder-b-${item.run.key}`} value={item.run.key}>
@@ -534,7 +535,7 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                   type="button"
                   onClick={handleLoadCustomBuilderPair}
                   data-testid="btn-load-custom-pair"
-                  className="inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground hover:opacity-90 cursor-pointer transition-opacity whitespace-nowrap"
+                  className="sc-btn sc-btn-primary"
                 >
                   <GitCompareArrows className="h-3.5 w-3.5" />
                   <span>Compare Selected Runs</span>
@@ -546,7 +547,7 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
           {/* Primary Sub-Tabs & Search / Filter Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--sc-hairline)] pb-3">
             <div
-              className="inline-flex items-center gap-1 rounded-lg bg-[var(--sc-surface-soft)] p-1 border border-[var(--sc-hairline)]"
+              className="sc-segmented"
               role="tablist"
             >
               <button
@@ -555,9 +556,9 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                 aria-selected={activeTab === 'comparisons'}
                 onClick={() => setActiveTab('comparisons')}
                 data-testid="history-tab-comparisons"
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                className={`h-6.5 px-3 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                   activeTab === 'comparisons'
-                    ? 'bg-[var(--sc-surface)] text-foreground shadow-xs'
+                    ? 'bg-primary text-primary-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -569,9 +570,9 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                 aria-selected={activeTab === 'runs'}
                 onClick={() => setActiveTab('runs')}
                 data-testid="history-tab-runs"
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                className={`h-6.5 px-3 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                   activeTab === 'runs'
-                    ? 'bg-[var(--sc-surface)] text-foreground shadow-xs'
+                    ? 'bg-primary text-primary-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -583,7 +584,7 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
               {activeTab === 'comparisons' ? (
                 <>
                   <div
-                    className="inline-flex items-center gap-0.5 rounded-lg bg-[var(--sc-surface-soft)] p-0.5 border border-[var(--sc-hairline)]"
+                    className="sc-segmented"
                     role="group"
                     aria-label="Filter comparisons by category"
                   >
@@ -601,9 +602,9 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                         type="button"
                         onClick={() => setCategoryFilter(cat.id)}
                         data-testid={`history-filter-cat-${cat.id}`}
-                        className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                        className={`h-6.5 px-2.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                           categoryFilter === cat.id
-                            ? 'bg-[var(--sc-surface)] text-foreground shadow-xs font-semibold'
+                            ? 'bg-primary text-primary-foreground shadow-xs font-semibold'
                             : 'text-muted-foreground hover:text-foreground'
                         }`}
                       >
@@ -629,7 +630,7 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                 </>
               ) : (
                 <div
-                  className="inline-flex items-center gap-0.5 rounded-lg bg-[var(--sc-surface-soft)] p-0.5 border border-[var(--sc-hairline)]"
+                  className="sc-segmented"
                   role="group"
                   aria-label="Filter runs by network"
                 >
@@ -645,9 +646,9 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                       type="button"
                       onClick={() => setNetworkFilter(net.id)}
                       data-testid={`history-filter-net-${net.id}`}
-                      className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`h-6.5 px-2.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                         networkFilter === net.id
-                          ? 'bg-[var(--sc-surface)] text-foreground shadow-xs font-semibold'
+                          ? 'bg-primary text-primary-foreground shadow-xs font-semibold'
                           : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
@@ -666,7 +667,7 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                   placeholder="Search target, run label, PoP..."
                   aria-label="Search previous runs and comparisons"
                   data-testid="history-search-input"
-                  className="studio-input h-8 w-56 rounded-lg pl-8 pr-3 text-xs text-foreground"
+                  className="studio-input h-8 w-52 rounded-lg pl-8 pr-3 text-xs text-foreground"
                 />
               </div>
             </div>
@@ -681,21 +682,20 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                   className="w-full text-left border-collapse text-xs"
                 >
                   <thead>
-                    <tr className="border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] text-[11px] font-semibold text-muted-foreground">
-                      <th className="py-2.5 px-3.5">Verdict</th>
-                      <th className="py-2.5 px-3.5">Comparison &amp; Type</th>
-                      <th className="py-2.5 px-3.5">Side A (Candidate) ↔ Side B (Baseline)</th>
-                      <th className="py-2.5 px-3.5 text-right">3-Dim Diff Breakdown</th>
-                      <th className="py-2.5 px-3.5 text-right">PoP &amp; P95 Latency</th>
-                      <th className="py-2.5 px-3.5 text-right">Compared At</th>
-                      <th className="py-2.5 px-3.5 text-right">Action</th>
+                    <tr className="sc-table-head">
+                      <th className="py-2.5 px-3">Verdict</th>
+                      <th className="py-2.5 px-3">Comparison &amp; Type</th>
+                      <th className="py-2.5 px-3">Side A (Candidate) ↔ Side B (Baseline)</th>
+                      <th className="py-2.5 px-3 text-right">3-Dim Diff Breakdown</th>
+                      <th className="py-2.5 px-3 text-right">PoP · P95 · Time</th>
+                      <th className="py-2.5 px-3 text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--sc-hairline)]">
                     {filteredComparisons.length === 0 ? (
                       <tr>
                         <td
-                          colSpan={7}
+                          colSpan={6}
                           className="py-8 text-center text-xs text-muted-foreground"
                         >
                           No previous comparisons match the current filter. Clear filters or click &ldquo;Run New Check&rdquo; above.
@@ -714,7 +714,7 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                                 : ''
                             }`}
                           >
-                            <td className="py-3 px-3.5 align-top whitespace-nowrap">
+                            <td className="py-2.5 px-3 align-top whitespace-nowrap">
                               <div className={`font-mono text-xs tabular-nums ${vStyle.badge}`}>
                                 {vStyle.label}
                               </div>
@@ -725,8 +725,8 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                               )}
                             </td>
 
-                            <td className="py-3 px-3.5 align-top">
-                              <div className="font-semibold text-foreground">
+                            <td className="py-2.5 px-3 align-top max-w-[230px]">
+                              <div className="font-semibold text-foreground line-clamp-2" title={entry.title}>
                                 {entry.title}
                               </div>
                               <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
@@ -744,7 +744,7 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                               </div>
                             </td>
 
-                            <td className="py-3 px-3.5 align-top font-mono text-[11px]">
+                            <td className="py-2.5 px-3 align-top font-mono text-[11px] whitespace-nowrap">
                               <div className="text-foreground">
                                 <span className="font-semibold text-primary">A:</span>{' '}
                                 {entry.candidateTarget} ({entry.candidateRun.label || entry.candidateRunKey})
@@ -757,7 +757,7 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                               </div>
                             </td>
 
-                            <td className="py-3 px-3.5 align-top text-right font-mono tabular-nums whitespace-nowrap">
+                            <td className="py-2.5 px-3 align-top text-right font-mono tabular-nums whitespace-nowrap">
                               <div className="text-foreground font-semibold">
                                 {entry.totalDiffCount === 0
                                   ? `0 diffs (${entry.totalChecks}/${entry.totalChecks} match)`
@@ -766,35 +766,19 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                               <div className="mt-0.5 text-[11px] text-muted-foreground">
                                 Hdr {entry.headerDiffCount} · Ck {entry.cookieDiffCount} · Vis{' '}
                                 {entry.visualDiffCount}
-                                {entry.topDiffTestIds.length > 0
-                                  ? ` (${entry.topDiffTestIds.join(', ')})`
-                                  : ''}
                               </div>
                             </td>
 
-                            <td className="py-3 px-3.5 align-top text-right font-mono tabular-nums whitespace-nowrap">
+                            <td className="py-2.5 px-3 align-top text-right font-mono tabular-nums whitespace-nowrap">
                               <div className="text-foreground">
-                                PoP {entry.popCode} · {entry.p95CandidateMs}ms vs{' '}
-                                {entry.p95BaselineMs}ms
+                                {entry.popCode} · {entry.p95CandidateMs}ms vs {entry.p95BaselineMs}ms
                               </div>
-                              <div
-                                className={`mt-0.5 text-[11px] ${
-                                  entry.latencyDeltaMs > 25
-                                    ? 'text-amber-700 dark:text-amber-400'
-                                    : 'text-muted-foreground'
-                                }`}
-                              >
-                                {entry.latencyDeltaMs >= 0
-                                  ? `+${entry.latencyDeltaMs}ms delta`
-                                  : `${entry.latencyDeltaMs}ms delta`}
+                              <div className="mt-0.5 text-[11px] text-muted-foreground">
+                                {formatTimestamp(entry.comparedAt)}
                               </div>
                             </td>
 
-                            <td className="py-3 px-3.5 align-top text-right font-mono text-[11px] text-muted-foreground tabular-nums whitespace-nowrap">
-                              {formatTimestamp(entry.comparedAt)}
-                            </td>
-
-                            <td className="py-3 px-3.5 align-top text-right whitespace-nowrap">
+                            <td className="py-2.5 px-3 align-top text-right whitespace-nowrap">
                               <button
                                 type="button"
                                 onClick={() => {
@@ -810,16 +794,16 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                                   onClose();
                                 }}
                                 data-testid={`btn-inspect-comparison-${entry.id}`}
-                                className={`inline-flex h-7.5 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold cursor-pointer transition-colors ${
+                                className={`sc-btn sc-btn-sm ${
                                   entry.isActiveInWorkbench
-                                    ? 'border border-primary/40 bg-primary/10 text-primary'
-                                    : 'bg-primary text-primary-foreground hover:opacity-90'
+                                    ? 'sc-btn-accent'
+                                    : 'sc-btn-primary'
                                 }`}
                               >
                                 <span>
                                   {entry.isActiveInWorkbench
                                     ? 'Viewing Now'
-                                    : 'Load Comparison'}
+                                    : 'Compare'}
                                 </span>
                                 <ArrowRight className="h-3 w-3" />
                               </button>
@@ -843,7 +827,7 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                   className="w-full text-left border-collapse text-xs"
                 >
                   <thead>
-                    <tr className="border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] text-[11px] font-semibold text-muted-foreground">
+                    <tr className="sc-table-head">
                       <th className="py-2.5 px-3.5">Run # &amp; Snapshot Label</th>
                       <th className="py-2.5 px-3.5">Target &amp; Edge PoP</th>
                       <th className="py-2.5 px-3.5 text-right">Pass Rate</th>
@@ -986,7 +970,7 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                                     onClose();
                                   }}
                                   data-testid={`btn-inspect-single-run-${run.key}`}
-                                  className="inline-flex h-7 items-center gap-1 rounded-md bg-primary px-2.5 text-[11px] font-semibold text-primary-foreground hover:opacity-90 cursor-pointer transition-opacity"
+                                  className="sc-btn sc-btn-sm sc-btn-primary"
                                 >
                                   <span>Inspect Run</span>
                                 </button>
@@ -1008,7 +992,7 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                                     }}
                                     data-testid={`btn-compare-vs-prev-${run.key}`}
                                     title="Compare this run against its immediately preceding run on the same environment"
-                                    className="inline-flex h-7 items-center gap-1 rounded-md border border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] px-2 text-[11px] font-medium text-foreground hover:bg-[var(--sc-surface-hover)] cursor-pointer transition-colors"
+                                    className="sc-btn sc-btn-sm sc-btn-secondary"
                                   >
                                     <span>vs Prev Run</span>
                                   </button>
@@ -1021,10 +1005,10 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                                     toast.success(`Selected ${run.label || run.key} as Side A`);
                                   }}
                                   data-testid={`btn-set-side-a-${run.key}`}
-                                  className={`inline-flex h-7 items-center rounded-md border px-2 font-mono text-[11px] font-semibold cursor-pointer transition-colors ${
+                                  className={`sc-btn sc-btn-sm font-mono ${
                                     builderCandKey === run.key
-                                      ? 'border-primary bg-primary/12 text-primary'
-                                      : 'border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] text-muted-foreground hover:text-foreground'
+                                      ? 'sc-btn-accent'
+                                      : 'sc-btn-secondary text-muted-foreground'
                                   }`}
                                 >
                                   {builderCandKey === run.key ? '✓ Side A' : 'Side A'}
@@ -1037,10 +1021,10 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                                     toast.success(`Selected ${run.label || run.key} as Side B`);
                                   }}
                                   data-testid={`btn-set-side-b-${run.key}`}
-                                  className={`inline-flex h-7 items-center rounded-md border px-2 font-mono text-[11px] font-semibold cursor-pointer transition-colors ${
+                                  className={`sc-btn sc-btn-sm font-mono ${
                                     builderBaseKey === run.key
-                                      ? 'border-emerald-600/50 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400'
-                                      : 'border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] text-muted-foreground hover:text-foreground'
+                                      ? 'sc-btn-emerald'
+                                      : 'sc-btn-secondary text-muted-foreground'
                                   }`}
                                 >
                                   {builderBaseKey === run.key ? '✓ Side B' : 'Side B'}
@@ -1056,10 +1040,10 @@ export const RunComparisonHistoryModal: React.FC<RunComparisonHistoryModalProps>
                                         ? 'Unpin baseline run'
                                         : 'Pin this run as golden baseline'
                                     }
-                                    className={`inline-flex h-7 w-7 items-center justify-center rounded-md border cursor-pointer transition-colors ${
+                                    className={`sc-btn sc-btn-icon-sm ${
                                       run.pinnedAsBaseline
-                                        ? 'border-primary/40 bg-primary/12 text-primary'
-                                        : 'border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] text-muted-foreground hover:text-foreground'
+                                        ? 'sc-btn-accent'
+                                        : 'sc-btn-secondary text-muted-foreground'
                                     }`}
                                   >
                                     {run.pinnedAsBaseline ? (

@@ -1402,6 +1402,59 @@ export class SaaSTenantManager {
     return true;
   }
 
+  /**
+   * Authenticates an org-scoped API key (`akg_live_...`) and resolves its bound workspace context.
+   * Ensures that API keys are strictly bound to their workspace namespace.
+   */
+  public resolveApiKeyContext(rawSecretKey?: string | null): {
+    org: SaaSOrganization;
+    apiKey: PublicSaaSOrgApiKey;
+    context: SaaSSessionContext;
+  } | null {
+    const cleanKey = String(rawSecretKey || '').trim();
+    if (!cleanKey || !cleanKey.startsWith('akg_live_')) return null;
+    const candidateHash = sha256Hex(cleanKey);
+
+    for (const [orgId, keys] of Object.entries(this.state.apiKeys)) {
+      const match = keys.find(
+        (k) => k.status === 'ACTIVE' && k.keyHash === candidateHash
+      );
+      if (match) {
+        const org = this.state.organizations[orgId];
+        if (!org) return null;
+        match.lastUsedAt = new Date().toISOString();
+        this.saveState();
+        const context = this.buildSessionContext(org.ownerId, org.orgId);
+        return {
+          org,
+          apiKey: toPublicApiKey(match),
+          context,
+        };
+      }
+    }
+    return null;
+  }
+
+  public findOrganization(orgIdOrSlug?: string | null): SaaSOrganization | null {
+    const clean = String(orgIdOrSlug || '').trim().toLowerCase();
+    if (!clean) return null;
+    const direct = this.state.organizations[String(orgIdOrSlug || '').trim()];
+    if (direct) return direct;
+    for (const org of Object.values(this.state.organizations)) {
+      if (
+        org.orgId.toLowerCase() === clean ||
+        org.slug.toLowerCase() === clean
+      ) {
+        return org;
+      }
+    }
+    return null;
+  }
+
+  public listAllOrganizations(): SaaSOrganization[] {
+    return Object.values(this.state.organizations);
+  }
+
   public listDemoPersonas(): Array<{
     userId: string;
     handle: string;

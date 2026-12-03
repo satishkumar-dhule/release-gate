@@ -1310,12 +1310,20 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
 
   return (
     <div className="flex flex-1 flex-col min-w-0 min-h-0 overflow-hidden">
-      {/* Studio Translucent MCP Workspace Top Bar + Sub-tabs + Handshake */}
-      <section className="flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)]/80 backdrop-blur-xl px-4 py-1.5">
+      {/* Unified Studio MCP Workspace Top Bar + Sub-tabs + Handshake */}
+      <section className="sc-toolbar">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2 shrink-0">
             <Terminal className="h-3.5 w-3.5 text-primary shrink-0" />
-            <span className="font-mono text-xs font-semibold text-foreground">
+            <h1 className="font-display text-sm font-bold tracking-tight text-foreground">
+              4. Automate
+            </h1>
+          </div>
+
+          <span className="hidden sm:inline h-3.5 w-px bg-[var(--sc-hairline)]" aria-hidden="true" />
+
+          <div className="flex items-center gap-1.5">
+            <span className="font-mono text-xs font-semibold text-muted-foreground">
               /api/v1/mcp/rpc
             </span>
             <button
@@ -1323,7 +1331,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
               onClick={() => copyText('rpc-endpoint', `${origin}/api/v1/mcp/rpc`)}
               aria-label="Copy MCP endpoint URL"
               title={`Copy ${MCP_SERVER_NAME} v${MCP_SERVER_VERSION} endpoint`}
-              className="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground cursor-pointer transition-colors"
+              className="sc-btn sc-btn-icon-sm sc-btn-ghost"
             >
               {copiedKey === 'rpc-endpoint' ? (
                 <Check className="h-3 w-3 text-emerald-600" />
@@ -1338,7 +1346,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
           <div
             role="tablist"
             aria-label="MCP Studio sections"
-            className="inline-flex items-center rounded-full border border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] p-0.5 text-xs"
+            className="sc-segmented"
           >
             {(
               [
@@ -1369,7 +1377,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                   aria-selected={active}
                   data-testid={`mcp-tab-${tab.id}`}
                   onClick={() => setSubTab(tab.id)}
-                  className={`relative inline-flex h-6.5 items-center gap-1.5 rounded-full px-3 text-[11px] whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  className={`relative inline-flex h-6.5 items-center gap-1.5 rounded-md px-2.5 text-[11px] whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     active
                       ? 'font-semibold text-primary-foreground'
                       : 'font-medium text-muted-foreground hover:text-foreground'
@@ -1379,7 +1387,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                     <motion.span
                       layoutId="mcp-subtab-pill"
                       transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                      className="absolute inset-0 rounded-full bg-primary shadow-[0_4px_12px_-3px_rgba(37,99,235,0.45)]"
+                      className="absolute inset-0 rounded-md bg-primary shadow-xs"
                     />
                   )}
                   <span className="relative z-10">{tab.label}</span>
@@ -1399,7 +1407,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
         <div className="flex flex-wrap items-center gap-1.5 shrink-0">
           <span
             data-testid="mcp-synthetics-plane-badge"
-            className="inline-flex h-6.5 items-center gap-1.5 rounded-full bg-emerald-500/10 ring-1 ring-emerald-500/25 px-2.5 font-mono text-[10px] font-semibold text-emerald-700 dark:text-emerald-300"
+            className="sc-badge h-7 bg-emerald-500/10 ring-1 ring-emerald-500/25 px-2.5 text-emerald-700 dark:text-emerald-300"
             title="Every MCP and UI test run dispatches through AWS CloudWatch Synthetics Canaries (syn-nodejs-puppeteer-9.1)"
           >
             <span>AWS Synthetics</span>
@@ -1426,7 +1434,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
             onClick={handleRunHandshake}
             disabled={isHandshaking}
             data-testid="mcp-handshake-btn"
-            className="inline-flex h-7 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-3 text-[11px] font-medium text-foreground disabled:opacity-60 whitespace-nowrap cursor-pointer transition-colors"
+            className="sc-btn sc-btn-sm sc-btn-secondary"
           >
             {isHandshaking ? (
               <Loader2 className="h-3 w-3 animate-spin" />
@@ -1440,23 +1448,23 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
             type="button"
             onClick={onOpenWorkbench}
             data-testid="mcp-open-workbench"
-            className="inline-flex h-7 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-3 text-[11px] font-medium text-foreground whitespace-nowrap cursor-pointer transition-colors"
+            className="sc-btn sc-btn-sm sc-btn-accent"
           >
-            <span>Open Compare</span>
-            <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
+            <span>2. Compare</span>
+            <ArrowRight className="h-3 w-3" />
           </button>
         </div>
       </section>
 
-      <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-4">
+      <div className="flex-1 min-h-0 overflow-y-auto px-4 py-3.5 space-y-4">
       {/* TAB 1: Interactive MCP JSON-RPC 2.0 Tool Studio */}
       {subTab === 'studio' && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[296px_1fr]">
           {/* Left: Tool Directory */}
-          <aside className="sc-surface-card rounded-2xl flex flex-col overflow-hidden">
+          <aside className="sc-surface-card rounded-xl flex flex-col overflow-hidden">
             <div className="border-b border-[var(--sc-hairline)] p-3.5 space-y-2.5">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+                <Search className="pointer-events-none absolute left-2.5 top-2.25 h-3.5 w-3.5 text-muted-foreground" />
                 <input
                   type="text"
                   value={toolQuery}
@@ -1464,14 +1472,14 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                   placeholder="Filter MCP tools…"
                   aria-label="Filter MCP tools"
                   data-testid="mcp-tool-search"
-                  className="studio-input h-8 w-full rounded-full pl-8.5 pr-7.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
+                  className="studio-input h-8 w-full rounded-lg pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
                 />
                 {toolQuery && (
                   <button
                     type="button"
                     onClick={() => setToolQuery('')}
                     aria-label="Clear tool filter"
-                    className="absolute right-2.5 top-2 text-muted-foreground hover:text-foreground cursor-pointer"
+                    className="absolute right-2 top-2 text-muted-foreground hover:text-foreground cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -1486,7 +1494,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                       key={cat}
                       type="button"
                       onClick={() => setCategoryFilter(cat)}
-                      className={`h-7 rounded-lg px-2 text-left text-[11px] font-medium truncate cursor-pointer transition-colors ${
+                      className={`h-7 rounded-md px-2 text-left text-[11px] font-medium truncate cursor-pointer transition-colors ${
                         active
                           ? 'bg-primary text-primary-foreground font-semibold'
                           : 'bg-[var(--sc-surface-soft)]/70 text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-hover)]'
@@ -1508,9 +1516,9 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                     type="button"
                     onClick={() => setSelectedToolName(tool.name)}
                     data-testid={`mcp-tool-item-${tool.name}`}
-                    className={`relative w-full px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
+                    className={`w-full px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
                       active
-                        ? 'bg-primary/[0.06] text-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-primary'
+                        ? 'bg-[var(--sc-accent)]/10 ring-1 ring-inset ring-[var(--sc-accent)]/25 text-foreground'
                         : 'hover:bg-[var(--sc-surface-hover)]/50 text-foreground'
                     }`}
                   >
@@ -1522,7 +1530,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                       >
                         {tool.name}
                       </span>
-                      <span className="font-mono text-[10px] font-semibold uppercase text-muted-foreground shrink-0">
+                      <span className="sc-badge bg-[var(--sc-surface-soft)] text-muted-foreground shrink-0">
                         {tool.readOnlyHint ? 'READ' : 'EXEC'}
                       </span>
                     </div>
@@ -1543,7 +1551,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
 
           {/* Right: Active Tool Parameters + Live RPC Output */}
           <div className="space-y-4 min-w-0">
-            <section className="sc-surface-card rounded-2xl p-5 space-y-4">
+            <section className="sc-surface-card rounded-xl p-5 space-y-4">
               <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -1554,8 +1562,8 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                     <span className="font-mono text-[11px] text-muted-foreground">
                       · {activeTool.category}
                     </span>
-                    <span className="font-mono text-[11px] font-semibold text-muted-foreground">
-                      · {activeTool.readOnlyHint ? 'readOnly' : 'mutating'}
+                    <span className="sc-badge bg-[var(--sc-surface-soft)] text-muted-foreground">
+                      {activeTool.readOnlyHint ? 'readOnly' : 'mutating'}
                     </span>
                   </div>
                   <p className="text-xs text-muted-foreground">
@@ -1563,7 +1571,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0">
                   {'appId' in activeTool.inputSchema.properties && (
                     <button
                       type="button"
@@ -1576,7 +1584,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                           updateToolArg('baselineTarget', `${activeAppId}.prod.prod`);
                         }
                       }}
-                      className="inline-flex h-8.5 items-center rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-3 text-xs font-medium text-foreground whitespace-nowrap cursor-pointer transition-colors"
+                      className="sc-btn sc-btn-secondary"
                     >
                       Use "{activeAppId}"
                     </button>
@@ -1589,7 +1597,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                     }
                     disabled={isExecuting || activeToolJsonErrors.length > 0}
                     data-testid="mcp-execute-btn"
-                    className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-[0_6px_16px_-4px_rgba(37,99,235,0.4)] hover:opacity-95 disabled:opacity-60 whitespace-nowrap cursor-pointer transition-all"
+                    className="sc-btn sc-btn-primary"
                   >
                     {isExecuting ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1605,7 +1613,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--sc-hairline)] pt-3 text-[11px]">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium text-muted-foreground">Auth</span>
-                  <div className="inline-flex items-center rounded-xl bg-[var(--sc-surface-soft)] p-0.5">
+                  <div className="sc-segmented sc-segmented-sm">
                     {(
                       [
                         { id: 'studio', label: 'Studio Session' },
@@ -1620,7 +1628,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                           type="button"
                           data-testid={`mcp-rpc-auth-${mode.id}`}
                           onClick={() => setRpcAuthMode(mode.id)}
-                          className={`h-6.5 rounded-lg px-2.5 font-medium cursor-pointer transition-colors ${
+                          className={`h-5.5 rounded-md px-2.5 font-medium cursor-pointer transition-colors ${
                             active
                               ? 'bg-primary text-primary-foreground shadow-xs'
                               : 'text-muted-foreground hover:text-foreground'
@@ -1640,7 +1648,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                       placeholder="Paste rg_mcp_… token"
                       aria-label="Bearer token for RPC test"
                       data-testid="mcp-rpc-bearer-input"
-                      className="studio-input h-7 w-52 rounded-xl px-3 font-mono text-[11px] text-foreground placeholder:text-muted-foreground focus:outline-none"
+                      className="studio-input h-7 w-52 rounded-lg px-2.5 font-mono text-[11px] text-foreground placeholder:text-muted-foreground focus:outline-none"
                     />
                   )}
                 </div>
@@ -1891,7 +1899,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
 
             {/* Side-by-Side JSON-RPC Request & Live Response */}
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-              <section className="sc-surface-card rounded-2xl overflow-hidden flex flex-col">
+              <section className="sc-surface-card rounded-xl overflow-hidden flex flex-col">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/45 px-4 py-2.5">
                   <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                     JSON-RPC 2.0 Request
@@ -1905,7 +1913,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                           JSON.stringify(jsonRpcRequestObject, null, 2)
                         )
                       }
-                      className="inline-flex h-6.5 items-center gap-1 rounded-full bg-[var(--sc-surface)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-2.5 text-[11px] font-medium text-foreground cursor-pointer transition-colors"
+                      className="sc-btn sc-btn-sm sc-btn-secondary"
                     >
                       {copiedKey === 'rpc-json' ? (
                         <Check className="h-3 w-3 text-emerald-600" />
@@ -1918,7 +1926,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                     <button
                       type="button"
                       onClick={() => copyText('rpc-curl', jsonRpcCurl)}
-                      className="inline-flex h-6.5 items-center gap-1 rounded-full bg-[var(--sc-surface)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-2.5 text-[11px] font-medium text-foreground cursor-pointer transition-colors"
+                      className="sc-btn sc-btn-sm sc-btn-secondary"
                     >
                       {copiedKey === 'rpc-curl' ? (
                         <Check className="h-3 w-3 text-emerald-600" />
@@ -1937,7 +1945,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
               {/* Live Response Viewer */}
               <section
                 data-testid="mcp-response-viewer"
-                className="sc-surface-card rounded-2xl overflow-hidden flex flex-col"
+                className="sc-surface-card rounded-xl overflow-hidden flex flex-col"
               >
                 <div className="flex items-center justify-between gap-2 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/45 px-4 py-2.5">
                   <div className="flex items-center gap-2 min-w-0 text-xs">
@@ -1969,7 +1977,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                     <button
                       type="button"
                       onClick={() => copyText('rpc-resp', rpcTextPreview)}
-                      className="inline-flex h-6.5 shrink-0 items-center gap-1 rounded-full bg-[var(--sc-surface)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-2.5 text-[11px] font-medium text-foreground cursor-pointer transition-colors"
+                      className="sc-btn sc-btn-sm sc-btn-secondary shrink-0"
                     >
                       {copiedKey === 'rpc-resp' ? (
                         <Check className="h-3 w-3 text-emerald-600" />
@@ -2002,7 +2010,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
       {subTab === 'resources' && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {/* Resources Column */}
-          <section className="sc-surface-card rounded-2xl overflow-hidden flex flex-col">
+          <section className="sc-surface-card rounded-xl overflow-hidden flex flex-col">
             <div className="border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/45 px-5 py-3 flex items-center justify-between">
               <span className="text-xs font-semibold text-foreground">
                 MCP Resources (resources/read)
@@ -2034,7 +2042,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                       type="button"
                       onClick={() => handleReadResource(res.uri)}
                       data-testid={`mcp-read-resource-${res.uri.replace(/[^a-z0-9]/gi, '-')}`}
-                      className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-3 text-[11px] font-medium text-foreground shrink-0 cursor-pointer transition-colors"
+                      className="sc-btn sc-btn-sm sc-btn-secondary shrink-0"
                     >
                       Read
                     </button>
@@ -2072,7 +2080,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleReadResource(resolvedUri)}
-                      className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-3 text-[11px] font-medium text-foreground shrink-0 cursor-pointer transition-colors"
+                      className="sc-btn sc-btn-sm sc-btn-secondary shrink-0"
                     >
                       Read Active
                     </button>
@@ -2103,7 +2111,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
           </section>
 
           {/* Prompts Column */}
-          <section className="sc-surface-card rounded-2xl overflow-hidden flex flex-col">
+          <section className="sc-surface-card rounded-xl overflow-hidden flex flex-col">
             <div className="border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/45 px-5 py-3 flex items-center justify-between">
               <span className="text-xs font-semibold text-foreground">
                 MCP Prompt Workflows (prompts/get)
@@ -2171,7 +2179,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleGetPrompt(pr.name)}
-                      className="inline-flex h-7 items-center rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-3 text-[11px] font-medium text-foreground shrink-0 cursor-pointer transition-colors"
+                      className="sc-btn sc-btn-sm sc-btn-secondary shrink-0"
                     >
                       Render
                     </button>
@@ -2202,7 +2210,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
       {subTab === 'tokens' && (
         <div className="space-y-4" data-testid="mcp-tokens-view">
           {/* Compact Auth Policy & Telemetry Strip */}
-          <section className="sc-surface-card rounded-2xl px-4 py-3">
+          <section className="sc-surface-card rounded-xl px-4 py-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
                 <div className="flex items-center gap-1.5 font-semibold text-foreground">
@@ -2280,7 +2288,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                   onClick={() => void fetchMcpTokensAndAudit()}
                   disabled={tokensLoading}
                   data-testid="mcp-tokens-refresh"
-                  className="inline-flex h-7 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-3 text-[11px] font-medium text-foreground cursor-pointer transition-colors"
+                  className="sc-btn sc-btn-sm sc-btn-secondary"
                 >
                   <RefreshCw
                     className={`h-3 w-3 text-muted-foreground ${
@@ -2297,7 +2305,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
           {revealedSecret && (
             <section
               data-testid="mcp-token-reveal-banner"
-              className="rounded-2xl ring-1 ring-emerald-500/35 bg-emerald-500/[0.06] px-4 py-3.5 space-y-2.5"
+              className="rounded-xl ring-1 ring-emerald-500/35 bg-emerald-500/[0.06] px-4 py-3.5 space-y-2.5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs">
@@ -2313,7 +2321,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                   type="button"
                   onClick={() => setRevealedSecret(null)}
                   aria-label="Dismiss one-time secret banner"
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground cursor-pointer"
+                  className="sc-btn sc-btn-icon-sm sc-btn-ghost"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -2331,7 +2339,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                   type="button"
                   data-testid="mcp-copy-revealed-token"
                   onClick={() => copyText('revealed-secret', revealedSecret.rawToken)}
-                  className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-xs hover:opacity-95 cursor-pointer whitespace-nowrap"
+                  className="sc-btn sc-btn-primary h-8.5 px-4 whitespace-nowrap"
                 >
                   {copiedKey === 'revealed-secret' ? (
                     <Check className="h-3.5 w-3.5" />
@@ -2345,7 +2353,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                   type="button"
                   data-testid="mcp-use-revealed-token"
                   onClick={() => handleUseRevealedToken(revealedSecret.rawToken)}
-                  className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-[var(--sc-surface)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-3.5 text-xs font-medium text-foreground cursor-pointer whitespace-nowrap transition-colors"
+                  className="sc-btn sc-btn-secondary h-8.5 px-3.5 whitespace-nowrap"
                 >
                   <ShieldCheck className="h-3.5 w-3.5 text-primary" />
                   <span>
@@ -2361,7 +2369,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
           {tokenActionError && (
             <div
               role="alert"
-              className="flex items-center justify-between gap-2 rounded-2xl ring-1 ring-rose-500/35 bg-rose-500/[0.06] px-4 py-2.5 text-xs text-rose-700 dark:text-rose-400"
+              className="flex items-center justify-between gap-2 rounded-xl ring-1 ring-rose-500/35 bg-rose-500/[0.06] px-4 py-2.5 text-xs text-rose-700 dark:text-rose-400"
             >
               <div className="flex items-center gap-2">
                 <ShieldAlert className="h-4 w-4 shrink-0" />
@@ -2383,7 +2391,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
             <form
               onSubmit={handleCreateToken}
               data-testid="mcp-token-create-form"
-              className="sc-surface-card rounded-2xl p-4 space-y-3.5 h-fit"
+              className="sc-surface-card rounded-xl p-4 space-y-3.5 h-fit"
             >
               <div className="flex items-center justify-between border-b border-[var(--sc-hairline)] pb-2.5">
                 <div className="flex items-center gap-1.5">
@@ -2431,7 +2439,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                       type="button"
                       data-testid={`mcp-role-preset-${preset.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
                       onClick={() => setNewTokenScopes([...preset.scopes])}
-                      className="h-6.5 rounded-full border border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] px-2.5 text-[11px] font-medium text-foreground cursor-pointer transition-colors"
+                      className="sc-btn sc-btn-sm sc-btn-secondary"
                     >
                       {preset.label}
                     </button>
@@ -2501,10 +2509,10 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                         type="button"
                         data-testid={`mcp-site-allow-${site.id}`}
                         onClick={() => handleToggleNewAppId(site.id)}
-                        className={`h-6.5 rounded-full border px-2.5 font-mono text-[11px] cursor-pointer transition-colors ${
+                        className={`sc-btn sc-btn-sm font-mono ${
                           selected
-                            ? 'border-primary bg-primary text-primary-foreground font-semibold'
-                            : 'border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-hover)]'
+                            ? 'sc-btn-primary'
+                            : 'sc-btn-secondary text-muted-foreground'
                         }`}
                       >
                         {site.id}
@@ -2563,7 +2571,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                 type="submit"
                 disabled={isCreatingToken || newTokenName.trim().length < 2}
                 data-testid="mcp-generate-token-btn"
-                className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-[0_6px_16px_-4px_rgba(37,99,235,0.4)] hover:opacity-95 disabled:opacity-50 cursor-pointer transition-all"
+                className="sc-btn sc-btn-primary h-9 w-full"
               >
                 {isCreatingToken ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -2575,12 +2583,12 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
             </form>
 
             {/* Right: Tokens Table & Live Audit Log Switcher */}
-            <section className="sc-surface-card rounded-2xl overflow-hidden flex flex-col min-w-0">
+            <section className="sc-surface-card rounded-xl overflow-hidden flex flex-col min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/45 px-4 py-2.5">
                 <div
                   role="tablist"
                   aria-label="Token registry and audit log"
-                  className="inline-flex items-center rounded-full border border-[var(--sc-hairline)] bg-[var(--sc-surface)] p-0.5 text-xs"
+                  className="sc-segmented"
                 >
                   <button
                     type="button"
@@ -2588,7 +2596,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                     aria-selected={tokenRightPane === 'tokens'}
                     data-testid="mcp-subpane-tokens"
                     onClick={() => setTokenRightPane('tokens')}
-                    className={`relative inline-flex h-6.5 items-center gap-1.5 rounded-full px-3 text-[11px] cursor-pointer transition-colors ${
+                    className={`relative inline-flex h-6.5 items-center gap-1.5 rounded-md px-3 text-[11px] cursor-pointer transition-colors ${
                       tokenRightPane === 'tokens'
                         ? 'font-semibold text-primary-foreground'
                         : 'font-medium text-muted-foreground hover:text-foreground'
@@ -2598,7 +2606,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                       <motion.span
                         layoutId="mcp-token-subpane"
                         transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                        className="absolute inset-0 rounded-full bg-primary shadow-xs"
+                        className="absolute inset-0 rounded-md bg-primary shadow-xs"
                       />
                     )}
                     <span className="relative z-10">Issued Tokens</span>
@@ -2612,7 +2620,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                     aria-selected={tokenRightPane === 'audit'}
                     data-testid="mcp-subpane-audit"
                     onClick={() => setTokenRightPane('audit')}
-                    className={`relative inline-flex h-6.5 items-center gap-1.5 rounded-full px-3 text-[11px] cursor-pointer transition-colors ${
+                    className={`relative inline-flex h-6.5 items-center gap-1.5 rounded-md px-3 text-[11px] cursor-pointer transition-colors ${
                       tokenRightPane === 'audit'
                         ? 'font-semibold text-primary-foreground'
                         : 'font-medium text-muted-foreground hover:text-foreground'
@@ -2622,7 +2630,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                       <motion.span
                         layoutId="mcp-token-subpane"
                         transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                        className="absolute inset-0 rounded-full bg-primary shadow-xs"
+                        className="absolute inset-0 rounded-md bg-primary shadow-xs"
                       />
                     )}
                     <span className="relative z-10">Live Audit Log</span>
@@ -2633,18 +2641,15 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                 </div>
 
                 {tokenRightPane === 'audit' ? (
-                  <div className="flex items-center gap-1.5 text-[11px]">
+                  <div className="sc-segmented sc-segmented-sm text-[11px]">
                     {(['all', 'allowed', 'denied'] as const).map((f) => (
                       <button
                         key={f}
                         type="button"
                         data-testid={`mcp-audit-filter-${f}`}
+                        data-active={auditDecisionFilter === f}
                         onClick={() => setAuditDecisionFilter(f)}
-                        className={`h-6.5 rounded-full border px-2.5 capitalize cursor-pointer transition-colors ${
-                          auditDecisionFilter === f
-                            ? 'border-primary bg-primary text-primary-foreground font-semibold'
-                            : 'border-[var(--sc-hairline)] bg-[var(--sc-surface)] text-muted-foreground hover:text-foreground'
-                        }`}
+                        className="sc-segmented-btn capitalize"
                       >
                         {f}
                       </button>
@@ -2676,7 +2681,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                       className="w-full text-left border-collapse text-xs"
                     >
                       <thead>
-                        <tr className="border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        <tr className="sc-table-head">
                           <th className="px-4 py-2.5">Token</th>
                           <th className="px-3 py-2.5">Scopes</th>
                           <th className="px-3 py-2.5">Sites</th>
@@ -2723,7 +2728,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                                   {tok.scopes.map((sc) => (
                                     <span
                                       key={sc}
-                                      className="font-mono text-[10px] text-foreground bg-[var(--sc-surface-soft)] px-2 py-0.5 rounded-full"
+                                      className="sc-badge font-mono bg-[var(--sc-surface-soft)] text-foreground"
                                     >
                                       {sc.replace(/^mcp:/, '')}
                                     </span>
@@ -2768,7 +2773,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                                         }
                                         data-testid={`mcp-token-toggle-${tok.id}`}
                                         onClick={() => void handleToggleTokenDisabled(tok)}
-                                        className="inline-flex h-6.5 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-2 text-[11px] font-medium text-foreground disabled:opacity-50 cursor-pointer transition-colors"
+                                        className="sc-btn sc-btn-sm sc-btn-secondary"
                                       >
                                         {tok.status === 'active' ? (
                                           <Pause className="h-3 w-3 text-muted-foreground" />
@@ -2786,7 +2791,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                                         title="Rotate secret immediately"
                                         data-testid={`mcp-token-rotate-${tok.id}`}
                                         onClick={() => void handleRotateToken(tok)}
-                                        className="inline-flex h-6.5 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-2 text-[11px] font-medium text-foreground disabled:opacity-50 cursor-pointer transition-colors"
+                                        className="sc-btn sc-btn-sm sc-btn-secondary"
                                       >
                                         <RotateCw className="h-3 w-3 text-muted-foreground" />
                                         <span>Rotate</span>
@@ -2798,7 +2803,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                                         title="Permanently revoke token"
                                         data-testid={`mcp-token-revoke-${tok.id}`}
                                         onClick={() => void handleRevokeToken(tok)}
-                                        className="inline-flex h-6.5 items-center gap-1 rounded-full border border-rose-500/30 bg-[var(--sc-surface-soft)] px-2 text-[11px] font-medium text-rose-700 dark:text-rose-400 hover:bg-rose-500/10 disabled:opacity-50 cursor-pointer transition-colors"
+                                        className="sc-btn sc-btn-sm sc-btn-danger"
                                       >
                                         <Ban className="h-3 w-3" />
                                         <span>Revoke</span>
@@ -2813,7 +2818,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                                       title="Remove revoked record"
                                       data-testid={`mcp-token-delete-${tok.id}`}
                                       onClick={() => void handleDeleteToken(tok)}
-                                      className="inline-flex h-6.5 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] border border-[var(--sc-hairline)] px-2.5 text-[11px] font-medium text-muted-foreground hover:text-rose-700 hover:border-rose-500/30 disabled:opacity-50 cursor-pointer transition-colors"
+                                      className="sc-btn sc-btn-sm sc-btn-secondary hover:text-rose-700 hover:border-rose-500/30"
                                     >
                                       <Trash2 className="h-3 w-3" />
                                       <span>Remove</span>
@@ -2842,7 +2847,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                       className="w-full text-left border-collapse text-xs"
                     >
                       <thead className="sticky top-0 bg-[var(--sc-surface)]/95 backdrop-blur-md z-10">
-                        <tr className="border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        <tr className="sc-table-head">
                           <th className="px-4 py-2.5">Time</th>
                           <th className="px-3 py-2.5">Principal</th>
                           <th className="px-3 py-2.5">RPC / Tool</th>
@@ -2916,10 +2921,10 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
       {/* TAB 4: Zero-Friction IDE & CLI Client Setup */}
       {subTab === 'clients' && (
         <div className="space-y-4">
-          <div className="sc-surface-card rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="sc-surface-card rounded-xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="space-y-0.5">
               <div className="font-semibold text-foreground">
-                Discovery, OAuth Protected Resource Metadata & Bearer Setup
+                Discovery, OAuth Protected Resource Metadata &amp; Bearer Setup
               </div>
               <div className="text-muted-foreground">
                 Compatible with Cursor, VS Code Copilot, Claude Code/Desktop, Gemini CLI, and OpenAI Codex CLI.
@@ -2964,20 +2969,17 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
             </div>
           </div>
 
-          <div className="sc-surface-card rounded-2xl px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="sc-surface-card rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2.5">
               <KeyRound className="h-3.5 w-3.5 text-primary shrink-0" />
               <span className="font-semibold text-foreground">Snippet Authorization Header:</span>
-              <div className="inline-flex items-center rounded-full border border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] p-0.5 text-[11px]">
+              <div className="sc-segmented sc-segmented-sm text-[11px]">
                 <button
                   type="button"
                   data-testid="mcp-client-token-placeholder"
+                  data-active={!injectTokenInSnippets}
                   onClick={() => setInjectTokenInSnippets(false)}
-                  className={`h-6.5 rounded-full px-3 font-medium cursor-pointer transition-colors ${
-                    !injectTokenInSnippets
-                      ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                  className="sc-segmented-btn"
                 >
                   Use ${'{RELEASE_GATE_MCP_TOKEN}'}
                 </button>
@@ -2985,12 +2987,9 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                   type="button"
                   disabled={!activeBearerToken.trim()}
                   data-testid="mcp-client-token-inject"
+                  data-active={injectTokenInSnippets && Boolean(activeBearerToken.trim())}
                   onClick={() => setInjectTokenInSnippets(true)}
-                  className={`h-6.5 rounded-full px-3 font-medium cursor-pointer disabled:opacity-45 transition-colors ${
-                    injectTokenInSnippets && activeBearerToken.trim()
-                      ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                  className="sc-segmented-btn disabled:opacity-45"
                 >
                   Inject Active Token
                 </button>
@@ -3019,7 +3018,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
               <article
                 key={snippet.id}
                 data-testid={`mcp-client-card-${snippet.id}`}
-                className="sc-surface-card rounded-2xl overflow-hidden flex flex-col"
+                className="sc-surface-card rounded-xl overflow-hidden flex flex-col"
               >
                 <div className="flex items-center justify-between gap-2 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/45 px-5 py-3">
                   <div className="min-w-0">
@@ -3036,7 +3035,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                       copyText(`client-${snippet.id}`, snippet.code)
                     }
                     data-testid={`mcp-copy-client-${snippet.id}`}
-                    className="inline-flex h-7 items-center gap-1.5 rounded-full bg-[var(--sc-surface)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-3 text-[11px] font-medium text-foreground shrink-0 cursor-pointer transition-colors"
+                    className="sc-btn sc-btn-sm sc-btn-secondary shrink-0"
                   >
                     {copiedKey === `client-${snippet.id}` ? (
                       <Check className="h-3 w-3 text-emerald-600" />

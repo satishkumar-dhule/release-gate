@@ -1,6 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, Copy, Download, Plus, RotateCcw, Search, Trash2, X } from 'lucide-react';
+import {
+  ArrowRight,
+  Copy,
+  Download,
+  GitCompareArrows,
+  Plus,
+  RotateCcw,
+  Search,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { AcceptedRule } from '../engine/types';
 
 export interface PoliciesViewProps {
@@ -126,33 +136,33 @@ export const PoliciesView: React.FC<PoliciesViewProps> = ({
   };
 
   return (
-    <div className="w-full flex-1 min-h-0 flex flex-col px-4 sm:px-5 py-3.5 gap-3 lg:overflow-hidden">
-      {/* Open Single-Row Policy Toolbar */}
-      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+    <div className="w-full flex-1 min-h-0 flex flex-col lg:overflow-hidden">
+      {/* Unified Action Filter Bar matching Checks tab */}
+      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35 px-4 py-2">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
           <div className="relative w-52 sm:w-64">
-            <Search className="pointer-events-none absolute left-3 top-2.25 h-3.5 w-3.5 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-2.5 top-2.25 h-3.5 w-3.5 text-muted-foreground" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search ignored items…"
               aria-label="Search policies"
-              className="studio-input h-8 w-full rounded-full pl-8.5 pr-7 text-xs text-foreground placeholder:text-muted-foreground"
+              className="studio-input h-8 w-full rounded-lg pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear policy search"
-                className="absolute right-2.5 top-2.25 text-muted-foreground hover:text-foreground cursor-pointer"
+                className="absolute right-2 top-2 text-muted-foreground hover:text-foreground cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
 
-          <div className="inline-flex h-8 items-center rounded-full bg-[var(--sc-surface-soft)] p-0.5 text-[11px]">
+          <div className="sc-segmented">
             {(
               [
                 { id: 'all', label: 'All' },
@@ -166,7 +176,7 @@ export const PoliciesView: React.FC<PoliciesViewProps> = ({
                   key={opt.id}
                   type="button"
                   onClick={() => setStatusFilter(opt.id)}
-                  className={`relative h-7 rounded-full px-3 font-medium cursor-pointer transition-colors ${
+                  className={`relative h-6.5 rounded-md px-2.5 font-medium cursor-pointer transition-colors ${
                     active
                       ? 'text-primary-foreground'
                       : 'text-muted-foreground hover:text-foreground'
@@ -177,7 +187,7 @@ export const PoliciesView: React.FC<PoliciesViewProps> = ({
                       layoutId="policy-status-pill"
                       transition={{ type: 'spring', stiffness: 460, damping: 34 }}
                       aria-hidden="true"
-                      className="absolute inset-0 rounded-full bg-primary shadow-xs"
+                      className="absolute inset-0 rounded-md bg-primary shadow-xs"
                     />
                   )}
                   <span className="relative z-10">{opt.label}</span>
@@ -187,21 +197,21 @@ export const PoliciesView: React.FC<PoliciesViewProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
           <button
             type="button"
             role="switch"
             aria-checked={ignoreAcceptedDiffs}
             onClick={onToggleIgnoreAccepted}
-            className="inline-flex h-8 items-center gap-2 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] px-3.5 text-xs font-medium text-foreground cursor-pointer transition-colors"
+            className="sc-btn sc-btn-secondary gap-2"
           >
             <span
-              className={`inline-block h-3.5 w-6 rounded-full relative transition-colors ${
+              className={`inline-block h-3.5 w-6 rounded-md relative transition-colors ${
                 ignoreAcceptedDiffs ? 'bg-primary' : 'bg-muted-foreground/35'
               }`}
             >
               <span
-                className={`absolute top-0.5 h-2.5 w-2.5 rounded-full bg-white transition-transform ${
+                className={`absolute top-0.5 h-2.5 w-2.5 rounded-sm bg-white transition-transform ${
                   ignoreAcceptedDiffs ? 'left-3' : 'left-0.5'
                 }`}
               />
@@ -212,7 +222,7 @@ export const PoliciesView: React.FC<PoliciesViewProps> = ({
           <button
             type="button"
             onClick={handleExportPolicies}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] px-3.5 text-xs font-medium text-foreground cursor-pointer transition-colors"
+            className="sc-btn sc-btn-secondary"
           >
             <Download className="h-3.5 w-3.5 text-muted-foreground" />
             <span>Export</span>
@@ -221,7 +231,7 @@ export const PoliciesView: React.FC<PoliciesViewProps> = ({
           <button
             type="button"
             onClick={onResetPolicies}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] px-3.5 text-xs font-medium text-foreground cursor-pointer transition-colors"
+            className="sc-btn sc-btn-secondary"
           >
             <RotateCcw className="h-3.5 w-3.5 text-muted-foreground" />
             <span>Reset</span>
@@ -232,17 +242,18 @@ export const PoliciesView: React.FC<PoliciesViewProps> = ({
               type="button"
               onClick={onOpenCompare}
               data-testid="policies-open-compare"
-              className="inline-flex h-8 items-center gap-1 rounded-full bg-[var(--sc-accent)]/12 hover:bg-[var(--sc-accent)]/20 px-3.5 text-xs font-semibold text-primary cursor-pointer transition-colors"
+              className="sc-btn sc-btn-accent"
             >
-              <span>2. Compare</span>
+              <GitCompareArrows className="h-3.5 w-3.5" />
+              <span>Compare</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           )}
         </div>
       </div>
 
-      {/* Unified Open Architectural 3-Column Sheet (Zero Nested Cages) */}
-      <div className="sc-surface-card flex-1 min-h-0 rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch divide-y lg:divide-y-0 lg:divide-x divide-[var(--sc-hairline)]">
+      {/* Unified Architectural 3-Column Edge-to-Edge Sheet */}
+      <div className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch divide-y lg:divide-y-0 lg:divide-x divide-[var(--sc-hairline)] bg-[var(--sc-surface)]">
         {/* Column 1: Ignored Headers */}
         <section
           data-testid="policies-card-headers"
@@ -271,7 +282,7 @@ export const PoliciesView: React.FC<PoliciesViewProps> = ({
                   onChange={(e) => setNewHeaderField(e.target.value)}
                   placeholder="Header (e.g. x-cache)"
                   aria-label="Header rule field"
-                  className="studio-input h-8 min-w-[140px] flex-1 rounded-xl px-3 font-mono text-xs text-foreground placeholder:text-muted-foreground"
+                  className="studio-input h-8 min-w-[140px] flex-1 rounded-lg px-2.5 font-mono text-xs text-foreground placeholder:text-muted-foreground"
                 />
                 <input
                   type="text"
@@ -279,11 +290,11 @@ export const PoliciesView: React.FC<PoliciesViewProps> = ({
                   onChange={(e) => setNewHeaderNote(e.target.value)}
                   placeholder="Short note (optional)"
                   aria-label="Header rule note"
-                  className="studio-input h-8 min-w-[120px] flex-1 rounded-xl px-3 text-xs text-foreground placeholder:text-muted-foreground"
+                  className="studio-input h-8 min-w-[120px] flex-1 rounded-lg px-2.5 text-xs text-foreground placeholder:text-muted-foreground"
                 />
                 <button
                   type="submit"
-                  className="inline-flex h-8 items-center gap-1 rounded-full bg-primary px-3.5 text-xs font-medium text-primary-foreground shadow-[0_6px_16px_-4px_rgba(37,99,235,0.4)] hover:opacity-95 cursor-pointer shrink-0"
+                  className="sc-btn sc-btn-primary shrink-0"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add</span>
@@ -315,14 +326,12 @@ export const PoliciesView: React.FC<PoliciesViewProps> = ({
                   )}
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-1 shrink-0">
                   <button
                     type="button"
                     onClick={() => onToggleRuleEnabled(rule.id)}
-                    className={`inline-flex h-7 items-center rounded-full px-2.5 text-[11px] font-medium cursor-pointer transition-colors ${
-                      rule.enabled
-                        ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400'
-                        : 'bg-[var(--sc-surface-soft)] text-muted-foreground'
+                    className={`sc-btn sc-btn-sm ${
+                      rule.enabled ? 'sc-btn-emerald' : 'sc-btn-secondary text-muted-foreground'
                     }`}
                   >
                     {rule.enabled ? 'Active' : 'Paused'}
@@ -340,7 +349,7 @@ export const PoliciesView: React.FC<PoliciesViewProps> = ({
                     data-testid={`clone-rule-btn-${rule.id}`}
                     aria-label={`Clone rule ${rule.kind}`}
                     title={`Clone rule ${rule.kind}`}
-                    className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-2 text-[11px] font-medium text-foreground cursor-pointer transition-colors"
+                    className="sc-btn sc-btn-sm sc-btn-secondary"
                   >
                     <Copy className="h-3 w-3 text-muted-foreground" />
                     <span>Clone</span>
@@ -349,7 +358,7 @@ export const PoliciesView: React.FC<PoliciesViewProps> = ({
                     type="button"
                     onClick={() => onDeleteRule(rule.id)}
                     aria-label={`Delete rule ${rule.kind}`}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:text-rose-600 hover:bg-[var(--sc-surface-hover)] cursor-pointer transition-colors"
+                    className="sc-btn sc-btn-icon-sm sc-btn-ghost hover:text-rose-600"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -399,11 +408,11 @@ export const PoliciesView: React.FC<PoliciesViewProps> = ({
                 placeholder="Cookie name (e.g. edge_region)"
                 aria-label="Cookie name"
                 data-testid="add-cookie-policy-input"
-                className="studio-input h-8 flex-1 min-w-0 rounded-xl px-3 font-mono text-xs text-foreground placeholder:text-muted-foreground"
+                className="studio-input h-8 flex-1 min-w-0 rounded-lg px-2.5 font-mono text-xs text-foreground placeholder:text-muted-foreground"
               />
               <button
                 type="submit"
-                className="inline-flex h-8 items-center gap-1 rounded-full bg-primary px-3.5 text-xs font-medium text-primary-foreground shadow-[0_6px_16px_-4px_rgba(37,99,235,0.4)] hover:opacity-95 cursor-pointer shrink-0"
+                className="sc-btn sc-btn-primary shrink-0"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add</span>
@@ -422,7 +431,7 @@ export const PoliciesView: React.FC<PoliciesViewProps> = ({
                   type="button"
                   onClick={() => onRemoveCookiePolicy(cookie)}
                   aria-label={`Remove cookie ${cookie}`}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-rose-600 cursor-pointer transition-colors"
+                  className="sc-btn sc-btn-icon-sm sc-btn-ghost hover:text-rose-600"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -475,7 +484,7 @@ export const PoliciesView: React.FC<PoliciesViewProps> = ({
                   type="button"
                   onClick={() => onRemoveVisualPolicy(testId)}
                   aria-label={`Remove visual baseline ${testId}`}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-rose-600 cursor-pointer transition-colors"
+                  className="sc-btn sc-btn-icon-sm sc-btn-ghost hover:text-rose-600"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -500,7 +509,7 @@ export const PoliciesView: React.FC<PoliciesViewProps> = ({
                     type="button"
                     onClick={() => onRemoveVisualParamPolicy(testId, paramId)}
                     aria-label={`Remove accepted visual parameter ${paramId} on ${testId}`}
-                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-rose-600 cursor-pointer transition-colors"
+                    className="sc-btn sc-btn-icon-sm sc-btn-ghost hover:text-rose-600 shrink-0"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

@@ -166,7 +166,7 @@ const SimpleVisualWalkthrough: React.FC<{
       {/* Top Minimal Step Header */}
       <div className="relative flex items-center justify-between border-b border-white/10 pb-3.5">
         <div className="flex items-center gap-2.5">
-          <span className="inline-flex h-5.5 items-center rounded-full bg-sky-500/15 px-2.5 font-mono text-[11px] font-semibold text-sky-300 ring-1 ring-sky-400/30">
+          <span className="sc-badge bg-sky-500/15 px-2.5 text-sky-300 ring-1 ring-sky-400/30">
             {activeChapter.timeLabel} of 3
           </span>
           <span className="font-display text-sm font-semibold text-white">
@@ -191,7 +191,7 @@ const SimpleVisualWalkthrough: React.FC<{
                   opacity: active ? 1 : 0.86,
                 }}
                 transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                className={`rounded-2xl p-4 sm:p-5 transition-colors ${
+                className={`rounded-xl p-4 sm:p-5 transition-colors ${
                   active
                     ? 'bg-white/[0.09] ring-1 ring-sky-400/55 text-white shadow-[0_14px_30px_-14px_rgba(56,189,248,0.4)]'
                     : 'bg-white/[0.045] ring-1 ring-white/[0.08] text-slate-200'
@@ -345,21 +345,21 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
       data-testid="about-slides-view"
       className="flex-1 min-h-0 flex flex-col bg-transparent text-foreground lg:overflow-hidden"
     >
-      {/* Translucent Studio Guide Top Bar */}
-      <header className="shrink-0 z-20 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)]/80 backdrop-blur-xl">
-        <div className="mx-auto max-w-[1440px] px-5 h-11 flex items-center justify-between gap-2 overflow-x-auto">
-          {/* Left: Title + 6 Simple Slide Pills */}
+      {/* Unified Studio About Top Bar */}
+      <header className="shrink-0 z-20 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)]/88 backdrop-blur-xl">
+        <div className="mx-auto max-w-[1440px] px-4 min-h-12 flex items-center justify-between gap-2 overflow-x-auto">
+          {/* Left: Title + 6 Simple Slide Segmented Tabs */}
           <div className="flex items-center gap-3 shrink-0">
             <div className="flex items-center gap-2">
               <BookOpen className="h-3.5 w-3.5 text-primary" />
-              <h1 className="font-display text-xs font-bold text-foreground">
-                5. Guide
+              <h1 className="font-display text-sm font-bold tracking-tight text-foreground">
+                5. About
               </h1>
             </div>
 
             <span className="h-3.5 w-px bg-[var(--sc-hairline)]" aria-hidden="true" />
 
-            <nav aria-label="About slides" className="flex items-center gap-1">
+            <nav aria-label="About slides" className="sc-segmented">
               {ABOUT_SLIDES.map((slide) => {
                 const active = !showAllGrid && slide.id === currentSlide.id;
                 return (
@@ -371,17 +371,17 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
                       setShowAllGrid(false);
                     }}
                     data-testid={`slide-pill-${slide.number}`}
-                    className={`relative h-7 rounded-full px-2.5 text-xs transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`relative h-6.5 rounded-md px-2.5 text-xs transition-colors cursor-pointer whitespace-nowrap ${
                       active
                         ? 'text-primary-foreground font-semibold'
-                        : 'text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="about-slide-pill"
                         transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                        className="absolute inset-0 rounded-full bg-primary shadow-[0_4px_12px_-3px_rgba(37,99,235,0.45)]"
+                        className="absolute inset-0 rounded-md bg-primary shadow-xs"
                       />
                     )}
                     <span className="relative z-10 font-mono font-bold mr-1">{slide.number}.</span>
@@ -393,12 +393,12 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
           </div>
 
           {/* Right: Simple Prev / Next + All 6 Overview Toggle */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => stepSlide(-1)}
               data-testid="slide-prev-btn"
-              className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-2.5 text-xs font-medium text-foreground cursor-pointer transition-colors"
+              className="sc-btn sc-btn-sm sc-btn-secondary"
             >
               <ArrowLeft className="h-3 w-3" />
               <span>Prev</span>
@@ -410,22 +410,22 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
               type="button"
               onClick={() => stepSlide(1)}
               data-testid="slide-next-btn"
-              className="inline-flex h-7 items-center gap-1 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-[0_4px_12px_-3px_rgba(37,99,235,0.4)] hover:opacity-95 cursor-pointer transition-all"
+              className="sc-btn sc-btn-sm sc-btn-primary"
             >
               <span>Next</span>
               <ArrowRight className="h-3 w-3" />
             </button>
 
-            <span className="h-3.5 w-px bg-[var(--sc-hairline)]" aria-hidden="true" />
+            <span className="h-3.5 w-px bg-[var(--sc-hairline)] mx-0.5" aria-hidden="true" />
 
             <button
               type="button"
               onClick={() => setShowAllGrid((prev) => !prev)}
               data-testid="btn-about-mode-storyboard"
-              className={`inline-flex h-7 items-center gap-1 rounded-full border px-3 text-xs font-medium cursor-pointer transition-colors ${
+              className={`sc-btn sc-btn-sm ${
                 showAllGrid
-                  ? 'border-primary bg-primary text-primary-foreground font-semibold'
-                  : 'border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground'
+                  ? 'sc-btn-primary'
+                  : 'sc-btn-secondary'
               }`}
             >
               <LayoutGrid className="h-3 w-3" />
@@ -436,14 +436,14 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
       </header>
 
       {/* Main Content Area: Locked Full-Height Geometry */}
-      <div className="mx-auto w-full max-w-[1440px] flex-1 min-h-0 flex flex-col p-5 sm:p-6 lg:overflow-hidden">
+      <div className="mx-auto w-full max-w-[1440px] flex-1 min-h-0 flex flex-col p-4 sm:p-5 lg:overflow-hidden">
         {!showAllGrid ? (
           <article
             data-testid={`active-slide-${currentSlide.id}`}
-            className="sc-surface-card flex-1 min-h-0 rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch divide-y lg:divide-y-0 lg:divide-x divide-[var(--sc-hairline)]"
+            className="sc-surface-card flex-1 min-h-0 rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch divide-y lg:divide-y-0 lg:divide-x divide-[var(--sc-hairline)]"
           >
             {/* LEFT HALF (5 Cols): Simple Title, 1-Sentence Summary, 3 Key Points & 1 Primary Action */}
-            <div className="lg:col-span-5 p-7 sm:p-8 flex flex-col justify-between h-full min-h-0 overflow-y-auto">
+            <div className="lg:col-span-5 p-6 sm:p-7 flex flex-col justify-between h-full min-h-0 overflow-y-auto">
               <div className="space-y-6">
                 <div>
                   <div className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
@@ -465,7 +465,7 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
                       data-testid={`slide-highlight-${idx}`}
                       className="flex items-start gap-3"
                     >
-                      <span className="mt-0.5 inline-flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-full bg-[var(--sc-surface-soft)] font-mono text-xs font-bold text-primary">
+                      <span className="mt-0.5 inline-flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-md border border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] font-mono text-xs font-bold text-primary">
                         {idx + 1}
                       </span>
                       <div>
@@ -488,7 +488,7 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
                     type="button"
                     onClick={() => handleCtaClick(currentSlide.primaryCta)}
                     data-testid="slide-primary-cta"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-5 text-xs font-semibold text-primary-foreground shadow-[0_6px_16px_-4px_rgba(37,99,235,0.4)] hover:opacity-95 cursor-pointer transition-all"
+                    className="sc-btn sc-btn-primary h-8.5 px-4"
                   >
                     <span>{currentSlide.primaryCta.label}</span>
                   </button>
@@ -497,7 +497,7 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
                       type="button"
                       onClick={() => handleCtaClick(currentSlide.secondaryCta!)}
                       data-testid="slide-secondary-cta"
-                      className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-4 text-xs font-medium text-foreground cursor-pointer transition-colors"
+                      className="sc-btn sc-btn-secondary h-8.5 px-3.5"
                     >
                       <span>{currentSlide.secondaryCta.label}</span>
                     </button>
@@ -522,7 +522,7 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
                     type="button"
                     onClick={() => setIsPlaying((p) => !p)}
                     data-testid="studio-player-play-toggle"
-                    className="inline-flex h-7.5 items-center gap-1.5 rounded-full bg-[var(--sc-surface)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-3 text-xs font-medium text-foreground cursor-pointer transition-colors"
+                    className="sc-btn sc-btn-sm sc-btn-secondary"
                   >
                     {isPlaying ? (
                       <>
@@ -550,10 +550,10 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
                       }
                     }}
                     data-testid="studio-player-voice-toggle"
-                    className={`inline-flex h-7.5 items-center gap-1.5 rounded-full border px-3 text-xs font-medium cursor-pointer transition-colors ${
+                    className={`sc-btn sc-btn-sm ${
                       voiceEnabled
-                        ? 'border-primary bg-primary text-primary-foreground font-semibold'
-                        : 'border-[var(--sc-hairline)] bg-[var(--sc-surface)] text-foreground hover:bg-[var(--sc-surface-hover)]'
+                        ? 'sc-btn-primary'
+                        : 'sc-btn-secondary'
                     }`}
                   >
                     {voiceEnabled ? (
@@ -568,10 +568,10 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
                     type="button"
                     onClick={() => setCaptionsEnabled((c) => !c)}
                     data-testid="studio-player-cc-toggle"
-                    className={`inline-flex h-7.5 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium cursor-pointer transition-colors ${
+                    className={`sc-btn sc-btn-sm ${
                       captionsEnabled
-                        ? 'border-primary/40 bg-primary/10 text-primary font-semibold'
-                        : 'border-[var(--sc-hairline)] bg-[var(--sc-surface)] text-muted-foreground hover:text-foreground'
+                        ? 'sc-btn-accent'
+                        : 'sc-btn-secondary text-muted-foreground'
                     }`}
                   >
                     <Captions className="h-3.5 w-3.5" />
@@ -594,7 +594,7 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
                   className="shrink-0 min-h-[44px] border-t border-white/10 bg-[#0d111a] px-5 py-2.5 text-xs text-slate-100 flex items-center gap-2.5"
                 >
                   <span
-                    className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                    className={`sc-badge shrink-0 ${
                       captionsEnabled
                         ? 'bg-sky-500/15 text-sky-300 ring-1 ring-sky-400/30'
                         : 'bg-slate-800 text-slate-400'
@@ -626,7 +626,7 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
                         }
                       }}
                       data-testid={`deck-video-chapter-${idx}`}
-                      className={`rounded-2xl p-3 text-left transition-all cursor-pointer ${
+                      className={`rounded-xl p-3 text-left transition-all cursor-pointer ${
                         active
                           ? 'bg-primary/[0.08] ring-1 ring-primary/45 font-semibold'
                           : 'bg-[var(--sc-surface)] ring-1 ring-[var(--sc-hairline)] text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-hover)]'
@@ -662,7 +662,7 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
                   setActiveSlideId(slide.id);
                   setShowAllGrid(false);
                 }}
-                className="sc-surface-card rounded-3xl p-6 flex flex-col justify-between h-full hover:ring-1 hover:ring-primary/40 transition-all cursor-pointer"
+                className="sc-surface-card rounded-2xl p-6 flex flex-col justify-between h-full hover:ring-1 hover:ring-primary/40 transition-all cursor-pointer"
               >
                 <div className="space-y-2.5">
                   <div className="font-mono text-xs font-semibold text-primary">

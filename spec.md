@@ -31,15 +31,22 @@ In the unified model:
 
 ## 2. Five-Screen Application Architecture
 
-The left-rail navigation (`TopBar.tsx`) exposes 5 primary workspaces with immediate tooltip dismissal on click and clean active indicators:
+The left-rail navigation (`TopBar.tsx`) is a sleek **icon-only navigation rail** (`md:w-14` on desktop, single-row `h-11` on mobile) exposing 5 primary workspaces as uniform square icon tiles (`h-7.5 w-7.5 md:h-9 md:w-9 rounded-lg`) with permanently visible corner step numerals (`1`–`5`, `data-testid="nav-step-1"`..`nav-step-5`), zero text clutter below the icons, screen-reader labels (`sr-only`), and studio-glass hover tooltips. Primary operational stages (`1`–`4`) anchor the top rail, workspace/utility tools (`Run Check`, `History`, `Quick Jump`, `Theme`, `Usage & Limits`, `Workspace & Team`) occupy the middle/utility cluster as matching square icon tiles, and **`5. About`** is pinned in the **extreme last section** of the navigation rail (bottom-most tile on desktop, rightmost tile on mobile) separated by a hairline divider.
 
-| # | Screen | Primary Component | Responsibility |
-| :- | :--- | :--- | :--- |
-| **1** | **1. Sites** | `SyntheticsOrchestratorView.tsx` | Fleet matrix of all properties (14 default Salesforce properties + user properties), GO/NO-GO release posture, check matrix, AWS CloudWatch Synthetics canary inventory, global Edge PoP selector, 2-step inline property deletion (`Delete?` / `Cancel`), and **Restore 14 Default Sites** recovery. |
-| **2** | **2. Compare** | `WorkbenchToolbar.tsx` + `CheckListPane.tsx` + `EvidenceInspectorPane.tsx` | Switch between **Compare 2 Envs** and **Single Run** view, select **Env A** and **Env B** or any **Global Edge PoP** directly in the top bar, swap (`⇄`), and inspect per-check evidence across **Headers**, **Cookies**, **Visual** (Side-by-Side, Wipe Slider, Diff Box, or Single Run full capture), and **Flow**. |
-| **3** | **3. Configure** | `SetupView.tsx` + `ConfigHubView.tsx` | Manage sites, checks, self-contained environments (URL + Edge Host + Headers without redundant Stage/Prod checkboxes), 3-Dim comparison rules, plugin registry, and AWS IaC / Terraform blueprints. Includes **Production Deployment Simulation** (`Simulate 50 Properties`, `Scale to 64 Checks`). |
-| **4** | **4. Automate** | `McpStudioView.tsx` | Interactive MCP JSON-RPC 2.0 & REST API Explorer with 100% UI-to-MCP parity across 20 tools, 11 resources, and 6 prompts. |
-| **5** | **5. About** | `AboutSlidesView.tsx` + `aboutSlidesModel.ts` | Interactive 6-slide presentation deck & storyboard explaining internal workings (Edge PoP routing, `hostMap` normalization, 3-Dim Gate Engine, `0.1%` cost-gated Bedrock Nova Lite Visual AI), 3 simple 60-second user journeys, and 1-click live feature launchers. |
+| # | Screen | Nav Location | Primary Component | Responsibility |
+| :- | :--- | :--- | :--- | :--- |
+| **1** | **1. Sites** | Top Rail #1 | `SyntheticsOrchestratorView.tsx` | Fleet matrix of all properties (14 default Salesforce properties + user properties), GO/NO-GO release posture, check matrix, AWS CloudWatch Synthetics canary inventory, global Edge PoP selector, 2-step inline property deletion (`Delete?` / `Cancel`), and **Restore 14 Default Sites** recovery. |
+| **2** | **2. Compare** | Top Rail #2 | `WorkbenchToolbar.tsx` + `CheckListPane.tsx` + `EvidenceInspectorPane.tsx` | Switch between **Compare 2 Envs** and **Single Run** view, select **Env A** and **Env B** or any **Global Edge PoP** directly in the top bar, swap (`⇄`), and inspect per-check evidence across **Headers**, **Cookies**, **Visual** (Side-by-Side, Wipe Slider, Diff Box, or Single Run full capture), and **Flow**. |
+| **3** | **3. Configure** | Top Rail #3 | `ConfigHubView.tsx` + `SetupView.tsx` + `PoliciesView.tsx` | Unified `.sc-toolbar` + `.sc-subtoolbar` workspace (no redundant 3rd inner header strip) managing `1. Checks`, `2. Environments` (edge-to-edge architectural sheet with `.sc-table-head` columns, single-line `1-Click Templates` + `Sync AWS` bar, and inline single-line add form), `3. Ignored Changes` (Header/Cookie/Visual baselines), plugin registry, and AWS IaC blueprints. All `Compare` entry points across `3. Configure` use the unified `GitCompareArrows` + `Compare` + `ArrowRight` (`sc-btn-accent`) control. |
+| **4** | **4. Automate** | Top Rail #4 | `McpStudioView.tsx` + `DevStudioView.tsx` | Interactive MCP JSON-RPC 2.0 & REST API Explorer with 100% UI-to-MCP parity across 20 tools, 11 resources, 6 prompts, and scoped Bearer token governance. |
+| **5** | **5. About** | **Extreme Last Section** | `AboutSlidesView.tsx` + `aboutSlidesModel.ts` | Interactive 6-slide presentation deck & storyboard explaining internal workings (Edge PoP routing, `hostMap` normalization, 3-Dim Gate Engine, `0.1%` cost-gated Bedrock Nova Lite Visual AI), 3 simple 60-second user journeys, and 1-click live feature launchers. |
+
+### 2.1 Unified Atelier Studio Control System (`src/index.css`)
+All screens (`1. Sites`, `2. Compare`, `3. Configure`, `4. Automate`, `5. About`) and all full-bleed modal/sheet workspaces (`Usage & Limits` / Capacity pane in `SaaSUsageConsumptionView.tsx`, `Workspace & Team` in `SaaSAccountOrgModal.tsx`, `Run History`, `Catchpoint Test Builder`, `Quick Jump`, `Landing Gate`) follow one cohesive page architecture:
+1. **Top Toolbar + Subtoolbar + Single-Line Action Bar Rhythm**: Every workspace opens with Row 1 `.sc-toolbar` (`min-h-12`, crisp `font-display` title, inline metric/context telemetry, `.sc-btn` actions), Row 2 `.sc-subtoolbar py-0` (`h-10` tabs with `.sc-badge` counts), and a single-line filter/action strip (`border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35 px-4 py-2`).
+2. **Edge-to-Edge Hairline Sheets & `.sc-table-head` Tables**: All lists, environment inventories, capacity/usage ledgers, quota strips, and workspace governance views use edge-to-edge hairline-divided sheets (`divide-y` / `divide-x divide-[var(--sc-hairline)]`) and sticky `.sc-table-head` tables instead of floating padded card grids.
+3. **Zero-Pill Discipline & Unified Compare Controls**: Buttons, badges, and segmented controls use `rounded-lg` / `rounded-md` studio geometry (`.sc-btn`, `.sc-btn-sm`, `.sc-segmented`, `.sc-segmented-btn`, `.sc-badge`). Every `Compare` navigation button across `1. Sites`, `3. Configure` (`1. Checks`, `2. Environments`, `3. Ignored Changes`), and header toolbars uses `GitCompareArrows` + `Compare` + `ArrowRight` (`sc-btn-accent`).
+4. **Uniform Step Numerals & Tabular Numerals**: Step headings and navigation tiles consistently use `1`–`5` / `1.`–`5.` and `tabular-nums` on every counter, latency, and credit figure.
 
 ---
 
@@ -122,7 +129,18 @@ Users can trigger runs from any specific global Edge Point of Presence (PoP) acr
 2. **Zero-Secret Reproduction**: Never expose secrets in generated `curl` commands or webhook payloads.
 3. **Cost-Gated Visual AI Judge**: Always keep Bedrock Nova Lite (`amazon.nova-lite-v1:0`) behind the `0.1%` pixel-diff gate.
 4. **Verification Suite**:
-   - Unit tests: `npx --yes tsx --test src/engine/rules.test.ts src/engine/mcpOperations.test.ts`
+   - Unit tests: `npm test` (`npx --yes tsx --test src/engine/*.test.ts`)
    - Type & Lint check: `compile_applet` + `lint_applet`
+
+---
+
+## 9. Absolute Workspace Namespace Isolation & Built-In Prometheus Collector
+
+1. **Absolute Workspace Namespaces (`src/engine/orgNamespaceEngine.ts` & `src/engine/saasTenantEngine.ts`)**:
+   - Every workspace tenant owns an isolated canonical namespace URN `urn:release-gate:workspace:<slug>:<orgId>` with zero shared properties, runs, baselines, quotas, or credentials across boundaries.
+2. **Built-In Prometheus TSDB Collector & PromQL v1 API (`src/engine/builtinPrometheusEngine.ts` & `src/engine/metricsExporterEngine.ts`)**:
+   - Exposes OpenMetrics/Prometheus endpoints (`/metrics`, `/metrics/:workspaceId`), a standalone metrics exporter (`scripts/metrics-exporter.ts` on `:9464`), and built-in Prometheus HTTP API v1 routes (`/prometheus/api/v1/query`, `query_range`, `series`, `labels`, `targets`, `status/tsdb`) for direct Grafana datasource attachment.
+   - **Zero UI Visualization Boundary**: Prometheus/Grafana timeseries charts are **never** rendered inside the app UI — Grafana is the sole timeseries visualization layer, while the app UI exposes canonical namespace URN & `/metrics/:workspaceId` text references in `Workspace & Team`.
+
 
 

@@ -11,6 +11,7 @@ import {
   normalizeWorkbenchViewMode,
   resolveSafeAreaLabel,
   sortPropertySummaries,
+  SPEC_NAV_ITEMS,
   type PropertyGateSummary,
 } from './workbenchModel';
 import { DEFAULT_TEMPLATE_CONFIG } from '../config/template.config';
@@ -52,6 +53,23 @@ describe('workbenchModel pure logic', () => {
     assert.equal(normalizeWorkbenchViewMode('slides'), 'about');
     assert.equal(normalizeWorkbenchViewMode('guide'), 'about');
     assert.equal(normalizeWorkbenchViewMode('unknown'), 'synthetics');
+  });
+
+  it('orders the 5-screen navigation per spec.md with visible numerals 1-5 and 5. About pinned in the extreme last section', () => {
+    assert.deepEqual(
+      SPEC_NAV_ITEMS.map((item) => `${item.step}. ${item.label}`),
+      ['1. Sites', '2. Compare', '3. Configure', '4. Automate', '5. About']
+    );
+    assert.deepEqual(
+      SPEC_NAV_ITEMS.map((item) => item.id),
+      ['synthetics', 'workbench', 'config', 'studio', 'about']
+    );
+    const last = SPEC_NAV_ITEMS[SPEC_NAV_ITEMS.length - 1];
+    assert.equal(last.id, 'about');
+    assert.equal(last.placement, 'extreme-last');
+    for (const primary of SPEC_NAV_ITEMS.slice(0, 4)) {
+      assert.equal(primary.placement, 'primary');
+    }
   });
 
   it('provides 6 structured About & Architecture slides, 3 walkthrough videos, and supports category filtering and wrap-around navigation', () => {

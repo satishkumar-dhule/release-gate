@@ -7,6 +7,7 @@ import {
   Check,
   ChevronDown,
   Copy,
+  GitCompareArrows,
   Loader2,
   Pencil,
   Play,
@@ -461,9 +462,9 @@ export const SetupView: React.FC<SetupViewProps> = ({
     <div className="w-full flex-1 min-h-0 flex flex-col lg:overflow-hidden">
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[215px_1fr] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden">
         <aside className="flex flex-col min-h-0 bg-[var(--sc-surface)]/75 border-b lg:border-b-0 lg:border-r border-[var(--sc-hairline)] lg:overflow-hidden">
-          <div className="shrink-0 flex items-center justify-between gap-1.5 border-b border-[var(--sc-hairline)] px-3.5 py-2.5 text-[11px] font-medium text-muted-foreground">
+          <div className="shrink-0 flex items-center justify-between gap-1.5 border-b border-[var(--sc-hairline)] px-3.5 py-2 text-[11px] font-medium text-muted-foreground">
             <span>Sites ({apps.length})</span>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1">
               {onRestoreDefaultProperties &&
                 apps.length < DEFAULT_TEMPLATE_CONFIG.properties.length && (
                   <button
@@ -471,7 +472,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                     onClick={onRestoreDefaultProperties}
                     data-testid="btn-restore-default-properties"
                     title={`Restore all ${DEFAULT_TEMPLATE_CONFIG.properties.length} default sites`}
-                    className="inline-flex h-6.5 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-2 font-sans text-[10px] font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+                    className="sc-btn sc-btn-sm sc-btn-secondary font-sans"
                   >
                     <RotateCcw className="h-2.5 w-2.5 text-primary" />
                     <span>Restore</span>
@@ -481,7 +482,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                 type="button"
                 onClick={() => setShowAddPropForm((v) => !v)}
                 data-testid="btn-toggle-add-property"
-                className="inline-flex h-6.5 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-2.5 font-sans text-[11px] font-medium text-foreground cursor-pointer transition-colors"
+                className="sc-btn sc-btn-sm sc-btn-secondary font-sans"
               >
                 <Plus className="h-3 w-3 text-primary" />
                 <span>Site</span>
@@ -503,7 +504,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                 onChange={(e) => setNewPropId(e.target.value)}
                 placeholder="ID (e.g. commerce)"
                 aria-label="New property ID"
-                className="studio-input h-8 w-full rounded-xl px-2.5 font-mono text-xs text-foreground focus:outline-none"
+                className="studio-input h-8 w-full rounded-lg px-2.5 font-mono text-xs text-foreground focus:outline-none"
               />
               <input
                 type="text"
@@ -511,7 +512,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                 onChange={(e) => setNewPropName(e.target.value)}
                 placeholder="Display Name"
                 aria-label="New property display name"
-                className="studio-input h-8 w-full rounded-xl px-2.5 text-xs text-foreground focus:outline-none"
+                className="studio-input h-8 w-full rounded-lg px-2.5 text-xs text-foreground focus:outline-none"
               />
               <input
                 type="text"
@@ -519,11 +520,11 @@ export const SetupView: React.FC<SetupViewProps> = ({
                 onChange={(e) => setNewPropHost(e.target.value)}
                 placeholder="Canonical Host"
                 aria-label="New property canonical host"
-                className="studio-input h-8 w-full rounded-xl px-2.5 font-mono text-xs text-foreground focus:outline-none"
+                className="studio-input h-8 w-full rounded-lg px-2.5 font-mono text-xs text-foreground focus:outline-none"
               />
               <button
                 type="submit"
-                className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-full bg-primary text-xs font-semibold text-primary-foreground shadow-[0_6px_16px_-4px_rgba(37,99,235,0.4)] hover:opacity-95 cursor-pointer transition-all"
+                className="sc-btn sc-btn-primary w-full justify-center"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Create Property</span>
@@ -540,7 +541,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                   key={app.id}
                   className={`relative flex items-center justify-between px-3.5 py-2 text-xs transition-colors ${
                     active
-                      ? 'bg-primary/[0.06] text-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-primary'
+                      ? 'bg-[var(--sc-accent)]/10 text-foreground ring-1 ring-inset ring-[var(--sc-accent)]/25'
                       : 'hover:bg-[var(--sc-surface-hover)]/60 text-foreground'
                   }`}
                 >
@@ -573,7 +574,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                           onDeleteProperty(app.id);
                         }}
                         data-testid={`confirm-delete-prop-${app.id}`}
-                        className="inline-flex h-6 items-center rounded-full bg-rose-600 px-2 text-[10px] font-semibold text-white hover:bg-rose-700 cursor-pointer"
+                        className="sc-btn sc-btn-sm bg-rose-600 text-white hover:bg-rose-700"
                       >
                         Delete
                       </button>
@@ -581,7 +582,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                         type="button"
                         onClick={() => setConfirmDeleteAppId(null)}
                         aria-label="Cancel delete"
-                        className="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground hover:bg-[var(--sc-surface-hover)] cursor-pointer"
+                        className="sc-btn sc-btn-icon-sm sc-btn-secondary"
                       >
                         <X className="h-3 w-3" />
                       </button>
@@ -595,7 +596,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                           data-testid={`clone-prop-sidebar-${app.id}`}
                           aria-label={`Clone site ${app.id}`}
                           title={`Clone site ${app.id} with all environments & checks`}
-                          className="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground cursor-pointer transition-colors"
+                          className="sc-btn sc-btn-icon-sm sc-btn-ghost"
                         >
                           <Copy className="h-3 w-3" />
                         </button>
@@ -607,7 +608,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                           data-testid={`delete-prop-sidebar-${app.id}`}
                           aria-label={`Delete property ${app.id}`}
                           title={`Delete site ${app.id}`}
-                          className="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-rose-700 dark:hover:text-rose-400 cursor-pointer transition-colors"
+                          className="sc-btn sc-btn-icon-sm sc-btn-ghost hover:text-rose-700 dark:hover:text-rose-400"
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>
@@ -622,25 +623,25 @@ export const SetupView: React.FC<SetupViewProps> = ({
 
         {activeProp && (
           <div className="flex flex-col min-w-0 min-h-0 bg-transparent lg:overflow-hidden">
-            {/* Compact Property Header Bar */}
-            <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)]/70 backdrop-blur-md px-5 py-2.5">
-              <div className="flex flex-wrap items-center gap-2 min-w-0">
-                <span className="font-mono text-xs font-bold text-primary">
-                  {activeProp.id}
-                </span>
-                <span className="text-muted-foreground">·</span>
-                <span className="font-display text-sm font-semibold text-foreground">
-                  {activeProp.name}
-                </span>
-                {!activeProp.name.toLowerCase().includes(defaultCanonical.toLowerCase()) && (
-                  <span className="hidden sm:inline font-mono text-[11px] text-muted-foreground">
-                    · {defaultCanonical}
+            {/* Compact Property Header Bar (renders standalone when used outside ConfigHub, or compact context + Sync AWS inside ConfigHub) */}
+            {!hideInnerTabs ? (
+              <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)]/70 backdrop-blur-md px-4 py-2">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <span className="font-mono text-xs font-bold text-primary">
+                    {activeProp.id}
                   </span>
-                )}
-              </div>
+                  <span className="text-muted-foreground">·</span>
+                  <span className="font-display text-sm font-semibold text-foreground">
+                    {activeProp.name}
+                  </span>
+                  {!activeProp.name.toLowerCase().includes(defaultCanonical.toLowerCase()) && (
+                    <span className="hidden sm:inline font-mono text-[11px] text-muted-foreground">
+                      · {defaultCanonical}
+                    </span>
+                  )}
+                </div>
 
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                {!hideInnerTabs && (
+                <div className="flex flex-wrap items-center gap-2 text-xs">
                   <div className="flex items-center gap-4 mr-2">
                     <button
                       type="button"
@@ -657,7 +658,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                         <motion.span
                           layoutId="setup-inner-tab-line"
                           transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                          className="absolute inset-x-0 -bottom-[11px] h-0.5 rounded-full bg-primary"
+                          className="absolute inset-x-0 -bottom-[9px] h-0.5 rounded-sm bg-primary"
                         />
                       )}
                     </button>
@@ -676,118 +677,120 @@ export const SetupView: React.FC<SetupViewProps> = ({
                         <motion.span
                           layoutId="setup-inner-tab-line"
                           transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                          className="absolute inset-x-0 -bottom-[11px] h-0.5 rounded-full bg-primary"
+                          className="absolute inset-x-0 -bottom-[9px] h-0.5 rounded-sm bg-primary"
                         />
                       )}
                     </button>
                   </div>
-                )}
 
-                {onCloneProperty && (
-                  <button
-                    type="button"
-                    onClick={() => onCloneProperty(activeProp.id)}
-                    data-testid="setup-clone-property"
-                    title={`Clone ${activeProp.id} with all environments and checks`}
-                    className="inline-flex h-7 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-3 text-[11px] font-medium text-foreground cursor-pointer transition-colors"
-                  >
-                    <Copy className="h-3 w-3 text-muted-foreground" />
-                    <span>Clone Site</span>
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  disabled={syncingAwsCanaries}
-                  data-testid="setup-sync-aws-synthetics"
-                  onClick={async () => {
-                    setSyncingAwsCanaries(true);
-                    try {
-                      const res = await fetch('/api/v1/synthetics/canaries/sync', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ appId: activeProp.id }),
-                      });
-                      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                      const data = await res.json();
-                      toast.success(
-                        `Synced ${data.totalSyncedCanaries ?? 2} AWS Synthetics canaries for ${activeProp.id}`
-                      );
-                    } catch (err) {
-                      toast.error(
-                        `AWS sync failed: ${err instanceof Error ? err.message : 'Error'}`
-                      );
-                    } finally {
-                      setSyncingAwsCanaries(false);
-                    }
-                  }}
-                  className="inline-flex h-7 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-3 text-[11px] font-medium text-foreground disabled:opacity-50 cursor-pointer transition-colors"
-                >
-                  {syncingAwsCanaries ? (
-                    <Loader2 className="h-3 w-3 animate-spin text-primary" />
-                  ) : (
-                    <UploadCloud className="h-3 w-3 text-primary" />
+                  {onCloneProperty && (
+                    <button
+                      type="button"
+                      onClick={() => onCloneProperty(activeProp.id)}
+                      data-testid="setup-clone-property"
+                      title={`Clone ${activeProp.id} with all environments and checks`}
+                      className="sc-btn sc-btn-sm sc-btn-secondary"
+                    >
+                      <Copy className="h-3 w-3 text-muted-foreground" />
+                      <span>Clone Site</span>
+                    </button>
                   )}
-                  <span>Sync AWS</span>
-                </button>
 
-                {onRunLiveGate && (
                   <button
                     type="button"
-                    onClick={() => onRunLiveGate(activeProp.id)}
-                    data-testid="setup-run-live-gate"
-                    title={`Run live gate check for ${activeProp.id} and switch to Compare window`}
-                    className="inline-flex h-7 items-center gap-1.5 rounded-full bg-primary px-3 text-[11px] font-semibold text-primary-foreground hover:opacity-90 cursor-pointer transition-all"
+                    disabled={syncingAwsCanaries}
+                    data-testid="setup-sync-aws-synthetics"
+                    onClick={async () => {
+                      setSyncingAwsCanaries(true);
+                      try {
+                        const res = await fetch('/api/v1/synthetics/canaries/sync', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ appId: activeProp.id }),
+                        });
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        const data = await res.json();
+                        toast.success(
+                          `Synced ${data.totalSyncedCanaries ?? 2} AWS Synthetics canaries for ${activeProp.id}`
+                        );
+                      } catch (err) {
+                        toast.error(
+                          `AWS sync failed: ${err instanceof Error ? err.message : 'Error'}`
+                        );
+                      } finally {
+                        setSyncingAwsCanaries(false);
+                      }
+                    }}
+                    className="sc-btn sc-btn-sm sc-btn-secondary"
                   >
-                    <Play className="h-2.5 w-2.5 fill-current" />
-                    <span>Run Check →</span>
+                    {syncingAwsCanaries ? (
+                      <Loader2 className="h-3 w-3 animate-spin text-primary" />
+                    ) : (
+                      <UploadCloud className="h-3 w-3 text-primary" />
+                    )}
+                    <span>Sync AWS</span>
                   </button>
-                )}
 
-                {onOpenCompare && (
-                  <button
-                    type="button"
-                    onClick={() => onOpenCompare(activeProp.id)}
-                    data-testid="setup-open-compare"
-                    className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--sc-accent)]/12 hover:bg-[var(--sc-accent)]/20 px-3 text-[11px] font-semibold text-primary cursor-pointer transition-colors"
-                  >
-                    <span>2. Compare →</span>
-                  </button>
-                )}
+                  {onRunLiveGate && (
+                    <button
+                      type="button"
+                      onClick={() => onRunLiveGate(activeProp.id)}
+                      data-testid="setup-run-live-gate"
+                      title={`Run live gate check for ${activeProp.id} and switch to Compare window`}
+                      className="sc-btn sc-btn-sm sc-btn-primary"
+                    >
+                      <Play className="h-2.5 w-2.5 fill-current" />
+                      <span>Run Check →</span>
+                    </button>
+                  )}
 
-                {onOpenSynthetics && (
-                  <button
-                    type="button"
-                    onClick={onOpenSynthetics}
-                    className="text-xs font-medium text-primary hover:underline cursor-pointer"
-                  >
-                    All Sites →
-                  </button>
-                )}
+                  {onOpenCompare && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenCompare(activeProp.id)}
+                      data-testid="setup-open-compare"
+                      className="sc-btn sc-btn-sm sc-btn-accent"
+                    >
+                      <GitCompareArrows className="h-3 w-3" />
+                      <span>2. Compare</span>
+                      <ArrowRight className="h-3 w-3" />
+                    </button>
+                  )}
+
+                  {onOpenSynthetics && (
+                    <button
+                      type="button"
+                      onClick={onOpenSynthetics}
+                      className="sc-btn sc-btn-sm sc-btn-secondary"
+                    >
+                      All Sites →
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
+            ) : null}
 
             {setupTab === 'suite' && (
               <div className="flex flex-1 flex-col min-h-0 lg:overflow-hidden">
-                {/* Simplified Single-Line Checks Action Bar */}
-                <div className="shrink-0 flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35 px-5 py-2.5">
+                {/* Single-Line Checks Action Bar */}
+                <div className="shrink-0 flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35 px-4 py-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="relative w-48 sm:w-56">
-                      <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+                      <Search className="pointer-events-none absolute left-2.5 top-2.25 h-3.5 w-3.5 text-muted-foreground" />
                       <input
                         type="text"
                         value={checkSearchQuery}
                         onChange={(e) => setCheckSearchQuery(e.target.value)}
                         placeholder="Search checks…"
                         aria-label="Search suite checks"
-                        className="studio-input h-8 w-full rounded-full pl-8.5 pr-7.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
+                        className="studio-input h-8 w-full rounded-lg pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
                       />
                       {checkSearchQuery && (
                         <button
                           type="button"
                           onClick={() => setCheckSearchQuery('')}
                           aria-label="Clear suite search"
-                          className="absolute right-2.5 top-2 text-muted-foreground hover:text-foreground cursor-pointer"
+                          className="absolute right-2 top-2 text-muted-foreground hover:text-foreground cursor-pointer"
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
@@ -798,7 +801,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                       value={folderFilter}
                       onChange={(e) => setFolderFilter(e.target.value)}
                       aria-label="Filter checks by folder"
-                      className="studio-input h-8 rounded-full px-3.5 text-xs text-foreground focus:outline-none cursor-pointer"
+                      className="studio-input h-8 rounded-lg px-2.5 text-xs text-foreground focus:outline-none cursor-pointer"
                     >
                       <option value="all">All Folders ({activeSuite.length})</option>
                       {DEFAULT_TEST_FOLDERS.map((folder) => {
@@ -814,20 +817,55 @@ export const SetupView: React.FC<SetupViewProps> = ({
                     </select>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2" ref={templatesRef}>
+                  <div className="flex flex-wrap items-center gap-1.5" ref={templatesRef}>
+                    <button
+                      type="button"
+                      disabled={syncingAwsCanaries}
+                      data-testid="setup-sync-aws-synthetics"
+                      onClick={async () => {
+                        setSyncingAwsCanaries(true);
+                        try {
+                          const res = await fetch('/api/v1/synthetics/canaries/sync', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ appId: activeProp.id }),
+                          });
+                          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                          const data = await res.json();
+                          toast.success(
+                            `Synced ${data.totalSyncedCanaries ?? 2} AWS Synthetics canaries for ${activeProp.id}`
+                          );
+                        } catch (err) {
+                          toast.error(
+                            `AWS sync failed: ${err instanceof Error ? err.message : 'Error'}`
+                          );
+                        } finally {
+                          setSyncingAwsCanaries(false);
+                        }
+                      }}
+                      className="sc-btn sc-btn-secondary"
+                    >
+                      {syncingAwsCanaries ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+                      ) : (
+                        <UploadCloud className="h-3.5 w-3.5 text-primary" />
+                      )}
+                      <span>Sync AWS</span>
+                    </button>
+
                     <div className="relative">
                       <button
                         type="button"
                         onClick={() => setTemplatesOpen((v) => !v)}
                         data-testid="btn-check-templates"
-                        className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-3 text-xs font-medium text-foreground cursor-pointer whitespace-nowrap transition-colors"
+                        className="sc-btn sc-btn-secondary"
                       >
                         <span>Templates</span>
                         <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
                       </button>
 
                       {templatesOpen && (
-                        <div className="studio-glass absolute right-0 top-9.5 z-40 w-60 rounded-2xl p-1.5 text-xs">
+                        <div className="studio-glass absolute right-0 top-9.5 z-40 w-60 rounded-xl p-1 text-xs">
                           <div className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                             Quick Presets
                           </div>
@@ -840,7 +878,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                                 openCreateComplexModal(preset.template);
                               }}
                               data-testid={`setup-${preset.id}`}
-                              className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-foreground hover:bg-[var(--sc-surface-hover)] cursor-pointer transition-colors"
+                              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-foreground hover:bg-[var(--sc-surface-hover)] cursor-pointer transition-colors"
                             >
                               <Plus className="h-3 w-3 text-primary shrink-0" />
                               <span>{preset.label}</span>
@@ -854,7 +892,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                       type="button"
                       onClick={() => setShowQuickAddRow((v) => !v)}
                       data-testid="btn-toggle-quick-add"
-                      className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-3 text-xs font-medium text-foreground cursor-pointer whitespace-nowrap transition-colors"
+                      className="sc-btn sc-btn-secondary"
                     >
                       <Plus className="h-3.5 w-3.5 text-primary" />
                       <span>Quick URL</span>
@@ -864,7 +902,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                       type="button"
                       onClick={() => openCreateComplexModal()}
                       data-testid="btn-new-complex-test"
-                      className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-[0_6px_16px_-4px_rgba(37,99,235,0.4)] hover:opacity-95 cursor-pointer whitespace-nowrap transition-all"
+                      className="sc-btn sc-btn-primary"
                     >
                       <SlidersHorizontal className="h-3.5 w-3.5" />
                       <span>New Check</span>
@@ -878,7 +916,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                       handleAddCheck(e);
                       setShowQuickAddRow(false);
                     }}
-                    className="grid grid-cols-1 gap-2.5 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/50 px-5 py-3 sm:grid-cols-[1.2fr_1.3fr_76px_76px_100px_auto]"
+                    className="grid grid-cols-1 gap-2 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/50 px-4 py-2.5 sm:grid-cols-[1.2fr_1.3fr_76px_76px_100px_auto]"
                   >
                     <input
                       type="text"
@@ -887,7 +925,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                       placeholder="Quick add path (e.g. /pricing)"
                       aria-label="New check path"
                       data-testid="add-check-path"
-                      className="studio-input h-8 rounded-xl px-3 font-mono text-xs text-foreground focus:outline-none"
+                      className="studio-input h-8 rounded-lg px-2.5 font-mono text-xs text-foreground focus:outline-none"
                     />
                     <input
                       type="text"
@@ -896,7 +934,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                       placeholder="Check Name"
                       aria-label="New check name"
                       data-testid="add-check-name"
-                      className="studio-input h-8 rounded-xl px-3 text-xs text-foreground focus:outline-none"
+                      className="studio-input h-8 rounded-lg px-2.5 text-xs text-foreground focus:outline-none"
                     />
                     <input
                       type="text"
@@ -905,13 +943,13 @@ export const SetupView: React.FC<SetupViewProps> = ({
                       placeholder="200"
                       aria-label="New check expected status"
                       data-testid="add-check-status"
-                      className="studio-input h-8 rounded-xl px-2.5 font-mono text-xs text-foreground focus:outline-none"
+                      className="studio-input h-8 rounded-lg px-2.5 font-mono text-xs text-foreground focus:outline-none"
                     />
                     <select
                       value={newCheckMethod}
                       onChange={(e) => setNewCheckMethod(e.target.value)}
                       aria-label="New check HTTP method"
-                      className="studio-input h-8 rounded-xl px-2.5 font-mono text-xs text-foreground focus:outline-none"
+                      className="studio-input h-8 rounded-lg px-2.5 font-mono text-xs text-foreground focus:outline-none"
                     >
                       <option value="GET">GET</option>
                       <option value="HEAD">HEAD</option>
@@ -923,12 +961,12 @@ export const SetupView: React.FC<SetupViewProps> = ({
                       onChange={(e) => setNewCheckCategory(e.target.value)}
                       placeholder="Category"
                       aria-label="New check category"
-                      className="studio-input h-8 rounded-xl px-3 text-xs text-foreground focus:outline-none"
+                      className="studio-input h-8 rounded-lg px-2.5 text-xs text-foreground focus:outline-none"
                     />
                     <button
                       type="submit"
                       data-testid="btn-add-check"
-                      className="inline-flex h-8 items-center justify-center gap-1 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-xs hover:opacity-95 cursor-pointer whitespace-nowrap"
+                      className="sc-btn sc-btn-primary"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       <span>Add</span>
@@ -938,14 +976,14 @@ export const SetupView: React.FC<SetupViewProps> = ({
 
                 <div className="flex-1 min-h-0 overflow-auto">
                   <table className="w-full border-collapse text-left text-xs">
-                    <thead className="sticky top-0 z-10 bg-[var(--sc-surface)]/90 backdrop-blur-md">
-                      <tr className="border-b border-[var(--sc-hairline)] text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                        <th className="px-4 py-2">ID</th>
-                        <th className="px-4 py-2">Monitor & Check Name</th>
-                        <th className="px-4 py-2">Endpoint / Spec</th>
-                        <th className="px-4 py-2">Expected</th>
-                        <th className="px-4 py-2">State</th>
-                        <th className="px-4 py-2 text-right">Actions</th>
+                    <thead className="sticky top-0 z-10 bg-[var(--sc-surface)]/95 backdrop-blur-md">
+                      <tr className="sc-table-head">
+                        <th className="px-4 py-2.5">ID</th>
+                        <th className="px-4 py-2.5">Monitor &amp; Check Name</th>
+                        <th className="px-4 py-2.5">Endpoint / Spec</th>
+                        <th className="px-4 py-2.5">Expected</th>
+                        <th className="px-4 py-2.5">State</th>
+                        <th className="px-4 py-2.5 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--sc-hairline)]">
@@ -1061,7 +1099,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                                 {tc.enabled !== false ? 'Active' : 'Disabled'}
                               </button>
                             </td>
-                            <td className="px-4 py-2.5 text-right whitespace-nowrap align-top">
+                            <td className="px-4 py-2 text-right whitespace-nowrap align-top">
                               <div className="inline-flex items-center gap-1">
                                 {onInspectCheckInWorkbench && (
                                   <button
@@ -1072,8 +1110,9 @@ export const SetupView: React.FC<SetupViewProps> = ({
                                     data-testid={`inspect-check-btn-${tc.id}`}
                                     aria-label={`Inspect check ${tc.id} in Compare`}
                                     title="Inspect this check in Compare window"
-                                    className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--sc-accent)]/12 hover:bg-[var(--sc-accent)]/20 px-2.5 text-[11px] font-semibold text-primary cursor-pointer transition-colors"
+                                    className="sc-btn sc-btn-sm sc-btn-accent"
                                   >
+                                    <GitCompareArrows className="h-3 w-3" />
                                     <span>Compare</span>
                                     <ArrowRight className="h-3 w-3" />
                                   </button>
@@ -1083,7 +1122,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                                   onClick={() => startEditCheck(tc)}
                                   data-testid={`edit-check-btn-${tc.id}`}
                                   aria-label={`Configure check ${tc.id}`}
-                                  className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-2.5 text-[11px] font-medium text-foreground cursor-pointer transition-colors"
+                                  className="sc-btn sc-btn-sm sc-btn-secondary"
                                 >
                                   <Pencil className="h-3 w-3 text-muted-foreground" />
                                   <span>Edit</span>
@@ -1094,7 +1133,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                                   data-testid={`clone-check-btn-${tc.id}`}
                                   aria-label={`Clone check ${tc.id}`}
                                   title="Clone / duplicate check"
-                                  className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-2.5 text-[11px] font-medium text-foreground cursor-pointer transition-colors"
+                                  className="sc-btn sc-btn-sm sc-btn-secondary"
                                 >
                                   <Copy className="h-3 w-3 text-muted-foreground" />
                                   <span>Clone</span>
@@ -1105,7 +1144,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                                   onClick={() => handleReorderCheck(tc.id, 'up')}
                                   aria-label={`Move ${tc.id} up`}
                                   title="Move up"
-                                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-hover)] disabled:opacity-30 cursor-pointer transition-all"
+                                  className="sc-btn sc-btn-icon-sm sc-btn-ghost"
                                 >
                                   <ArrowUp className="h-3.5 w-3.5" />
                                 </button>
@@ -1118,7 +1157,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                                   onClick={() => handleReorderCheck(tc.id, 'down')}
                                   aria-label={`Move ${tc.id} down`}
                                   title="Move down"
-                                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-hover)] disabled:opacity-30 cursor-pointer transition-all"
+                                  className="sc-btn sc-btn-icon-sm sc-btn-ghost"
                                 >
                                   <ArrowDown className="h-3.5 w-3.5" />
                                 </button>
@@ -1128,7 +1167,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                                   onClick={() => handleDeleteCheck(tc.id)}
                                   data-testid={`delete-check-btn-${tc.id}`}
                                   title="Delete check"
-                                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:text-rose-700 dark:hover:text-rose-400 hover:bg-[var(--sc-surface-hover)] disabled:opacity-30 cursor-pointer transition-all"
+                                  className="sc-btn sc-btn-icon-sm sc-btn-ghost hover:text-rose-700 dark:hover:text-rose-400"
                                   aria-label={`Delete check ${tc.id}`}
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
@@ -1150,7 +1189,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                                 setFolderFilter('all');
                                 setCheckSearchQuery('');
                               }}
-                              className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-3.5 text-xs font-medium text-foreground cursor-pointer transition-colors"
+                              className="mt-3 sc-btn sc-btn-secondary"
                             >
                               <RotateCcw className="h-3.5 w-3.5" />
                               <span>Reset filters</span>
@@ -1165,108 +1204,128 @@ export const SetupView: React.FC<SetupViewProps> = ({
             )}
 
             {setupTab === 'envs' && (
-              <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-[var(--sc-hairline)]">
-                {/* 1-Click Real-World Environment Templates (Akamai Edge, AWS CloudFront Header, Different URL) */}
+              <div className="flex flex-1 flex-col min-h-0 lg:overflow-hidden">
+                {/* Single-Line Environments Action Bar with 1-Click Templates & Sync AWS */}
                 <div
                   data-testid="quick-env-templates"
-                  className="bg-[var(--sc-surface-soft)]/30 p-5 space-y-3 text-xs"
+                  className="shrink-0 flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35 px-4 py-2 text-xs"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <span className="font-display text-sm font-semibold text-foreground">
-                        Quick Environment Templates for {activeProp.id}
-                      </span>
-                      <span className="ml-2 text-[11px] text-muted-foreground">
-                        Pick a template to add an environment, or clone any existing environment below.
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+                  <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                    <span className="font-mono text-[11px] font-semibold text-muted-foreground mr-1">
+                      1-Click Templates:
+                    </span>
                     {QUICK_ENVIRONMENT_TEMPLATES.map((tpl) => (
                       <button
                         key={tpl.id}
                         type="button"
                         data-testid={`btn-env-tpl-${tpl.id}`}
                         onClick={() => handleApplyEnvTemplate(tpl)}
-                        className="sc-surface-card flex flex-col justify-between rounded-2xl p-3.5 text-left hover:ring-1 hover:ring-primary/40 transition-all cursor-pointer"
+                        title={tpl.description}
+                        className="sc-btn sc-btn-sm sc-btn-secondary"
                       >
-                        <div>
-                          <div className="flex items-center justify-between gap-1.5">
-                            <span className="font-mono text-[10px] font-semibold text-primary">
-                              {tpl.badge}
-                            </span>
-                            <Plus className="h-3.5 w-3.5 text-primary shrink-0" />
-                          </div>
-                          <div className="mt-1 text-xs font-semibold text-foreground">
-                            {tpl.title}
-                          </div>
-                          <p className="mt-1 text-[11px] text-muted-foreground line-clamp-2">
-                            {tpl.description}
-                          </p>
-                        </div>
+                        <Plus className="h-3 w-3 text-primary shrink-0" />
+                        <span>{tpl.title}</span>
                       </button>
                     ))}
                   </div>
-                </div>
 
-                {/* Custom Environment Form (URL + Optional Routing Headers) */}
-                <form
-                  onSubmit={handleAddEnv}
-                  className="bg-[var(--sc-surface-soft)]/45 p-5 space-y-2.5 text-xs"
-                >
-                  <div className="font-semibold text-foreground">
-                    Add Environment to {activeProp.id}
-                  </div>
-                  <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-[140px_190px_1fr_1fr_auto]">
-                    <input
-                      type="text"
-                      value={newEnvId}
-                      onChange={(e) => setNewEnvId(e.target.value)}
-                      placeholder="ID (e.g. stage)"
-                      aria-label="New environment ID"
-                      data-testid="add-env-id"
-                      className="studio-input h-9 rounded-xl px-3 font-mono text-xs text-foreground focus:outline-none"
-                    />
-                    <input
-                      type="text"
-                      value={newEnvName}
-                      onChange={(e) => setNewEnvName(e.target.value)}
-                      placeholder="Label (e.g. Stage CDN)"
-                      aria-label="New environment display name"
-                      data-testid="add-env-name"
-                      className="studio-input h-9 rounded-xl px-3 text-xs text-foreground focus:outline-none"
-                    />
-                    <input
-                      type="text"
-                      value={newEnvTargetHost}
-                      onChange={(e) => setNewEnvTargetHost(e.target.value)}
-                      placeholder={`Host (e.g. ${resolvePropertyHostname(activeProp.id, newEnvId || 'uat1')})`}
-                      aria-label="New environment target host"
-                      data-testid="add-env-host"
-                      className="studio-input h-9 rounded-xl px-3 font-mono text-xs text-foreground focus:outline-none"
-                    />
-                    <input
-                      type="text"
-                      value={newEnvHeaders}
-                      onChange={(e) => setNewEnvHeaders(e.target.value)}
-                      placeholder="Headers (optional)"
-                      aria-label="New environment custom routing headers"
-                      data-testid="add-env-headers"
-                      className="studio-input h-9 rounded-xl px-3 font-mono text-xs text-foreground focus:outline-none"
-                    />
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
-                      type="submit"
-                      data-testid="btn-add-env"
-                      className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-[0_6px_16px_-4px_rgba(37,99,235,0.4)] hover:opacity-95 cursor-pointer whitespace-nowrap transition-all md:col-span-2 xl:col-span-1"
+                      type="button"
+                      disabled={syncingAwsCanaries}
+                      data-testid="setup-sync-aws-synthetics"
+                      onClick={async () => {
+                        setSyncingAwsCanaries(true);
+                        try {
+                          const res = await fetch('/api/v1/synthetics/canaries/sync', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ appId: activeProp.id }),
+                          });
+                          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                          const data = await res.json();
+                          toast.success(
+                            `Synced ${data.totalSyncedCanaries ?? 2} AWS Synthetics canaries for ${activeProp.id}`
+                          );
+                        } catch (err) {
+                          toast.error(
+                            `AWS sync failed: ${err instanceof Error ? err.message : 'Error'}`
+                          );
+                        } finally {
+                          setSyncingAwsCanaries(false);
+                        }
+                      }}
+                      className="sc-btn sc-btn-secondary"
                     >
-                      <Plus className="h-3.5 w-3.5" />
-                      <span>Add Environment</span>
+                      {syncingAwsCanaries ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+                      ) : (
+                        <UploadCloud className="h-3.5 w-3.5 text-primary" />
+                      )}
+                      <span>Sync AWS</span>
                     </button>
                   </div>
+                </div>
+
+                {/* Single-Line Custom Environment Form Bar */}
+                <form
+                  onSubmit={handleAddEnv}
+                  className="shrink-0 grid grid-cols-1 gap-2 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/50 px-4 py-2.5 sm:grid-cols-2 xl:grid-cols-[130px_170px_1fr_1fr_auto] text-xs"
+                >
+                  <input
+                    type="text"
+                    value={newEnvId}
+                    onChange={(e) => setNewEnvId(e.target.value)}
+                    placeholder="ID (e.g. stage)"
+                    aria-label="New environment ID"
+                    data-testid="add-env-id"
+                    className="studio-input h-8 rounded-lg px-2.5 font-mono text-xs text-foreground focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={newEnvName}
+                    onChange={(e) => setNewEnvName(e.target.value)}
+                    placeholder="Label (e.g. Stage CDN)"
+                    aria-label="New environment display name"
+                    data-testid="add-env-name"
+                    className="studio-input h-8 rounded-lg px-2.5 text-xs text-foreground focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={newEnvTargetHost}
+                    onChange={(e) => setNewEnvTargetHost(e.target.value)}
+                    placeholder={`Host (e.g. ${resolvePropertyHostname(activeProp.id, newEnvId || 'uat1')})`}
+                    aria-label="New environment target host"
+                    data-testid="add-env-host"
+                    className="studio-input h-8 rounded-lg px-2.5 font-mono text-xs text-foreground focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={newEnvHeaders}
+                    onChange={(e) => setNewEnvHeaders(e.target.value)}
+                    placeholder="Headers (optional)"
+                    aria-label="New environment custom routing headers"
+                    data-testid="add-env-headers"
+                    className="studio-input h-8 rounded-lg px-2.5 font-mono text-xs text-foreground focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    data-testid="btn-add-env"
+                    className="sc-btn sc-btn-primary sm:col-span-2 xl:col-span-1"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Add Environment</span>
+                  </button>
                 </form>
 
-                <div className="p-5 space-y-3 text-xs">
+                {/* Edge-to-Edge Architectural Environments Table / Sheet */}
+                <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-[var(--sc-hairline)]">
+                  <div className="sticky top-0 z-10 grid grid-cols-12 items-center border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)]/95 backdrop-blur-md px-4 py-2 sc-table-head">
+                    <div className="col-span-3">Environment &amp; ID</div>
+                    <div className="col-span-5">Canonical → Target URL &amp; Routing Headers</div>
+                    <div className="col-span-2">Edge Resolve IPs</div>
+                    <div className="col-span-2 text-right">Actions</div>
+                  </div>
                   {activeProp.envs.map((env, envIdx) => {
                     const isEditing = editingEnvId === env.id;
 
@@ -1274,7 +1333,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                       return (
                         <div
                           key={env.id}
-                          className="sc-surface-card rounded-2xl ring-1 ring-primary/45 p-4 space-y-3"
+                          className="bg-[var(--sc-surface-soft)]/50 px-4 py-3.5 space-y-3 text-xs"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
@@ -1289,7 +1348,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                                 }
                                 aria-label={`Edit display name for env ${env.id}`}
                                 data-testid={`edit-env-name-${env.id}`}
-                                className="studio-input h-8 rounded-xl px-2.5 text-xs text-foreground focus:outline-none"
+                                className="studio-input h-8 rounded-lg px-2.5 text-xs text-foreground focus:outline-none"
                               />
                             </div>
                           </div>
@@ -1335,7 +1394,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                                     }))
                                   }
                                   placeholder="Canonical host"
-                                  className="studio-input h-8 rounded-xl px-2.5 font-mono text-xs text-foreground focus:outline-none"
+                                  className="studio-input h-8 rounded-lg px-2.5 font-mono text-xs text-foreground focus:outline-none"
                                 />
                                 <input
                                   type="text"
@@ -1350,7 +1409,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                                   }
                                   placeholder="Environment host or different URL"
                                   data-testid={`edit-env-mapped-${env.id}-${idx}`}
-                                  className="studio-input h-8 rounded-xl px-2.5 font-mono text-xs text-foreground focus:outline-none"
+                                  className="studio-input h-8 rounded-lg px-2.5 font-mono text-xs text-foreground focus:outline-none"
                                 />
                                 {editEnvDraft.hostEntries.length > 1 && (
                                   <button
@@ -1364,7 +1423,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                                       }))
                                     }
                                     aria-label="Remove host mapping"
-                                    className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-rose-600 cursor-pointer"
+                                    className="sc-btn sc-btn-icon-sm sc-btn-ghost hover:text-rose-600"
                                   >
                                     <Trash2 className="h-3 w-3" />
                                   </button>
@@ -1388,7 +1447,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                               }
                               placeholder="aws-cf-cd-staging: true; x-canary-stage: candidate"
                               data-testid={`edit-env-headers-${env.id}`}
-                              className="studio-input h-8 w-full rounded-xl px-2.5 font-mono text-xs text-foreground focus:outline-none"
+                              className="studio-input h-8 w-full rounded-lg px-2.5 font-mono text-xs text-foreground focus:outline-none"
                             />
                           </div>
 
@@ -1396,7 +1455,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                             <button
                               type="button"
                               onClick={() => setEditingEnvId(null)}
-                              className="inline-flex h-7.5 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-3 text-[11px] font-medium cursor-pointer"
+                              className="sc-btn sc-btn-sm sc-btn-secondary"
                             >
                               Cancel
                             </button>
@@ -1404,7 +1463,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                               type="button"
                               onClick={() => handleSaveEditEnv(env.id)}
                               data-testid={`save-env-${env.id}`}
-                              className="inline-flex h-7.5 items-center gap-1 rounded-full bg-primary px-3.5 text-[11px] font-semibold text-primary-foreground shadow-xs cursor-pointer"
+                              className="sc-btn sc-btn-sm sc-btn-primary"
                             >
                               <Check className="h-3 w-3" /> Save Environment
                             </button>
@@ -1424,127 +1483,129 @@ export const SetupView: React.FC<SetupViewProps> = ({
                       <div
                         key={env.id}
                         data-testid={`env-card-${env.id}`}
-                        className="sc-surface-card rounded-2xl p-4 space-y-2.5"
+                        className="grid grid-cols-1 lg:grid-cols-12 items-start gap-3 px-4 py-3 text-xs hover:bg-[var(--sc-surface-hover)]/45 transition-colors"
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex flex-wrap items-baseline gap-2">
+                        <div className="lg:col-span-3 min-w-0">
+                          <div className="flex items-center gap-1.5">
                             <span className="font-mono font-semibold text-foreground">
                               {env.name}
                             </span>
                             <span className="font-mono text-[11px] text-muted-foreground">
                               ({env.id})
                             </span>
-                            <span className="font-mono text-[11px] text-primary">
-                              ·{' '}
-                              {hasDifferentUrl
-                                ? 'Different URL Mapping'
-                                : headerText
-                                ? 'Same URL + Header Routing'
-                                : 'Same URL + Edge Routing'}
-                            </span>
                           </div>
-
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            {onCompareEnvironmentInWorkbench && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  onCompareEnvironmentInWorkbench(activeProp.id, env.id)
-                                }
-                                data-testid={`compare-env-btn-${env.id}`}
-                                title={`Open Compare window with ${env.name} (${env.id}) selected`}
-                                className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--sc-accent)]/12 hover:bg-[var(--sc-accent)]/20 px-2.5 text-[11px] font-semibold text-primary cursor-pointer transition-colors"
-                              >
-                                <span>Compare</span>
-                                <ArrowRight className="h-3 w-3" />
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => handleCloneEnv(env.id)}
-                              data-testid={`clone-env-btn-${env.id}`}
-                              aria-label={`Clone environment ${env.id}`}
-                              title={`Duplicate environment ${env.name} (${env.id})`}
-                              className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-2.5 text-[11px] font-medium text-foreground cursor-pointer transition-colors"
-                            >
-                              <Copy className="h-3 w-3 text-muted-foreground" />
-                              <span>Clone</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => startEditEnv(env)}
-                              data-testid={`edit-env-btn-${env.id}`}
-                              className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] px-2.5 text-[11px] font-medium text-foreground cursor-pointer transition-colors"
-                            >
-                              <Pencil className="h-3 w-3 text-muted-foreground" />
-                              <span>Edit</span>
-                            </button>
-                            <button
-                              type="button"
-                              disabled={envIdx === 0}
-                              onClick={() => handleReorderEnv(env.id, 'up')}
-                              data-testid={`move-env-up-${env.id}`}
-                              aria-label={`Move environment ${env.id} up`}
-                              title="Move environment up"
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] text-muted-foreground hover:text-foreground disabled:opacity-30 cursor-pointer transition-colors"
-                            >
-                              <ArrowUp className="h-3.5 w-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              disabled={envIdx === activeProp.envs.length - 1}
-                              onClick={() => handleReorderEnv(env.id, 'down')}
-                              data-testid={`move-env-down-${env.id}`}
-                              aria-label={`Move environment ${env.id} down`}
-                              title="Move environment down"
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] text-muted-foreground hover:text-foreground disabled:opacity-30 cursor-pointer transition-colors"
-                            >
-                              <ArrowDown className="h-3.5 w-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              disabled={activeProp.envs.length <= 1}
-                              onClick={() => handleDeleteEnv(env.id)}
-                              data-testid={`delete-env-btn-${env.id}`}
-                              aria-label={`Delete environment ${env.id}`}
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] border border-[var(--sc-hairline)] text-muted-foreground hover:text-rose-600 disabled:opacity-30 cursor-pointer transition-colors"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
+                          <div className="mt-0.5 font-mono text-[11px] text-primary">
+                            {hasDifferentUrl
+                              ? 'Different URL Mapping'
+                              : headerText
+                              ? 'Same URL + Header Routing'
+                              : 'Same URL + Edge Routing'}
                           </div>
                         </div>
 
-                        <div className="space-y-1.5 font-mono text-[11px] text-muted-foreground">
+                        <div className="lg:col-span-5 space-y-1 font-mono text-[11px] text-muted-foreground min-w-0">
                           {hostPairs.map(([canonical, mapped]) => (
                             <div
                               key={canonical}
-                              className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--sc-hairline)] pt-1.5"
+                              className="flex flex-wrap items-center gap-1.5"
                             >
                               <span>https://{canonical}</span>
                               <span className="text-foreground">
                                 → https://{mapped}{' '}
-                                {canonical.toLowerCase() === String(mapped).toLowerCase()
-                                  ? '(Same URL)'
-                                  : '(Different URL)'}
+                                <span className="text-muted-foreground">
+                                  {canonical.toLowerCase() === String(mapped).toLowerCase()
+                                    ? '(Same URL)'
+                                    : '(Different URL)'}
+                                </span>
                               </span>
                             </div>
                           ))}
                           {headerText && (
-                            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--sc-hairline)] pt-1.5">
-                              <span>Routing Headers</span>
-                              <span className="text-primary">{headerText}</span>
+                            <div className="text-primary truncate" title={headerText}>
+                              Headers: {headerText}
                             </div>
                           )}
-                          {env.edgeIps && (env.edgeIps.staging || env.edgeIps.prod) && (
-                            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--sc-hairline)] pt-1.5">
-                              <span>Edge Resolve IPs</span>
-                              <span className="text-foreground">
-                                {env.edgeIps.staging ? `Stage: ${env.edgeIps.staging}` : ''}
-                                {env.edgeIps.staging && env.edgeIps.prod ? ' · ' : ''}
-                                {env.edgeIps.prod ? `Prod: ${env.edgeIps.prod}` : ''}
-                              </span>
+                        </div>
+
+                        <div className="lg:col-span-2 font-mono text-[11px] text-muted-foreground tabular-nums">
+                          {env.edgeIps && (env.edgeIps.staging || env.edgeIps.prod) ? (
+                            <div>
+                              {env.edgeIps.staging && <div>Stg: {env.edgeIps.staging}</div>}
+                              {env.edgeIps.prod && <div>Prd: {env.edgeIps.prod}</div>}
                             </div>
+                          ) : (
+                            <span>Auto PoP DNS</span>
                           )}
+                        </div>
+
+                        <div className="lg:col-span-2 flex flex-wrap items-center justify-end gap-1 shrink-0">
+                          {onCompareEnvironmentInWorkbench && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onCompareEnvironmentInWorkbench(activeProp.id, env.id)
+                              }
+                              data-testid={`compare-env-btn-${env.id}`}
+                              title={`Open Compare window with ${env.name} (${env.id}) selected`}
+                              className="sc-btn sc-btn-sm sc-btn-accent"
+                            >
+                              <GitCompareArrows className="h-3 w-3" />
+                              <span>Compare</span>
+                              <ArrowRight className="h-3 w-3" />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => startEditEnv(env)}
+                            data-testid={`edit-env-btn-${env.id}`}
+                            className="sc-btn sc-btn-sm sc-btn-secondary"
+                          >
+                            <Pencil className="h-3 w-3 text-muted-foreground" />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleCloneEnv(env.id)}
+                            data-testid={`clone-env-btn-${env.id}`}
+                            aria-label={`Clone environment ${env.id}`}
+                            title={`Duplicate environment ${env.name} (${env.id})`}
+                            className="sc-btn sc-btn-sm sc-btn-secondary"
+                          >
+                            <Copy className="h-3 w-3 text-muted-foreground" />
+                            <span>Clone</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={envIdx === 0}
+                            onClick={() => handleReorderEnv(env.id, 'up')}
+                            data-testid={`move-env-up-${env.id}`}
+                            aria-label={`Move environment ${env.id} up`}
+                            title="Move environment up"
+                            className="sc-btn sc-btn-icon-sm sc-btn-ghost"
+                          >
+                            <ArrowUp className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={envIdx === activeProp.envs.length - 1}
+                            onClick={() => handleReorderEnv(env.id, 'down')}
+                            data-testid={`move-env-down-${env.id}`}
+                            aria-label={`Move environment ${env.id} down`}
+                            title="Move environment down"
+                            className="sc-btn sc-btn-icon-sm sc-btn-ghost"
+                          >
+                            <ArrowDown className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={activeProp.envs.length <= 1}
+                            onClick={() => handleDeleteEnv(env.id)}
+                            data-testid={`delete-env-btn-${env.id}`}
+                            aria-label={`Delete environment ${env.id}`}
+                            className="sc-btn sc-btn-icon-sm sc-btn-ghost hover:text-rose-600"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
                         </div>
                       </div>
                     );

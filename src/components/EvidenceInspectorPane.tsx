@@ -699,9 +699,9 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
   if (!item || !cand) {
     return (
       <section className="flex flex-1 items-center justify-center p-6 sm:p-10">
-        <div className="sc-surface-card w-full max-w-xl rounded-3xl p-6 sm:p-8 space-y-5">
+        <div className="sc-surface-card w-full max-w-xl rounded-2xl p-6 sm:p-8 space-y-5">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+            <div className="sc-badge bg-primary/10 px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
               Awaiting Live Comparison Run
             </div>
             <h2 className="font-display text-xl font-bold tracking-tight text-foreground">
@@ -749,7 +749,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                 type="button"
                 onClick={onRunLiveDiff}
                 data-testid="empty-inspector-run-diff-btn"
-                className="inline-flex h-9 items-center gap-2 rounded-full bg-primary px-5 text-xs font-semibold text-primary-foreground shadow-[0_6px_16px_-4px_rgba(37,99,235,0.45)] hover:opacity-95 cursor-pointer transition-opacity"
+                className="sc-btn sc-btn-primary h-9 px-5"
               >
                 <RotateCw className="h-3.5 w-3.5" />
                 <span>Run Live Diff Now</span>
@@ -831,7 +831,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
       className="flex flex-1 flex-col bg-transparent min-w-0 lg:min-h-0 lg:h-full lg:overflow-hidden"
     >
       {/* Tier 1: Translucent Check Identity, Gates & Actions */}
-      <div className="shrink-0 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)]/80 backdrop-blur-xl px-4 py-1.5">
+      <div className="shrink-0 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)]/85 backdrop-blur-xl px-4 py-1.5">
         <div className="flex flex-wrap items-center justify-between gap-2 min-h-7">
           <div className="flex flex-wrap items-center gap-2 min-w-0 flex-1">
             <span className="font-mono text-xs font-bold text-primary shrink-0">
@@ -841,10 +841,10 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
               {item.testName}
             </h2>
             <span
-              className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums shrink-0 ${
+              className={`sc-badge border ${
                 cand.actualStatus >= 400
-                  ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
-                  : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400'
+                  ? 'bg-rose-500/12 border-rose-500/25 text-rose-700 dark:text-rose-400'
+                  : 'bg-emerald-500/12 border-emerald-500/25 text-emerald-700 dark:text-emerald-400'
               }`}
             >
               HTTP {cand.actualStatus}
@@ -869,7 +869,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                 }}
                 aria-label="Copy target URL"
                 title="Copy target URL"
-                className="inline-flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground cursor-pointer shrink-0 transition-colors"
+                className="inline-flex h-5 w-5 items-center justify-center rounded-md text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground cursor-pointer shrink-0 transition-colors"
               >
                 {copiedUrl ? (
                   <Check className="h-2.5 w-2.5 text-emerald-600" />
@@ -893,7 +893,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
               </span>
             )}
 
-            {/* Inline Compact Gate Pills */}
+            {/* Inline Compact Gate Badges */}
             <div
               data-testid="page-verification-profile"
               className="hidden 2xl:inline-flex items-center gap-1 text-[10px] font-mono ml-1"
@@ -901,10 +901,10 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
               <button
                 type="button"
                 onClick={() => onChangeTab('headers')}
-                className={`inline-flex items-center rounded-full px-2 py-0.5 cursor-pointer transition-colors ${
+                className={`sc-badge border cursor-pointer transition-colors ${
                   compareMode === 'single' || unacceptedHeaderCount === 0
-                    ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                    ? 'bg-emerald-500/12 border-emerald-500/25 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-amber-500/15 border-amber-500/30 text-amber-800 dark:text-amber-300'
                 }`}
               >
                 Hdr {compareMode === 'single' ? headerKeys.length : unacceptedHeaderCount === 0 ? '✓' : unacceptedHeaderCount}
@@ -912,10 +912,10 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
               <button
                 type="button"
                 onClick={() => onChangeTab('cookies')}
-                className={`inline-flex items-center rounded-full px-2 py-0.5 cursor-pointer transition-colors ${
+                className={`sc-badge border cursor-pointer transition-colors ${
                   compareMode === 'single' || unacceptedCookieCount === 0
-                    ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                    ? 'bg-emerald-500/12 border-emerald-500/25 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-amber-500/15 border-amber-500/30 text-amber-800 dark:text-amber-300'
                 }`}
               >
                 Cki {compareMode === 'single' ? cookieKeys.length : unacceptedCookieCount === 0 ? '✓' : unacceptedCookieCount}
@@ -923,10 +923,10 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
               <button
                 type="button"
                 onClick={() => onChangeTab('image')}
-                className={`inline-flex items-center rounded-full px-2 py-0.5 cursor-pointer transition-colors ${
+                className={`sc-badge border cursor-pointer transition-colors ${
                   compareMode === 'single' || unacceptedDriftParamCount === 0 || effectivePixelDiff <= 0.1
-                    ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                    ? 'bg-emerald-500/12 border-emerald-500/25 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-amber-500/15 border-amber-500/30 text-amber-800 dark:text-amber-300'
                 }`}
               >
                 {compareMode === 'single' ? '1280×760' : `UI ${effectivePixelDiff.toFixed(1)}%`}
@@ -936,7 +936,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
 
           <div className="flex items-center gap-1.5 shrink-0">
             {(onPrevCheck || onNextCheck) && (
-              <div className="inline-flex items-center rounded-full bg-[var(--sc-surface-soft)] p-0.5">
+              <div className="sc-segmented-sm">
                 <button
                   type="button"
                   onClick={onPrevCheck}
@@ -944,7 +944,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                   data-testid="btn-prev-check"
                   aria-label="Previous check"
                   title="Previous check (K)"
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground disabled:opacity-35 cursor-pointer transition-colors"
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-[5px] text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground disabled:opacity-35 cursor-pointer transition-colors"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                 </button>
@@ -955,7 +955,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                   data-testid="btn-next-check"
                   aria-label="Next check"
                   title="Next check (J)"
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground disabled:opacity-35 cursor-pointer transition-colors"
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-[5px] text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground disabled:opacity-35 cursor-pointer transition-colors"
                 >
                   <ChevronRight className="h-3.5 w-3.5" />
                 </button>
@@ -967,7 +967,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
               onClick={() => onRerunCheck(item.testId)}
               disabled={isRerunningThis}
               data-testid="btn-rerun-check"
-              className="inline-flex h-7 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] px-3 text-[11px] font-medium text-foreground disabled:opacity-60 whitespace-nowrap cursor-pointer transition-colors"
+              className="sc-btn sc-btn-sm sc-btn-secondary"
             >
               <RotateCw
                 className={`h-3 w-3 text-primary ${isRerunningThis ? 'animate-spin' : ''}`}
@@ -981,7 +981,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                 onClick={() => onCloneCheck(item.testId)}
                 data-testid="inspector-clone-check-btn"
                 title={`Clone check ${item.testId}`}
-                className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] px-2.5 text-[11px] font-medium text-foreground whitespace-nowrap cursor-pointer transition-colors"
+                className="sc-btn sc-btn-sm sc-btn-secondary"
               >
                 <Copy className="h-3 w-3 text-muted-foreground" />
                 <span>Clone</span>
@@ -994,7 +994,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                 onClick={() => onEditCheck(item.testId)}
                 data-testid="inspector-edit-check-btn"
                 title={`Configure check ${item.testId} in Settings`}
-                className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] px-2.5 text-[11px] font-medium text-foreground whitespace-nowrap cursor-pointer transition-colors"
+                className="sc-btn sc-btn-sm sc-btn-secondary"
               >
                 <Pencil className="h-3 w-3 text-muted-foreground" />
                 <span>Edit</span>
@@ -1010,7 +1010,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
               }}
               data-testid="btn-copy-curl"
               title="Copy zero-secret cURL --resolve command"
-              className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] px-2.5 text-[11px] font-medium text-foreground whitespace-nowrap cursor-pointer transition-colors"
+              className="sc-btn sc-btn-sm sc-btn-secondary"
             >
               {copiedCurl ? (
                 <Check className="h-3 w-3 text-emerald-600" />
@@ -1029,7 +1029,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
               }}
               data-testid="btn-copy-mcp"
               title="Copy MCP JSON-RPC 2.0 inspect_check_evidence request"
-              className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] px-2.5 text-[11px] font-medium text-foreground whitespace-nowrap cursor-pointer transition-colors"
+              className="sc-btn sc-btn-sm sc-btn-secondary"
             >
               {copiedMcp ? (
                 <Check className="h-3 w-3 text-emerald-600" />
@@ -1043,7 +1043,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
       </div>
 
       {/* Tier 2: Full-width Dimension Tab Strip + Inline Filters */}
-      <div className="shrink-0 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)]/55 backdrop-blur-md px-4">
+      <div className="shrink-0 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)]/60 backdrop-blur-md px-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div role="tablist" aria-label="Evidence dimensions" className="flex items-center gap-6 overflow-x-auto">
             {tabs.map((tab) => {
@@ -1073,7 +1073,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                       layoutId="inspector-dim-tab"
                       transition={{ type: 'spring', stiffness: 480, damping: 36 }}
                       aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-primary"
+                      className="absolute inset-x-0 bottom-0 h-0.5 rounded-sm bg-primary"
                     />
                   )}
                 </button>
@@ -1084,7 +1084,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
           {activeTab === 'headers' && (
             <div className="flex flex-wrap items-center gap-2 py-1.5">
               <div className="relative w-44 sm:w-52">
-                <Search className="pointer-events-none absolute left-3 top-2 h-3.5 w-3.5 text-muted-foreground" />
+                <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-muted-foreground" />
                 <input
                   type="text"
                   value={headerQuery}
@@ -1092,14 +1092,14 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                   placeholder="Filter headers…"
                   aria-label="Filter headers"
                   data-testid="inspector-header-search"
-                  className="studio-input h-7.5 w-full rounded-full pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground"
+                  className="studio-input h-7 w-full rounded-md pl-8 pr-7 text-[11px] text-foreground placeholder:text-muted-foreground"
                 />
                 {headerQuery && (
                   <button
                     type="button"
                     onClick={() => setHeaderQuery('')}
                     aria-label="Clear header search"
-                    className="absolute right-2.5 top-2 text-muted-foreground hover:text-foreground cursor-pointer"
+                    className="absolute right-2 top-2 text-muted-foreground hover:text-foreground cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -1107,17 +1107,17 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
               </div>
 
               {compareMode === 'single' ? (
-                <span className="inline-flex h-7 items-center rounded-full bg-[var(--sc-surface-soft)] px-3 font-mono text-[11px] font-semibold text-foreground">
+                <span className="sc-badge bg-[var(--sc-surface-soft)] border border-[var(--sc-hairline)] text-foreground">
                   All Captured ({headerKeys.length})
                 </span>
               ) : (
-                <div className="inline-flex h-7.5 items-center rounded-full bg-[var(--sc-surface-soft)] p-0.5 text-[11px]">
+                <div className="sc-segmented-sm">
                   <button
                     type="button"
                     onClick={() => setHeaderFilter('diffs')}
-                    className={`h-6.5 rounded-full px-2.5 font-medium cursor-pointer transition-colors whitespace-nowrap ${
+                    className={`h-6 rounded-[5px] px-2.5 font-medium cursor-pointer transition-colors whitespace-nowrap ${
                       headerFilter === 'diffs'
-                        ? 'bg-primary text-primary-foreground shadow-xs'
+                        ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
                         : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
@@ -1126,9 +1126,9 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                   <button
                     type="button"
                     onClick={() => setHeaderFilter('all')}
-                    className={`h-6.5 rounded-full px-2.5 font-medium cursor-pointer transition-colors whitespace-nowrap ${
+                    className={`h-6 rounded-[5px] px-2.5 font-medium cursor-pointer transition-colors whitespace-nowrap ${
                       headerFilter === 'all'
-                        ? 'bg-primary text-primary-foreground shadow-xs'
+                        ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
                         : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
@@ -1142,7 +1142,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
           {activeTab === 'cookies' && (
             <div className="flex flex-wrap items-center gap-2 py-1.5">
               <div className="relative w-44 sm:w-52">
-                <Search className="pointer-events-none absolute left-3 top-2 h-3.5 w-3.5 text-muted-foreground" />
+                <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-muted-foreground" />
                 <input
                   type="text"
                   value={cookieQuery}
@@ -1150,14 +1150,14 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                   placeholder="Filter cookies…"
                   aria-label="Filter cookies"
                   data-testid="inspector-cookie-search"
-                  className="studio-input h-7.5 w-full rounded-full pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground"
+                  className="studio-input h-7 w-full rounded-md pl-8 pr-7 text-[11px] text-foreground placeholder:text-muted-foreground"
                 />
                 {cookieQuery && (
                   <button
                     type="button"
                     onClick={() => setCookieQuery('')}
                     aria-label="Clear cookie search"
-                    className="absolute right-2.5 top-2 text-muted-foreground hover:text-foreground cursor-pointer"
+                    className="absolute right-2 top-2 text-muted-foreground hover:text-foreground cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -1165,17 +1165,17 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
               </div>
 
               {compareMode === 'single' ? (
-                <span className="inline-flex h-7 items-center rounded-full bg-[var(--sc-surface-soft)] px-3 font-mono text-[11px] font-semibold text-foreground">
+                <span className="sc-badge bg-[var(--sc-surface-soft)] border border-[var(--sc-hairline)] text-foreground">
                   All Captured ({cookieKeys.length})
                 </span>
               ) : (
-                <div className="inline-flex h-7.5 items-center rounded-full bg-[var(--sc-surface-soft)] p-0.5 text-[11px]">
+                <div className="sc-segmented-sm">
                   <button
                     type="button"
                     onClick={() => setCookieFilter('diffs')}
-                    className={`h-6.5 rounded-full px-2.5 font-medium cursor-pointer transition-colors whitespace-nowrap ${
+                    className={`h-6 rounded-[5px] px-2.5 font-medium cursor-pointer transition-colors whitespace-nowrap ${
                       cookieFilter === 'diffs'
-                        ? 'bg-primary text-primary-foreground shadow-xs'
+                        ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
                         : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
@@ -1184,9 +1184,9 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                   <button
                     type="button"
                     onClick={() => setCookieFilter('all')}
-                    className={`h-6.5 rounded-full px-2.5 font-medium cursor-pointer transition-colors whitespace-nowrap ${
+                    className={`h-6 rounded-[5px] px-2.5 font-medium cursor-pointer transition-colors whitespace-nowrap ${
                       cookieFilter === 'all'
-                        ? 'bg-primary text-primary-foreground shadow-xs'
+                        ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
                         : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
@@ -1238,7 +1238,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                       <div className="flex items-center gap-2.5">
                         <span className="text-foreground/90">{a.actual}</span>
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                          className={`sc-badge ${
                             a.passed
                               ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400'
                               : 'bg-rose-500/12 text-rose-700 dark:text-rose-400'
@@ -1303,7 +1303,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                           <button
                             type="button"
                             onClick={() => onToggleAcceptHeader(d.kind)}
-                            className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--sc-surface)] px-3 font-sans text-[11px] font-medium hover:bg-[var(--sc-surface-hover)] cursor-pointer shadow-xs"
+                            className="sc-btn sc-btn-sm sc-btn-secondary"
                           >
                             {d.accepted ? (
                               <>
@@ -1325,19 +1325,19 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
             <div className="sc-surface-card overflow-x-auto rounded-2xl">
               <table className="w-full table-fixed border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    <th className="w-[22%] px-3 py-2">Header</th>
-                    <th className={compareMode === 'single' ? 'w-[66%] px-3 py-2' : 'w-[33%] px-3 py-2'}>
+                  <tr className="sc-table-head">
+                    <th className="w-[22%] px-3.5 py-2.5">Header</th>
+                    <th className={compareMode === 'single' ? 'w-[66%] px-3.5 py-2.5' : 'w-[33%] px-3.5 py-2.5'}>
                       {compareMode === 'single'
                         ? `Captured Value (${candidateProfile?.label || candidateLabel})`
                         : `Env A (${candidateProfile?.label || candidateLabel})`}
                     </th>
                     {compareMode === 'compare' && (
-                      <th className="w-[33%] px-3 py-2">
+                      <th className="w-[33%] px-3.5 py-2.5">
                         Env B ({baselineProfile?.label || baselineLabel})
                       </th>
                     )}
-                    <th className="w-[12%] px-3 py-2 text-right">
+                    <th className="w-[12%] px-3.5 py-2.5 text-right">
                       {compareMode === 'single' ? 'Status' : 'Action'}
                     </th>
                   </tr>
@@ -1383,7 +1383,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                                 type="button"
                                 onClick={() => copyWithFeedback(`hA-${key}`, valA)}
                                 aria-label={`Copy staging ${key}`}
-                                className="opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground cursor-pointer transition-opacity"
+                                className="opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground cursor-pointer transition-opacity"
                               >
                                 {copiedCellKey === `hA-${key}` ? (
                                   <Check className="h-3 w-3 text-emerald-600" />
@@ -1403,7 +1403,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                                   type="button"
                                   onClick={() => copyWithFeedback(`hB-${key}`, valB)}
                                   aria-label={`Copy prod ${key}`}
-                                  className="opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground cursor-pointer transition-opacity"
+                                  className="opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground cursor-pointer transition-opacity"
                                 >
                                   {copiedCellKey === `hB-${key}` ? (
                                     <Check className="h-3 w-3 text-emerald-600" />
@@ -1425,10 +1425,10 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                               type="button"
                               onClick={() => onToggleAcceptHeader(key)}
                               data-testid={`accept-header-${key}`}
-                              className={`inline-flex h-7 items-center gap-1 rounded-full px-3 text-[11px] font-medium cursor-pointer transition-colors ${
+                              className={`sc-btn sc-btn-sm ${
                                 isRuleAccepted
-                                  ? 'bg-[var(--sc-surface-soft)] text-muted-foreground hover:text-foreground'
-                                  : 'bg-primary/12 text-primary hover:bg-primary/20'
+                                  ? 'sc-btn-secondary text-muted-foreground hover:text-foreground'
+                                  : 'sc-btn-accent'
                               }`}
                             >
                               {isRuleAccepted ? (
@@ -1472,7 +1472,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
             <div className="sc-surface-card overflow-x-auto rounded-2xl">
               <table className="w-full table-fixed border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <tr className="sc-table-head">
                     <th className="w-[22%] px-3.5 py-2.5">Cookie Name</th>
                     <th className={compareMode === 'single' ? 'w-[66%] px-3.5 py-2.5' : 'w-[33%] px-3.5 py-2.5'}>
                       {compareMode === 'single'
@@ -1528,7 +1528,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                                 type="button"
                                 onClick={() => copyWithFeedback(`cA-${cookieKey}`, valA)}
                                 aria-label={`Copy staging cookie ${cookieKey}`}
-                                className="opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground cursor-pointer transition-opacity"
+                                className="opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground cursor-pointer transition-opacity"
                               >
                                 {copiedCellKey === `cA-${cookieKey}` ? (
                                   <Check className="h-3 w-3 text-emerald-600" />
@@ -1548,7 +1548,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                                   type="button"
                                   onClick={() => copyWithFeedback(`cB-${cookieKey}`, valB)}
                                   aria-label={`Copy prod cookie ${cookieKey}`}
-                                  className="opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground cursor-pointer transition-opacity"
+                                  className="opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground cursor-pointer transition-opacity"
                                 >
                                   {copiedCellKey === `cB-${cookieKey}` ? (
                                     <Check className="h-3 w-3 text-emerald-600" />
@@ -1570,10 +1570,10 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                               type="button"
                               onClick={() => onToggleAcceptCookie(cookieKey)}
                               data-testid={`accept-cookie-${cookieKey}`}
-                              className={`inline-flex h-7 items-center gap-1 rounded-full px-3 text-[11px] font-medium cursor-pointer transition-colors ${
+                              className={`sc-btn sc-btn-sm ${
                                 isAccepted
-                                  ? 'bg-[var(--sc-surface-soft)] text-muted-foreground hover:text-foreground'
-                                  : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25'
+                                  ? 'sc-btn-secondary text-muted-foreground hover:text-foreground'
+                                  : 'bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 hover:bg-amber-500/25'
                               }`}
                             >
                               {isAccepted ? (
@@ -1617,7 +1617,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
           <div data-testid="single-run-visual-view" className="space-y-3.5">
             <div className="sc-surface-card flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3">
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="rounded-full bg-primary/12 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-primary">
+                <span className="sc-badge bg-primary/12 border border-primary/25 uppercase text-primary">
                   Single Run DOM Capture
                 </span>
                 <span className="font-semibold text-foreground">
@@ -1636,7 +1636,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                   type="button"
                   onClick={() => onRerunCheck(item.testId)}
                   disabled={isRerunningThis}
-                  className="inline-flex h-7.5 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] px-3 text-xs font-medium text-foreground cursor-pointer transition-colors"
+                  className="sc-btn sc-btn-sm sc-btn-secondary"
                 >
                   <RotateCw className={`h-3 w-3 text-primary ${isRerunningThis ? 'animate-spin' : ''}`} />
                   <span>Re-capture Screenshot</span>
@@ -1644,7 +1644,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                 <button
                   type="button"
                   onClick={() => setLightboxOpen(true)}
-                  className="inline-flex h-7.5 w-7.5 items-center justify-center rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] text-foreground cursor-pointer transition-colors"
+                  className="sc-btn sc-btn-icon-sm sc-btn-secondary"
                   aria-label="Expand screenshot"
                 >
                   <Maximize2 className="h-3.5 w-3.5 text-muted-foreground" />
@@ -1707,7 +1707,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                         setRetryNonceA(Date.now());
                         onRerunCheck(item.testId);
                       }}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                      className="sc-btn sc-btn-primary"
                     >
                       <RotateCw className={`h-3.5 w-3.5 ${isRerunningThis ? 'animate-spin' : ''}`} />
                       {isRerunningThis ? 'Capturing Live DOM…' : 'Retry Live Capture'}
@@ -1738,7 +1738,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
             <div className="sc-surface-card rounded-2xl px-4 py-2.5 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2.5 min-w-0 flex-1">
-                  <div className="inline-flex h-7.5 items-center rounded-full bg-[var(--sc-surface-soft)] p-0.5 text-[11px] shrink-0">
+                  <div className="sc-segmented-sm">
                     {(
                       [
                         { id: 'side', label: 'Side-by-Side' },
@@ -1751,9 +1751,9 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                         type="button"
                         onClick={() => setVisualMode(mode.id)}
                         data-testid={`visual-mode-${mode.id}`}
-                        className={`h-6.5 rounded-full px-2.5 font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                        className={`h-6 rounded-[5px] px-2.5 font-medium whitespace-nowrap cursor-pointer transition-colors ${
                           visualMode === mode.id
-                            ? 'bg-primary text-primary-foreground shadow-xs'
+                            ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
                             : 'text-muted-foreground hover:text-foreground'
                         }`}
                       >
@@ -1786,7 +1786,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                     onClick={() => onRunAiJudge(item.testId)}
                     disabled={isAiRunning}
                     data-testid="btn-run-ai-judge"
-                    className="inline-flex h-7.5 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] px-3 text-xs font-medium text-foreground disabled:opacity-60 whitespace-nowrap cursor-pointer transition-colors"
+                    className="sc-btn sc-btn-sm sc-btn-secondary"
                   >
                     <Sparkles
                       className={`h-3 w-3 text-primary ${
@@ -1801,10 +1801,10 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                       type="button"
                       onClick={() => onToggleAcceptVisual(item.testId, driftingVisualParamIds)}
                       data-testid="btn-accept-visual"
-                      className={`inline-flex h-7.5 items-center gap-1 rounded-full px-3 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                      className={`sc-btn sc-btn-sm ${
                         isVisualAccepted
-                          ? 'bg-[var(--sc-surface-soft)] text-muted-foreground hover:text-foreground'
-                          : 'bg-primary/12 text-primary hover:bg-primary/20'
+                          ? 'sc-btn-secondary text-muted-foreground hover:text-foreground'
+                          : 'sc-btn-accent'
                       }`}
                     >
                       {isVisualAccepted ? (
@@ -1822,7 +1822,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                   <button
                     type="button"
                     onClick={() => setLightboxOpen(true)}
-                    className="inline-flex h-7.5 w-7.5 items-center justify-center rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] text-foreground cursor-pointer transition-colors"
+                    className="sc-btn sc-btn-icon-sm sc-btn-secondary"
                     aria-label="Expand screenshots"
                   >
                     <Maximize2 className="h-3.5 w-3.5 text-muted-foreground" />
@@ -1850,14 +1850,14 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                         data-testid={`visual-region-chip-${idx + 1}`}
                         onMouseEnter={() => setHighlightedZoneIndex(idx)}
                         onMouseLeave={() => setHighlightedZoneIndex(null)}
-                        className={`inline-flex h-6.5 items-center overflow-hidden rounded-full text-[11px] transition-colors ${
+                        className={`inline-flex h-6.5 items-center overflow-hidden rounded-md border text-[11px] transition-colors ${
                           isActive
-                            ? 'bg-primary/15 ring-1 ring-primary/50'
+                            ? 'bg-primary/15 border-primary/50'
                             : isParamAccepted
-                            ? 'bg-emerald-500/12'
+                            ? 'bg-emerald-500/12 border-emerald-500/25'
                             : finding.severity === 'major'
-                            ? 'bg-rose-500/12'
-                            : 'bg-amber-500/12'
+                            ? 'bg-rose-500/12 border-rose-500/25'
+                            : 'bg-amber-500/12 border-amber-500/25'
                         }`}
                       >
                         <button
@@ -1931,7 +1931,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                     </span>
                     <span
                       data-testid="vlm-provider-badge"
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${
+                      className={`sc-badge font-mono uppercase tracking-wider ${
                         vlmComparisonReport.source === 'gemini'
                           ? 'bg-blue-500/12 text-blue-700 dark:text-blue-300'
                           : 'bg-amber-500/12 text-amber-700 dark:text-amber-300'
@@ -1945,7 +1945,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                   </div>
                   <span
                     data-testid="vlm-severity-badge"
-                    className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
+                    className={`sc-badge font-mono uppercase ${
                       vlmComparisonReport.parsed.severity === 'MAJOR'
                         ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
                         : vlmComparisonReport.parsed.severity === 'MINOR'
@@ -2052,7 +2052,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                                   ? `Undo accept for #${idx + 1} ${finding.region}`
                                   : `Accept #${idx + 1} ${finding.region}`
                               }
-                              className={`ml-0.5 inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.2 font-mono text-[9px] font-bold cursor-pointer ${
+                              className={`ml-0.5 inline-flex items-center gap-0.5 rounded-[5px] px-1.5 py-0.2 font-mono text-[9px] font-bold cursor-pointer ${
                                 isParamAccepted
                                   ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/30'
                                   : 'bg-primary text-primary-foreground hover:opacity-90'
@@ -2094,7 +2094,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                               </div>
                               <div className="flex items-center gap-1.5 shrink-0">
                                 {isPinned && (
-                                  <span className="rounded-full bg-primary/15 px-1.5 py-0.2 font-mono text-[9px] font-bold text-primary">
+                                  <span className="sc-badge bg-primary/15 px-1.5 py-0 font-mono text-[9px] font-bold text-primary">
                                     PINNED
                                   </span>
                                 )}
@@ -2118,7 +2118,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                                       setHighlightedZoneIndex(null);
                                     }}
                                     aria-label="Unpin diff popup"
-                                    className="inline-flex h-4 w-4 items-center justify-center rounded-full text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground cursor-pointer"
+                                    className="inline-flex h-4 w-4 items-center justify-center rounded-md text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground cursor-pointer"
                                   >
                                     <X className="h-3 w-3" />
                                   </button>
@@ -2160,10 +2160,10 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                                       ? `accept-visual-param-${finding.id}`
                                       : undefined
                                   }
-                                  className={`inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-[10px] font-semibold shrink-0 cursor-pointer transition-colors ${
+                                  className={`sc-btn sc-btn-sm shrink-0 ${
                                     isParamAccepted
-                                      ? 'bg-[var(--sc-surface-soft)] text-muted-foreground hover:text-foreground'
-                                      : 'bg-primary/15 text-primary hover:bg-primary/25'
+                                      ? 'sc-btn-secondary text-muted-foreground hover:text-foreground'
+                                      : 'sc-btn-accent'
                                   }`}
                                 >
                                   {isParamAccepted ? (
@@ -2222,7 +2222,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                                     setRetryNonceA(Date.now());
                                     onRerunCheck(item.testId);
                                   }}
-                                  className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                                  className="sc-btn sc-btn-primary"
                                 >
                                   <RotateCw className={`h-3.5 w-3.5 ${isRerunningThis ? 'animate-spin' : ''}`} />
                                   {isRerunningThis ? 'Capturing Live DOM…' : 'Retry Live Capture'}
@@ -2234,7 +2234,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                                     setFallbackStageA(0);
                                     setRetryNonceA(Date.now());
                                   }}
-                                  className="inline-flex h-8 items-center gap-1 rounded-full bg-[var(--sc-surface)] px-3 text-xs font-medium text-foreground hover:bg-[var(--sc-surface-hover)] cursor-pointer shadow-xs"
+                                  className="sc-btn sc-btn-secondary"
                                 >
                                   <RefreshCw className="h-3 w-3" />
                                   Reload Image
@@ -2281,7 +2281,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                                     setRetryNonceB(Date.now());
                                     onRerunCheck(item.testId);
                                   }}
-                                  className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                                  className="sc-btn sc-btn-primary"
                                 >
                                   <RotateCw className={`h-3.5 w-3.5 ${isRerunningThis ? 'animate-spin' : ''}`} />
                                   {isRerunningThis ? 'Capturing Live DOM…' : 'Retry Live Capture'}
@@ -2293,7 +2293,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                                     setFallbackStageB(0);
                                     setRetryNonceB(Date.now());
                                   }}
-                                  className="inline-flex h-8 items-center gap-1 rounded-full bg-[var(--sc-surface)] px-3 text-xs font-medium text-foreground hover:bg-[var(--sc-surface-hover)] cursor-pointer shadow-xs"
+                                  className="sc-btn sc-btn-secondary"
                                 >
                                   <RefreshCw className="h-3 w-3" />
                                   Reload Image
@@ -2402,7 +2402,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                                   setRetryNonceA(Date.now());
                                   onRerunCheck(item.testId);
                                 }}
-                                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                                className="sc-btn sc-btn-primary"
                               >
                                 <RotateCw className={`h-3.5 w-3.5 ${isRerunningThis ? 'animate-spin' : ''}`} />
                                 {isRerunningThis ? 'Capturing Live DOM…' : 'Retry Live Capture'}
@@ -2414,7 +2414,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                                   setFallbackStageA(0);
                                   setRetryNonceA(Date.now());
                                 }}
-                                className="inline-flex h-8 items-center gap-1 rounded-full bg-[var(--sc-surface)] px-3 text-xs font-medium text-foreground hover:bg-[var(--sc-surface-hover)] cursor-pointer shadow-xs"
+                                className="sc-btn sc-btn-secondary"
                               >
                                 <RefreshCw className="h-3 w-3" />
                                 Reload Image
@@ -2471,7 +2471,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                                   setRetryNonceB(Date.now());
                                   onRerunCheck(item.testId);
                                 }}
-                                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                                className="sc-btn sc-btn-primary"
                               >
                                 <RotateCw className={`h-3.5 w-3.5 ${isRerunningThis ? 'animate-spin' : ''}`} />
                                 {isRerunningThis ? 'Capturing Live DOM…' : 'Retry Live Capture'}
@@ -2483,7 +2483,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                                   setFallbackStageB(0);
                                   setRetryNonceB(Date.now());
                                 }}
-                                className="inline-flex h-8 items-center gap-1 rounded-full bg-[var(--sc-surface)] px-3 text-xs font-medium text-foreground hover:bg-[var(--sc-surface-hover)] cursor-pointer shadow-xs"
+                                className="sc-btn sc-btn-secondary"
                               >
                                 <RefreshCw className="h-3 w-3" />
                                 Reload Image
@@ -2514,28 +2514,22 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-muted-foreground">
                         <div className="flex items-center gap-2.5">
                           <span>RGBA Pixel Diff &amp; Multi-Zone Hover Captions</span>
-                          <div className="inline-flex rounded-full bg-[var(--sc-surface-soft)] p-0.5 text-[11px]">
+                          <div className="sc-segmented text-[11px]">
                             <button
                               type="button"
                               data-testid="heatmap-submode-pixel"
+                              data-active={heatmapOverlayMode === 'pixel-heatmap'}
                               onClick={() => setHeatmapOverlayMode('pixel-heatmap')}
-                              className={`rounded-full px-2.5 py-0.5 font-sans font-medium cursor-pointer transition-colors ${
-                                heatmapOverlayMode === 'pixel-heatmap'
-                                  ? 'bg-primary text-primary-foreground shadow-xs'
-                                  : 'text-muted-foreground hover:text-foreground'
-                              }`}
+                              className="sc-segmented-btn h-6 px-2.5 text-[11px]"
                             >
                               Pixel Heatmap
                             </button>
                             <button
                               type="button"
                               data-testid="heatmap-submode-zones"
+                              data-active={heatmapOverlayMode === 'zone-boxes'}
                               onClick={() => setHeatmapOverlayMode('zone-boxes')}
-                              className={`rounded-full px-2.5 py-0.5 font-sans font-medium cursor-pointer transition-colors ${
-                                heatmapOverlayMode === 'zone-boxes'
-                                  ? 'bg-primary text-primary-foreground shadow-xs'
-                                  : 'text-muted-foreground hover:text-foreground'
-                              }`}
+                              className="sc-segmented-btn h-6 px-2.5 text-[11px]"
                             >
                               Staging + Zone Boxes
                             </button>
@@ -2569,7 +2563,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                                 setRetryNonceA(Date.now());
                                 onRerunCheck(item.testId);
                               }}
-                              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                              className="sc-btn sc-btn-primary"
                             >
                               <RotateCw className={`h-3.5 w-3.5 ${isRerunningThis ? 'animate-spin' : ''}`} />
                               {isRerunningThis ? 'Capturing Live DOM…' : 'Retry Live Capture'}
@@ -2653,7 +2647,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                       <div className="flex items-center gap-3 shrink-0 tabular-nums">
                         <span className="text-muted-foreground">{s.durationMs}ms</span>
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                          className={`sc-badge ${
                             s.status === 'pass'
                               ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400'
                               : 'bg-rose-500/12 text-rose-700 dark:text-rose-400'
@@ -2917,7 +2911,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                           <div className="text-muted-foreground truncate">{hop.url}</div>
                           {t && (
                             <>
-                              <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-[var(--sc-surface-soft)]">
+                              <div className="flex h-1.5 w-full overflow-hidden rounded-sm bg-[var(--sc-surface-soft)]">
                                 <div
                                   className="bg-sky-500"
                                   style={{ width: `${(t.dnsMs / sumMs) * 100}%` }}
@@ -2984,7 +2978,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                     setCopiedCurl(true);
                     setTimeout(() => setCopiedCurl(false), 1800);
                   }}
-                  className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] px-3.5 text-xs font-medium cursor-pointer transition-colors"
+                  className="sc-btn sc-btn-secondary shrink-0"
                 >
                   <Copy className="h-3.5 w-3.5 text-muted-foreground" />
                   {copiedCurl ? 'Copied' : 'Copy'}
@@ -3015,7 +3009,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
           onClick={() => setLightboxOpen(false)}
         >
           <div
-            className="studio-glass w-full max-w-6xl rounded-3xl p-5"
+            className="studio-glass w-full max-w-6xl rounded-2xl p-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3.5 flex items-center justify-between">
@@ -3025,7 +3019,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
               <button
                 type="button"
                 onClick={() => setLightboxOpen(false)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] cursor-pointer transition-colors"
+                className="sc-btn sc-btn-icon sc-btn-secondary"
                 aria-label="Close lightbox"
               >
                 <X className="h-4 w-4" />
@@ -3049,7 +3043,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                         setRetryNonceA(Date.now());
                         onRerunCheck(item.testId);
                       }}
-                      className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground hover:opacity-95 cursor-pointer"
+                      className="mt-3 sc-btn sc-btn-primary"
                     >
                       <RotateCw className="h-3.5 w-3.5" />
                       Retry Live Capture
@@ -3083,7 +3077,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                         setRetryNonceB(Date.now());
                         onRerunCheck(item.testId);
                       }}
-                      className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground hover:opacity-95 cursor-pointer"
+                      className="mt-3 sc-btn sc-btn-primary"
                     >
                       <RotateCw className="h-3.5 w-3.5" />
                       Retry Live Capture

@@ -147,6 +147,10 @@ export interface OrgIndependentNamespaceRecord {
   orgId: string;
   orgSlug: string;
   orgName: string;
+  /** Canonical absolute namespace URN: urn:release-gate:workspace:<orgSlug>:<orgId> */
+  namespaceUrn?: string;
+  /** Marks that this workspace namespace has been provisioned and owns its authoritative state */
+  initialized?: boolean;
   planTier: SaaSPlanTier;
   createdAt: string;
   updatedAt: string;
@@ -205,6 +209,20 @@ function currentDayKey(now = new Date()): string {
 
 function currentMonthKey(now = new Date()): string {
   return now.toISOString().slice(0, 7);
+}
+
+function deepCloneNamespaceValue<T>(val: T): T {
+  if (val === undefined || val === null) return val;
+  return JSON.parse(JSON.stringify(val)) as T;
+}
+
+export function buildAbsoluteWorkspaceNamespaceUrn(orgId: string, orgSlug?: string): string {
+  const cleanId = String(orgId || 'org-default').trim();
+  const cleanSlug = String(orgSlug || cleanId)
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, '-');
+  return `urn:release-gate:workspace:${cleanSlug}:${cleanId}`;
 }
 
 export class OrgNamespaceManager {
@@ -275,7 +293,7 @@ export class OrgNamespaceManager {
 
   /**
    * Ensures an independent namespace exists for the given organization.
-   * Newly provisioned organizations start with a clean namespace (zero cross-org data leakage).
+   * Newly provisioned organizations start with a clean, deep-cloned namespace (zero cross-org data leakage).
    */
   public ensureOrgNamespace(params: {
     orgId: string;
@@ -283,6 +301,9 @@ export class OrgNamespaceManager {
     orgName?: string;
     planTier?: SaaSPlanTier;
     initialProperties?: AppConfig[];
+    initialSuitesByAppId?: Record<string, TestCaseDefinition[]>;
+    initialFoldersByAppId?: Record<string, TestFolder[]>;
+    initialRuns?: RunRecord[];
     initialRules?: AcceptedRule[];
     initialCookies?: string[];
   }): OrgIndependentNamespaceRecord {
@@ -293,6 +314,22 @@ export class OrgNamespaceManager {
 
     if (existing) {
       let dirty = false;
+      const expectedUrn = buildAbsoluteWorkspaceNamespaceUrn(
+        existing.orgId,
+        params.orgSlug || existing.orgSlug
+      );
+      if (existing.namespaceUrn !== expectedUrn) {
+        existing.namespaceUrn = expectedUrn;
+        dirty = true;
+      }
+      if (params.orgSlug && existing.orgSlug !== params.orgSlug) {
+        existing.orgSlug = params.orgSlug;
+        dirty = true;
+      }
+      if (params.orgName && existing.orgName !== params.orgName) {
+        existing.orgName = params.orgName;
+        dirty = true;
+      }
       if (params.planTier && existing.planTier !== params.planTier) {
         existing.planTier = params.planTier;
         existing.limits = { ...ORG_TIER_CAPACITY_LIMITS[params.planTier] };
@@ -317,12 +354,46 @@ export class OrgNamespaceManager {
 
     const tier: SaaSPlanTier = params.planTier || 'PRO';
     const limits = { ...ORG_TIER_CAPACITY_LIMITS[tier] };
-    const initialProps = (params.initialProperties || []).slice(0, limits.maxProperties);
+    const initialProps = deepCloneNamespaceValue(
+      (params.initialProperties || []).slice(0, limits.maxProperties)
+    );
+    const allowedAppIds = new Set(initialProps.map((p) => p.id));
 
+    const scopedSuites: Record<string, TestCaseDefinition[]> = {};
+    if (params.initialSuitesByAppId) {
+      for (const [appId, suite] of Object.entries(params.initialSuitesByAppId)) {
+        if (allowedAppIds.size === 0 || allowedAppIds.has(appId)) {
+          scopedSuites[appId] = deepCloneNamespaceValue(
+            suite.slice(0, limits.maxChecksPerProperty)
+          );
+        }
+      }
+    }
+
+    const scopedFolders: Record<string, TestFolder[]> = {};
+    if (params.initialFoldersByAppId) {
+      for (const [appId, folders] of Object.entries(params.initialFoldersByAppId)) {
+        if (allowedAppIds.size === 0 || allowedAppIds.has(appId)) {
+          scopedFolders[appId] = deepCloneNamespaceValue(folders);
+        }
+      }
+    }
+
+    const scopedRuns: RunRecord[] = params.initialRuns
+      ? deepCloneNamespaceValue(
+          params.initialRuns.filter(
+            (r) => allowedAppIds.size === 0 || allowedAppIds.has(r.appId)
+          )
+        )
+      : [];
+
+    const orgSlug = params.orgSlug || params.orgId;
     const created: OrgIndependentNamespaceRecord = {
       orgId: params.orgId,
-      orgSlug: params.orgSlug || params.orgId,
+      orgSlug,
       orgName: params.orgName || params.orgId,
+      namespaceUrn: buildAbsoluteWorkspaceNamespaceUrn(params.orgId, orgSlug),
+      initialized: initialProps.length > 0 || Boolean(params.initialProperties),
       planTier: tier,
       createdAt: now.toISOString(),
       updatedAt: now.toISOString(),
@@ -339,12 +410,16 @@ export class OrgNamespaceManager {
         totalActionsLogged: 0,
       },
       properties: initialProps,
-      suitesByAppId: {},
-      foldersByAppId: {},
-      runs: [],
+      suitesByAppId: scopedSuites,
+      foldersByAppId: scopedFolders,
+      runs: scopedRuns,
       waivers: {
-        acceptedRules: params.initialRules ? [...params.initialRules] : [],
-        acceptedCookies: params.initialCookies ? [...params.initialCookies] : [],
+        acceptedRules: params.initialRules
+          ? deepCloneNamespaceValue(params.initialRules)
+          : [],
+        acceptedCookies: params.initialCookies
+          ? deepCloneNamespaceValue(params.initialCookies)
+          : [],
         acceptedVisualTests: [],
         acceptedVisualParams: {},
       },
@@ -605,33 +680,51 @@ export class OrgNamespaceManager {
 
   /**
    * Updates or saves isolated workspace state (properties, suites, runs, waivers) for a specific org namespace.
+   * Performs deep-cloning to guarantee zero shared object references across workspaces.
    */
   public saveOrgWorkspaceState(params: {
     orgId: string;
     properties?: AppConfig[];
     suitesByAppId?: Record<string, TestCaseDefinition[]>;
+    replaceSuites?: boolean;
     foldersByAppId?: Record<string, TestFolder[]>;
     runs?: RunRecord[];
     waivers?: Partial<OrgIndependentNamespaceRecord['waivers']>;
+    initialized?: boolean;
   }): OrgIndependentNamespaceRecord {
     const ns = this.ensureOrgNamespace({ orgId: params.orgId });
+    if (params.initialized !== undefined) {
+      ns.initialized = params.initialized;
+    }
     if (params.properties) {
-      ns.properties = params.properties.slice(0, ns.limits.maxProperties);
+      ns.properties = deepCloneNamespaceValue(
+        params.properties.slice(0, ns.limits.maxProperties)
+      );
       ns.usage.propertiesCount = ns.properties.length;
+      ns.initialized = true;
     }
     if (params.suitesByAppId) {
-      ns.suitesByAppId = { ...ns.suitesByAppId, ...params.suitesByAppId };
+      const clonedSuites = deepCloneNamespaceValue(params.suitesByAppId);
+      ns.suitesByAppId = params.replaceSuites
+        ? clonedSuites
+        : { ...ns.suitesByAppId, ...clonedSuites };
     }
     if (params.foldersByAppId) {
-      ns.foldersByAppId = { ...ns.foldersByAppId, ...params.foldersByAppId };
+      const clonedFolders = deepCloneNamespaceValue(params.foldersByAppId);
+      ns.foldersByAppId = { ...ns.foldersByAppId, ...clonedFolders };
     }
     if (params.runs) {
-      ns.runs = params.runs.slice(0, 200);
+      const allowedPropIds = new Set((ns.properties || []).map((p) => p.id));
+      const filteredRuns =
+        allowedPropIds.size > 0
+          ? params.runs.filter((r) => allowedPropIds.has(r.appId))
+          : params.runs;
+      ns.runs = deepCloneNamespaceValue(filteredRuns.slice(0, 200));
     }
     if (params.waivers) {
       ns.waivers = {
         ...ns.waivers,
-        ...params.waivers,
+        ...deepCloneNamespaceValue(params.waivers),
       };
     }
     ns.updatedAt = new Date().toISOString();
@@ -710,6 +803,7 @@ export class OrgNamespaceManager {
     orgId: string;
     orgSlug: string;
     orgName: string;
+    namespaceUrn: string;
     planTier: SaaSPlanTier;
     limits: OrgTierCapacityLimits;
     usage: OrgQuotaUsageCounters;
@@ -720,6 +814,8 @@ export class OrgNamespaceManager {
       orgId: ns.orgId,
       orgSlug: ns.orgSlug,
       orgName: ns.orgName,
+      namespaceUrn:
+        ns.namespaceUrn || buildAbsoluteWorkspaceNamespaceUrn(ns.orgId, ns.orgSlug),
       planTier: ns.planTier,
       limits: ns.limits,
       usage: ns.usage,
@@ -727,6 +823,29 @@ export class OrgNamespaceManager {
       ledgerDepth: ns.activityLedger.length,
     }));
   }
+
+  public getAllOrgNamespaceRecords(): OrgIndependentNamespaceRecord[] {
+    return Array.from(this.namespaces.values());
+  }
+
+  public findOrgNamespace(orgIdOrSlug: string): OrgIndependentNamespaceRecord | null {
+    const clean = String(orgIdOrSlug || '').trim().toLowerCase();
+    if (!clean) return null;
+    const direct = this.namespaces.get(orgIdOrSlug.trim());
+    if (direct) return direct;
+    for (const ns of this.namespaces.values()) {
+      const urn = buildAbsoluteWorkspaceNamespaceUrn(ns.orgId, ns.orgSlug).toLowerCase();
+      if (
+        ns.orgId.toLowerCase() === clean ||
+        ns.orgSlug.toLowerCase() === clean ||
+        urn === clean
+      ) {
+        return ns;
+      }
+    }
+    return null;
+  }
 }
 
 export const defaultOrgNamespaceManager = new OrgNamespaceManager();
+

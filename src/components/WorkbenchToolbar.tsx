@@ -418,9 +418,9 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
   const baseHeaderSummary = formatHeaderKeyValueLine(resolvedBase.customHeaders);
 
   return (
-    <div className="relative border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)]/80 backdrop-blur-xl min-w-0 shrink-0">
-      {/* Studio Workspace Bar */}
-      <div className="px-4 py-1.5 min-h-11 flex items-center justify-between gap-2 min-w-0">
+    <div className="relative border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)]/88 backdrop-blur-xl min-w-0 shrink-0">
+      {/* Unified Studio Workspace Bar */}
+      <div className="px-4 py-1.5 min-h-12 flex items-center justify-between gap-2 min-w-0">
         {/* Left: Back to Sites + Mode Toggle + Release Verdict / Single Run Status + Site Name + Summary */}
         <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
           {onOpenSynthetics && (
@@ -429,7 +429,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
               onClick={onOpenSynthetics}
               data-testid="btn-back-to-fleet"
               title="Step 1: Back to All Sites"
-              className="inline-flex h-8 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-hover)] shrink-0 cursor-pointer transition-colors"
+              className="sc-btn sc-btn-secondary px-2.5 text-muted-foreground hover:text-foreground"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Sites</span>
@@ -439,13 +439,13 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
           {/* First-Class View Mode Switcher: Compare 2 Envs vs Single Run */}
           <div
             data-testid="workbench-mode-toggle"
-            className="inline-flex h-8 items-center rounded-full bg-[var(--sc-surface-soft)] p-0.5 shrink-0"
+            className="sc-segmented"
           >
             <button
               type="button"
               onClick={() => onSetCompareMode('compare')}
               data-testid="mode-btn-compare"
-              className={`relative h-7 rounded-full px-3 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`relative h-7 rounded-md px-3 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 compareMode === 'compare'
                   ? 'text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
@@ -454,9 +454,9 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
               {compareMode === 'compare' && (
                 <motion.span
                   layoutId="workbench-compare-mode"
-                  transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                  transition={{ type: 'spring', stiffness: 480, damping: 36 }}
                   aria-hidden="true"
-                  className="absolute inset-0 rounded-full bg-primary shadow-xs"
+                  className="absolute inset-0 rounded-md bg-primary shadow-xs"
                 />
               )}
               <span className="relative z-10">Compare</span>
@@ -465,7 +465,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
               type="button"
               onClick={() => onSetCompareMode('single')}
               data-testid="mode-btn-single"
-              className={`relative h-7 rounded-full px-3 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`relative h-7 rounded-md px-3 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 compareMode === 'single'
                   ? 'text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
@@ -474,9 +474,9 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
               {compareMode === 'single' && (
                 <motion.span
                   layoutId="workbench-compare-mode"
-                  transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                  transition={{ type: 'spring', stiffness: 480, damping: 36 }}
                   aria-hidden="true"
-                  className="absolute inset-0 rounded-full bg-primary shadow-xs"
+                  className="absolute inset-0 rounded-md bg-primary shadow-xs"
                 />
               )}
               <span className="relative z-10">Single Run</span>
@@ -486,10 +486,10 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
           {compareMode === 'single' ? (
             <span
               data-testid="headline-verdict"
-              className={`inline-flex h-8 items-center gap-1 rounded-full px-2.5 font-mono text-[11px] font-bold tracking-tight tabular-nums whitespace-nowrap shrink-0 ${
+              className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 font-mono text-[11px] font-bold tracking-tight tabular-nums whitespace-nowrap shrink-0 ${
                 singleRunAllPassed
-                  ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                  : 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
+                  ? 'bg-emerald-500/12 border-emerald-500/25 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-rose-500/12 border-rose-500/25 text-rose-700 dark:text-rose-300'
               }`}
             >
               <Check className="h-3 w-3" />
@@ -500,7 +500,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
           ) : (
             <span
               data-testid="headline-verdict"
-              className={`inline-flex h-8 items-center gap-1 rounded-full px-2.5 font-mono text-[11px] font-bold tracking-tight tabular-nums whitespace-nowrap shrink-0 ${vApp.badgeClass}`}
+              className={`inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--sc-hairline)] px-2.5 font-mono text-[11px] font-bold tracking-tight tabular-nums whitespace-nowrap shrink-0 ${vApp.badgeClass}`}
             >
               {vApp.icon}
               <span>
@@ -528,7 +528,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
           </div>
         </div>
 
-        {/* Right: Single Run Controls OR Direct Env A ⇄ Env B Selectors + PoP + Inline Live Status + Run + Envs + Hide Accepted + More */}
+        {/* Right: Single Run Controls OR Direct Env A ⇄ Env B Selectors + PoP + Inline Live Status + Run + History + Envs + Accepted + More */}
         <div
           ref={menuContainerRef}
           className="relative flex items-center gap-1.5 shrink-0"
@@ -541,10 +541,10 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                   ? `${activePopOption.popCode} (${activePopOption.city} · ${activePopOption.stagingEdgeIp})`
                   : 'Auto'
               } · ${runStreamState.headlineStatus}`}
-              className={`hidden md:inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 font-mono text-[10px] font-semibold tabular-nums whitespace-nowrap shrink-0 ${
+              className={`hidden md:inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 font-mono text-[10px] font-semibold tabular-nums whitespace-nowrap shrink-0 ${
                 runStreamState.active
-                  ? 'bg-primary/12 text-primary'
-                  : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                  ? 'bg-primary/12 border-primary/25 text-primary'
+                  : 'bg-emerald-500/12 border-emerald-500/25 text-emerald-700 dark:text-emerald-300'
               }`}
             >
               {runStreamState.active ? (
@@ -562,7 +562,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
           {compareMode === 'single' ? (
             <>
               {/* Single Environment Selector */}
-              <div className="inline-flex items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] px-2.5 h-8 transition-colors">
+              <div className="sc-control-group">
                 <span className="font-mono text-[10px] font-bold uppercase text-primary shrink-0">
                   Env
                 </span>
@@ -583,7 +583,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
 
               {/* Single Run Snapshot Selector */}
               {candRuns.length > 0 && (
-                <div className="inline-flex items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] px-2.5 h-8 transition-colors">
+                <div className="sc-control-group">
                   <span className="font-mono text-[10px] font-bold uppercase text-muted-foreground shrink-0">
                     Run
                   </span>
@@ -604,7 +604,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
               )}
 
               {/* First-Class Execution PoP Selector */}
-              <div className="inline-flex items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] px-2.5 h-8 transition-colors">
+              <div className="sc-control-group">
                 <Globe className="h-3.5 w-3.5 text-primary shrink-0" />
                 <span className="font-mono text-[10px] font-bold uppercase text-muted-foreground shrink-0">
                   PoP
@@ -633,7 +633,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                 title={`Execute live run on ${matchedEnvA?.name || candidateTarget}${
                   activePopOption ? ` from PoP ${activePopOption.popCode}` : ''
                 }`}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground hover:opacity-90 whitespace-nowrap shrink-0 cursor-pointer transition-opacity shadow-[0_6px_16px_-4px_rgba(37,99,235,0.45)]"
+                className="sc-btn sc-btn-primary"
               >
                 <Play className="h-3 w-3 fill-current" />
                 <span>Run Single Env</span>
@@ -642,7 +642,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
           ) : (
             <>
               {/* Env A + Run A Snapshot Selector */}
-              <div className="inline-flex items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] px-2.5 h-8 transition-colors">
+              <div className="sc-control-group">
                 <span className="font-mono text-[10px] font-bold uppercase text-primary shrink-0">
                   A
                 </span>
@@ -689,13 +689,13 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                 data-testid="btn-swap-envs"
                 title="Swap Env A and Env B"
                 aria-label="Swap Env A and Env B"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--sc-surface-soft)] text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-hover)] shrink-0 cursor-pointer transition-colors"
+                className="sc-btn sc-btn-icon sc-btn-secondary text-muted-foreground hover:text-foreground"
               >
                 <ArrowLeftRight className="h-3.5 w-3.5" />
               </button>
 
               {/* Env B + Run B Snapshot Selector */}
-              <div className="inline-flex items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] px-2.5 h-8 transition-colors">
+              <div className="sc-control-group">
                 <span className="font-mono text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400 shrink-0">
                   B
                 </span>
@@ -736,7 +736,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
               </div>
 
               {/* First-Class Execution PoP Selector */}
-              <div className="inline-flex items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] px-2.5 h-8 transition-colors">
+              <div className="sc-control-group">
                 <Globe className="h-3.5 w-3.5 text-primary shrink-0" />
                 <span className="font-mono text-[10px] font-bold uppercase text-muted-foreground shrink-0">
                   PoP
@@ -765,7 +765,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                 title={`Run diff between ${matchedEnvA?.name || 'Env A'} and ${matchedEnvB?.name || 'Env B'}${
                   activePopOption ? ` from PoP ${activePopOption.popCode}` : ''
                 }`}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground hover:opacity-90 whitespace-nowrap shrink-0 cursor-pointer transition-opacity shadow-[0_6px_16px_-4px_rgba(37,99,235,0.45)]"
+                className="sc-btn sc-btn-primary"
               >
                 <Play className="h-3 w-3 fill-current" />
                 <span>Run Diff</span>
@@ -780,7 +780,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
               onClick={() => onOpenRunHistory('comparisons')}
               data-testid="btn-open-run-history"
               title="Browse previous runs, historical comparisons, and Run-over-Run diffs"
-              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] px-3 text-xs font-medium text-foreground hover:bg-[var(--sc-surface-hover)] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              className="sc-btn sc-btn-secondary"
             >
               <History className="h-3.5 w-3.5 text-primary shrink-0" />
               <span>History</span>
@@ -796,10 +796,10 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
             onClick={() => setRoutingEditorOpen((v) => !v)}
             data-testid="btn-customize-routing"
             title="Inspect or customize Env A and Env B URLs, Headers, and Edge routing"
-            className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+            className={`sc-btn ${
               routingEditorOpen
-                ? 'bg-[var(--sc-accent)]/14 text-primary font-semibold'
-                : 'bg-[var(--sc-surface-soft)] text-foreground hover:bg-[var(--sc-surface-hover)]'
+                ? 'sc-btn-accent'
+                : 'sc-btn-secondary'
             }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5 text-primary" />
@@ -815,7 +815,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
               onClick={onToggleIgnoreAccepted}
               data-testid="toggle-ignore-accepted"
               title="Hide differences that have already been accepted"
-              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] px-2.5 text-xs font-medium text-foreground hover:bg-[var(--sc-surface-hover)] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              className="sc-btn sc-btn-secondary px-2.5"
             >
               <span
                 className={`inline-block h-2.5 w-4.5 rounded-full transition-colors relative ${
@@ -838,10 +838,10 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
             onClick={() => setOpenMenu(openMenu === 'more' ? null : 'more')}
             data-testid="btn-more-popover"
             aria-label="More options"
-            className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors cursor-pointer ${
+            className={`sc-btn sc-btn-icon ${
               openMenu === 'more' || openMenu === 'sre' || openMenu === 'compare'
-                ? 'bg-[var(--sc-accent)]/14 text-primary'
-                : 'bg-[var(--sc-surface-soft)] text-foreground hover:bg-[var(--sc-surface-hover)]'
+                ? 'sc-btn-accent'
+                : 'sc-btn-secondary'
             }`}
           >
             <MoreHorizontal className="h-4 w-4" />
@@ -849,18 +849,18 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
 
           {/* Advanced Run Snapshots & Edge PoP Popover (accessible from More menu) */}
           {openMenu === 'compare' && (
-            <div className="studio-glass absolute right-0 top-10.5 z-40 w-88 rounded-2xl p-4">
+            <div className="studio-glass absolute right-0 top-10.5 z-40 w-88 rounded-xl p-4">
               <div className="flex items-center justify-between border-b border-[var(--sc-hairline)] pb-3">
                 <span className="font-display text-xs font-bold text-foreground">
                   Run Snapshots &amp; Edge PoP ({activeAppId})
                 </span>
-                <div className="inline-flex rounded-full bg-[var(--sc-surface-soft)] p-0.5">
+                <div className="sc-segmented-sm">
                   <button
                     type="button"
                     onClick={() => onSetCompareMode('compare')}
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-medium cursor-pointer transition-colors ${
+                    className={`rounded-[5px] px-2.5 py-0.5 text-[11px] font-medium cursor-pointer transition-colors ${
                       compareMode === 'compare'
-                        ? 'bg-primary text-primary-foreground'
+                        ? 'bg-primary text-primary-foreground font-semibold'
                         : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
@@ -869,9 +869,9 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                   <button
                     type="button"
                     onClick={() => onSetCompareMode('single')}
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-medium cursor-pointer transition-colors ${
+                    className={`rounded-[5px] px-2.5 py-0.5 text-[11px] font-medium cursor-pointer transition-colors ${
                       compareMode === 'single'
-                        ? 'bg-primary text-primary-foreground'
+                        ? 'bg-primary text-primary-foreground font-semibold'
                         : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
@@ -888,7 +888,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                   <select
                     value={candidateTarget}
                     onChange={(e) => onChangeCandidateTarget(e.target.value)}
-                    className="studio-input h-8.5 w-full rounded-xl px-2.5 font-mono text-xs text-foreground"
+                    className="studio-input h-8 w-full rounded-lg px-2.5 font-mono text-xs text-foreground"
                   >
                     {availableTargets.map((t) => (
                       <option key={t} value={t}>
@@ -900,7 +900,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                     <select
                       value={candidateRunKey}
                       onChange={(e) => onChangeCandidateRunKey(e.target.value)}
-                      className="studio-input mt-1.5 h-8 w-full rounded-xl px-2.5 font-mono text-[11px] text-foreground"
+                      className="studio-input mt-1.5 h-8 w-full rounded-lg px-2.5 font-mono text-[11px] text-foreground"
                     >
                       {candRuns.map((r) => (
                         <option key={r.key} value={r.key}>
@@ -919,7 +919,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                     <select
                       value={baselineTarget}
                       onChange={(e) => onChangeBaselineTarget(e.target.value)}
-                      className="studio-input h-8.5 w-full rounded-xl px-2.5 font-mono text-xs text-foreground"
+                      className="studio-input h-8 w-full rounded-lg px-2.5 font-mono text-xs text-foreground"
                     >
                       {availableTargets.map((t) => (
                         <option key={t} value={t}>
@@ -931,7 +931,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                       <select
                         value={baselineRunKey}
                         onChange={(e) => onChangeBaselineRunKey(e.target.value)}
-                        className="studio-input mt-1.5 h-8 w-full rounded-xl px-2.5 font-mono text-[11px] text-foreground"
+                        className="studio-input mt-1.5 h-8 w-full rounded-lg px-2.5 font-mono text-[11px] text-foreground"
                       >
                         {baseRuns.map((r) => (
                           <option key={r.key} value={r.key}>
@@ -951,7 +951,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                     value={selectedExecutionPopId}
                     onChange={(e) => onChangeExecutionPopId(e.target.value)}
                     data-testid="select-execution-pop"
-                    className="studio-input h-8.5 w-full rounded-xl px-2.5 font-mono text-xs text-foreground"
+                    className="studio-input h-8 w-full rounded-lg px-2.5 font-mono text-xs text-foreground"
                   >
                     <option value="auto">Auto (Property Default)</option>
                     {GLOBAL_EXECUTION_POPS.map((pop) => (
@@ -967,7 +967,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                     <button
                       type="button"
                       onClick={handleSwapEnvs}
-                      className="inline-flex h-7.5 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] px-3 text-[11px] font-medium hover:bg-[var(--sc-surface-hover)] cursor-pointer transition-colors"
+                      className="sc-btn sc-btn-sm sc-btn-secondary"
                     >
                       <ArrowLeftRight className="h-3 w-3" />
                       Swap Envs
@@ -979,7 +979,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                         onRunSingleTarget(candidateTarget);
                         setOpenMenu(null);
                       }}
-                      className="inline-flex h-7.5 items-center gap-1 rounded-full bg-primary px-3 text-[11px] font-medium text-primary-foreground cursor-pointer"
+                      className="sc-btn sc-btn-sm sc-btn-primary"
                     >
                       Run {shortTarget(candidateTarget)}
                     </button>
@@ -1013,7 +1013,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
 
           {/* SRE Performance Detail Popover (launched from More menu) */}
           {openMenu === 'sre' && (
-            <div className="studio-glass absolute right-0 top-10.5 z-40 w-96 max-w-[92vw] rounded-2xl p-4">
+            <div className="studio-glass absolute right-0 top-10.5 z-40 w-96 max-w-[92vw] rounded-xl p-4">
               <div className="flex items-center justify-between border-b border-[var(--sc-hairline)] pb-2.5">
                 <span className="font-display text-xs font-bold text-foreground">
                   Edge SRE &amp; Performance Telemetry
@@ -1084,7 +1084,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                         setCopiedPapi(true);
                         setTimeout(() => setCopiedPapi(false), 1800);
                       }}
-                      className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] px-2.5 text-[11px] font-medium hover:bg-[var(--sc-surface-hover)] shrink-0 cursor-pointer transition-colors"
+                      className="sc-btn sc-btn-sm sc-btn-secondary"
                     >
                       <Copy className="h-3 w-3" />
                       {copiedPapi ? 'Copied' : 'Copy Fix'}
@@ -1097,12 +1097,12 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
 
           {/* Overflow Menu */}
           {openMenu === 'more' && (
-            <div className="studio-glass absolute right-0 top-10.5 z-40 w-64 rounded-2xl p-1.5 text-xs">
+            <div className="studio-glass absolute right-0 top-10.5 z-40 w-64 rounded-xl p-1.5 text-xs">
               <button
                 type="button"
                 onClick={() => setOpenMenu('compare')}
                 data-testid="btn-compare-popover"
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-[var(--sc-surface-soft)] cursor-pointer transition-colors"
+                className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left hover:bg-[var(--sc-surface-soft)] cursor-pointer transition-colors"
               >
                 <span className="flex items-center gap-2">
                   <ArrowLeftRight className="h-3.5 w-3.5 text-primary" />
@@ -1117,7 +1117,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                 type="button"
                 onClick={() => setOpenMenu('sre')}
                 data-testid="btn-sre-popover"
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-[var(--sc-surface-soft)] cursor-pointer transition-colors"
+                className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left hover:bg-[var(--sc-surface-soft)] cursor-pointer transition-colors"
               >
                 <span className="flex items-center gap-2">
                   <Activity className="h-3.5 w-3.5 text-primary" />
@@ -1135,7 +1135,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                   setOpenMenu(null);
                 }}
                 data-testid="btn-copy-markdown"
-                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left hover:bg-[var(--sc-surface-soft)] cursor-pointer transition-colors"
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-[var(--sc-surface-soft)] cursor-pointer transition-colors"
               >
                 <Copy className="h-3.5 w-3.5 text-muted-foreground" />
                 <span>Export Markdown Summary</span>
@@ -1148,7 +1148,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                   setOpenMenu(null);
                 }}
                 data-testid="btn-rerun-all-diffs"
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-[var(--sc-surface-soft)] cursor-pointer transition-colors"
+                className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left hover:bg-[var(--sc-surface-soft)] cursor-pointer transition-colors"
               >
                 <span className="flex items-center gap-2">
                   <RotateCw className="h-3.5 w-3.5 text-primary" />
@@ -1171,7 +1171,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                         onOpenSetup('envs');
                         setOpenMenu(null);
                       }}
-                      className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-[var(--sc-surface-soft)] cursor-pointer transition-colors"
+                      className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left hover:bg-[var(--sc-surface-soft)] cursor-pointer transition-colors"
                     >
                       <span>Configure Property Envs</span>
                       <span className="font-mono text-[11px] text-primary">Config</span>
@@ -1184,7 +1184,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                         onOpenVsCode();
                         setOpenMenu(null);
                       }}
-                      className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-[var(--sc-surface-soft)] cursor-pointer transition-colors"
+                      className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left hover:bg-[var(--sc-surface-soft)] cursor-pointer transition-colors"
                     >
                       <span>Open Code Editor</span>
                       <span className="font-mono text-[11px] text-primary">Studio</span>
@@ -1201,7 +1201,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                   onToggleTheme();
                   setOpenMenu(null);
                 }}
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-[var(--sc-surface-soft)] cursor-pointer transition-colors"
+                className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left hover:bg-[var(--sc-surface-soft)] cursor-pointer transition-colors"
               >
                 <span className="flex items-center gap-2">
                   {theme === 'dark' ? (
@@ -1220,7 +1220,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                   onOpenCommandPalette();
                   setOpenMenu(null);
                 }}
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-[var(--sc-surface-soft)] cursor-pointer transition-colors"
+                className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left hover:bg-[var(--sc-surface-soft)] cursor-pointer transition-colors"
               >
                 <span className="flex items-center gap-2">
                   <Command className="h-3.5 w-3.5 text-muted-foreground" />
@@ -1235,7 +1235,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                   onOpenShortcuts();
                   setOpenMenu(null);
                 }}
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-[var(--sc-surface-soft)] cursor-pointer transition-colors"
+                className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left hover:bg-[var(--sc-surface-soft)] cursor-pointer transition-colors"
               >
                 <span className="flex items-center gap-2">
                   <Keyboard className="h-3.5 w-3.5 text-muted-foreground" />
@@ -1277,7 +1277,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
           }
         >
           <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <span className="rounded-full bg-primary/15 px-2 py-0.5 font-mono text-[10px] font-bold text-primary">
+            <span className="sc-badge bg-primary/15 text-primary">
               SINGLE RUN
             </span>
             <span className="font-semibold text-foreground">
@@ -1300,7 +1300,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
             )}
             <span
               data-testid="topology-active-pop"
-              className="inline-flex items-center gap-1 rounded-full bg-primary/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-primary"
+              className="sc-badge bg-primary/12 text-primary"
             >
               <span>PoP:</span>
               <span>
@@ -1371,7 +1371,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
           <div className="flex items-center gap-2.5 shrink-0">
             <span
               data-testid="topology-active-pop"
-              className="inline-flex items-center gap-1 rounded-full bg-primary/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-primary"
+              className="sc-badge bg-primary/12 text-primary"
             >
               <span>PoP:</span>
               <span>
@@ -1425,7 +1425,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                 type="button"
                 onClick={() => setRoutingEditorOpen(false)}
                 aria-label="Close routing editor"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--sc-surface-soft)] text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-hover)] cursor-pointer transition-colors"
+                className="sc-btn sc-btn-icon-sm sc-btn-secondary text-muted-foreground hover:text-foreground"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -1446,7 +1446,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                       }
                       aria-label="Env A CDN or origin provider"
                       data-testid="input-candidate-provider"
-                      className="studio-input h-7.5 rounded-full px-3 text-[11px] text-foreground cursor-pointer"
+                      className="studio-input h-7.5 rounded-lg px-2.5 text-[11px] text-foreground cursor-pointer"
                     >
                       <option value="Akamai Edge">Akamai Edge</option>
                       <option value="AWS CloudFront">AWS CloudFront</option>
@@ -1459,7 +1459,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                       }
                       aria-label="Env A routing mechanism"
                       data-testid="input-candidate-mechanism"
-                      className="studio-input h-7.5 rounded-full px-3 text-[11px] text-foreground cursor-pointer"
+                      className="studio-input h-7.5 rounded-lg px-2.5 text-[11px] text-foreground cursor-pointer"
                     >
                       <option value="edge-dns">Same URL + Edge DNS/IP</option>
                       <option value="custom-header">Same URL + Custom Header</option>
@@ -1480,7 +1480,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                       placeholder="https://www-uat1.salesforce.com"
                       aria-label="Env A Base URL"
                       data-testid="input-candidate-url"
-                      className="studio-input h-8.5 w-full rounded-xl px-2.5 font-mono text-xs text-foreground"
+                      className="studio-input h-8 w-full rounded-lg px-2.5 font-mono text-xs text-foreground"
                     />
                   </div>
                   <div>
@@ -1494,7 +1494,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                       placeholder="aws-cf-cd-staging: true"
                       aria-label="Env A Routing Headers"
                       data-testid="input-candidate-headers"
-                      className="studio-input h-8.5 w-full rounded-xl px-2.5 font-mono text-xs text-foreground"
+                      className="studio-input h-8 w-full rounded-lg px-2.5 font-mono text-xs text-foreground"
                     />
                   </div>
                   <div>
@@ -1507,7 +1507,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                       onChange={(e) => setCandEdgeIpDraft(e.target.value)}
                       placeholder="23.48.201.18"
                       aria-label="Env A Edge IP"
-                      className="studio-input h-8.5 w-full rounded-xl px-2.5 font-mono text-xs text-foreground"
+                      className="studio-input h-8 w-full rounded-lg px-2.5 font-mono text-xs text-foreground"
                     />
                   </div>
                 </div>
@@ -1527,7 +1527,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                       }
                       aria-label="Env B CDN or origin provider"
                       data-testid="input-baseline-provider"
-                      className="studio-input h-7.5 rounded-full px-3 text-[11px] text-foreground cursor-pointer"
+                      className="studio-input h-7.5 rounded-lg px-2.5 text-[11px] text-foreground cursor-pointer"
                     >
                       <option value="Akamai Edge">Akamai Edge</option>
                       <option value="AWS CloudFront">AWS CloudFront</option>
@@ -1548,7 +1548,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                       placeholder="https://www.salesforce.com"
                       aria-label="Env B Base URL"
                       data-testid="input-baseline-url"
-                      className="studio-input h-8.5 w-full rounded-xl px-2.5 font-mono text-xs text-foreground"
+                      className="studio-input h-8 w-full rounded-lg px-2.5 font-mono text-xs text-foreground"
                     />
                   </div>
                   <div>
@@ -1562,7 +1562,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                       placeholder="Pragma: akamai-x-cache-on"
                       aria-label="Baseline Routing Headers"
                       data-testid="input-baseline-headers"
-                      className="studio-input h-8.5 w-full rounded-xl px-2.5 font-mono text-xs text-foreground"
+                      className="studio-input h-8 w-full rounded-lg px-2.5 font-mono text-xs text-foreground"
                     />
                   </div>
                   <div>
@@ -1575,7 +1575,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                       onChange={(e) => setBaseEdgeIpDraft(e.target.value)}
                       placeholder="23.212.251.15"
                       aria-label="Baseline Edge IP"
-                      className="studio-input h-8.5 w-full rounded-xl px-2.5 font-mono text-xs text-foreground"
+                      className="studio-input h-8 w-full rounded-lg px-2.5 font-mono text-xs text-foreground"
                     />
                   </div>
                 </div>
@@ -1594,7 +1594,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                       setRoutingEditorOpen(false);
                       onOpenSetup('envs');
                     }}
-                    className="inline-flex h-8 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] px-3 text-xs font-medium text-foreground hover:bg-[var(--sc-surface-hover)] cursor-pointer transition-colors"
+                    className="sc-btn sc-btn-secondary"
                   >
                     Save as Permanent Environment →
                   </button>
@@ -1602,7 +1602,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                 <button
                   type="submit"
                   data-testid="btn-apply-custom-routing"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground hover:opacity-90 cursor-pointer shadow-[0_6px_16px_-4px_rgba(37,99,235,0.45)]"
+                  className="sc-btn sc-btn-primary px-4"
                 >
                   <Check className="h-3.5 w-3.5" />
                   <span>Apply Routing</span>

@@ -261,6 +261,7 @@ export default function App() {
     let cancelled = false;
     fetch(`/api/v1/saas/orgs/${encodeURIComponent(activeOrgId)}/namespace`, {
       headers: {
+        'X-Workspace-Id': activeOrgId,
         ...(saasSessionToken ? { Authorization: `Bearer ${saasSessionToken}` } : {}),
       },
     })
@@ -269,24 +270,50 @@ export default function App() {
         if (cancelled || !data?.ok || !data?.namespace) return;
         const ns = data.namespace;
         loadedOrgNamespaceRef.current = activeOrgId;
-        const orgProps =
-          Array.isArray(ns.properties) && ns.properties.length > 0
-            ? ns.properties
-            : DEFAULT_TEMPLATE_CONFIG.properties;
-        if (Array.isArray(ns.properties) && ns.properties.length > 0) {
-          setApps(ns.properties);
+        const orgProps: AppConfig[] = Array.isArray(ns.properties)
+          ? ns.properties
+          : [];
+        setApps(orgProps);
+        setSuitesByAppId(
+          ns.suitesByAppId && typeof ns.suitesByAppId === 'object'
+            ? ns.suitesByAppId
+            : {}
+        );
+        // Reset cross-workspace transient state on namespace transition
+        setSavedComparisonPairs([]);
+        setAiJudgeOverrides({});
+        setLastProbedByTestId({});
+
+        if (orgProps.length > 0) {
+          setActiveAppId((prev) => {
+            const existsInWorkspace = orgProps.some((p) => p.id === prev);
+            const resolvedApp = existsInWorkspace
+              ? orgProps.find((p) => p.id === prev)!
+              : orgProps[0];
+            const firstEnvId = resolvedApp.envs[0]?.id || 'prod';
+            if (!existsInWorkspace) {
+              setCandidateTarget(`${resolvedApp.id}.${firstEnvId}.staging`);
+              setBaselineTarget(`${resolvedApp.id}.${firstEnvId}.prod`);
+            }
+            return resolvedApp.id;
+          });
         }
-        if (ns.suitesByAppId && Object.keys(ns.suitesByAppId).length > 0) {
-          setSuitesByAppId((prev) => ({ ...prev, ...ns.suitesByAppId }));
-        }
-        const seededForOrg = seedRunsFromConfig({
-          ...DEFAULT_TEMPLATE_CONFIG,
-          properties: orgProps,
-        });
+
+        const seededForOrg =
+          orgProps.length > 0
+            ? seedRunsFromConfig({
+                ...DEFAULT_TEMPLATE_CONFIG,
+                properties: orgProps,
+              })
+            : [];
         if (Array.isArray(ns.runs) && ns.runs.length > 0) {
-          const existingKeys = new Set(ns.runs.map((r: RunRecord) => r.key));
+          const allowedPropIds = new Set(orgProps.map((p) => p.id));
+          const isolatedRuns = (ns.runs as RunRecord[]).filter(
+            (r) => allowedPropIds.size === 0 || allowedPropIds.has(r.appId)
+          );
+          const existingKeys = new Set(isolatedRuns.map((r: RunRecord) => r.key));
           const merged = [
-            ...ns.runs,
+            ...isolatedRuns,
             ...seededForOrg.filter((r) => !existingKeys.has(r.key)),
           ];
           setRuns(merged);
@@ -294,18 +321,23 @@ export default function App() {
           setRuns(seededForOrg);
         }
         if (ns.waivers) {
-          if (Array.isArray(ns.waivers.acceptedRules)) {
-            setAcceptedRules(ns.waivers.acceptedRules);
-          }
-          if (Array.isArray(ns.waivers.acceptedCookies)) {
-            setAcceptedCookies(ns.waivers.acceptedCookies);
-          }
-          if (Array.isArray(ns.waivers.acceptedVisualTests)) {
-            setAcceptedVisualTests(ns.waivers.acceptedVisualTests);
-          }
-          if (ns.waivers.acceptedVisualParams) {
-            setAcceptedVisualParams(ns.waivers.acceptedVisualParams);
-          }
+          setAcceptedRules(
+            Array.isArray(ns.waivers.acceptedRules) ? ns.waivers.acceptedRules : []
+          );
+          setAcceptedCookies(
+            Array.isArray(ns.waivers.acceptedCookies) ? ns.waivers.acceptedCookies : []
+          );
+          setAcceptedVisualTests(
+            Array.isArray(ns.waivers.acceptedVisualTests)
+              ? ns.waivers.acceptedVisualTests
+              : []
+          );
+          setAcceptedVisualParams(
+            ns.waivers.acceptedVisualParams &&
+              typeof ns.waivers.acceptedVisualParams === 'object'
+              ? ns.waivers.acceptedVisualParams
+              : {}
+          );
         }
       })
       .catch(() => undefined);
@@ -353,41 +385,46 @@ export default function App() {
 
   // Sync persisted portal state & isolated organization namespace on disk
   useEffect(() => {
-    savePersistedPortalState({
-      ...initialPersisted,
-      apps,
-      customTopologyEdited,
-      testSuite: activeSuite,
-      suitesByAppId,
-      runs,
-      acceptedRules,
-      acceptedCookies,
-      acceptedVisualTests,
-      acceptedVisualParams,
-      ignoreAcceptedDiffs,
-      viewMode: viewMode === 'vscode' ? 'studio' : viewMode,
-      activeAppId,
-      candidateTarget,
-      baselineTarget,
-      candidateRunKey,
-      baselineRunKey,
-      selectedRunByTarget,
-      selectedTestId,
-      inspectorTab,
-    });
-
     const activeOrgId = saasContext?.activeOrg?.orgId;
+    savePersistedPortalState(
+      {
+        ...initialPersisted,
+        apps,
+        customTopologyEdited,
+        testSuite: activeSuite,
+        suitesByAppId,
+        runs,
+        acceptedRules,
+        acceptedCookies,
+        acceptedVisualTests,
+        acceptedVisualParams,
+        ignoreAcceptedDiffs,
+        viewMode: viewMode === 'vscode' ? 'studio' : viewMode,
+        activeAppId,
+        candidateTarget,
+        baselineTarget,
+        candidateRunKey,
+        baselineRunKey,
+        selectedRunByTarget,
+        selectedTestId,
+        inspectorTab,
+      },
+      activeOrgId
+    );
+
     if (!activeOrgId || loadedOrgNamespaceRef.current !== activeOrgId) return;
     const timer = setTimeout(() => {
       fetch(`/api/v1/saas/orgs/${encodeURIComponent(activeOrgId)}/namespace/state`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
+          'X-Workspace-Id': activeOrgId,
           ...(saasSessionToken ? { Authorization: `Bearer ${saasSessionToken}` } : {}),
         },
         body: JSON.stringify({
           properties: apps,
           suitesByAppId,
+          replaceSuites: true,
           runs,
           waivers: {
             acceptedRules,
@@ -424,55 +461,13 @@ export default function App() {
     saasSessionToken,
   ]);
 
-  // Hydrate server runs & config once on mount without blocking UI
-  useEffect(() => {
-    let cancelled = false;
-    fetch('/api/v1/runs')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (cancelled || !data || !Array.isArray(data.runs)) return;
-        const freshServerRuns = (data.runs as RunRecord[]).filter(
-          (r) => !isDummySeededRun(r)
-        );
-        if (freshServerRuns.length > 0) {
-          setRuns((prev) => {
-            const byKey = new Map(prev.map((r) => [r.key, r]));
-            for (const sr of freshServerRuns) {
-              byKey.set(sr.key, sr);
-            }
-            return Array.from(byKey.values());
-          });
-        }
-      })
-      .catch(() => undefined);
-
-    fetch('/api/v1/config')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (cancelled || !data) return;
-        const serverConfig = data.config as TemplateConfig | undefined;
-        const serverSuites = data.suitesByAppId as
-          | Record<string, TestCaseDefinition[]>
-          | undefined;
-        if (serverSuites && Object.keys(serverSuites).length > 0) {
-          setSuitesByAppId((prev) => ({ ...prev, ...serverSuites }));
-        }
-        const serverProps =
-          serverConfig?.properties ||
-          (Array.isArray(data.properties) ? (data.properties as AppConfig[]) : undefined);
-        if (serverProps?.length && !customTopologyEdited) {
-          setApps(serverProps);
-        }
-      })
-      .catch(() => undefined);
-
-    return () => {
-      cancelled = true;
-    };
-  }, [customTopologyEdited]);
-
   const refreshWorkspaceFromServer = useCallback(() => {
-    fetch('/api/v1/config')
+    const activeOrgId = saasContext?.activeOrg?.orgId;
+    const workspaceHeaders: Record<string, string> = {
+      ...(activeOrgId ? { 'X-Workspace-Id': activeOrgId } : {}),
+      ...(saasSessionToken ? { Authorization: `Bearer ${saasSessionToken}` } : {}),
+    };
+    fetch('/api/v1/config', { headers: workspaceHeaders })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!data) return;
@@ -483,10 +478,10 @@ export default function App() {
         const serverProps =
           serverConfig?.properties ||
           (Array.isArray(data.properties) ? (data.properties as AppConfig[]) : undefined);
-        if (serverProps?.length) {
+        if (Array.isArray(serverProps)) {
           setApps(serverProps);
         }
-        if (serverSuites && Object.keys(serverSuites).length > 0) {
+        if (serverSuites && typeof serverSuites === 'object') {
           setSuitesByAppId(serverSuites);
         }
         const serverPolicies = data.policies as
@@ -550,7 +545,7 @@ export default function App() {
       })
       .catch(() => undefined);
 
-    fetch('/api/v1/runs')
+    fetch('/api/v1/runs', { headers: workspaceHeaders })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!data || !Array.isArray(data.runs)) return;
@@ -562,7 +557,7 @@ export default function App() {
         }
       })
       .catch(() => undefined);
-  }, []);
+  }, [saasContext?.activeOrg?.orgId, saasSessionToken]);
 
   const activeProp = useMemo(
     () => apps.find((a) => a.id === activeAppId) || apps[0],
@@ -693,20 +688,8 @@ export default function App() {
     checkPage,
   ]);
 
-  const scopedApps = useMemo(() => {
-    if (
-      !scopeWorkspaceToOrg ||
-      !saasContext?.activeOrg?.propertyIds ||
-      saasContext.activeOrg.propertyIds.length === 0
-    ) {
-      return apps;
-    }
-    const allowed = new Set(
-      saasContext.activeOrg.propertyIds.map((id) => id.toLowerCase())
-    );
-    const filtered = apps.filter((a) => allowed.has(a.id.toLowerCase()));
-    return filtered.length > 0 ? filtered : apps;
-  }, [apps, scopeWorkspaceToOrg, saasContext?.activeOrg?.propertyIds]);
+  // Workspace is an absolute namespace: apps holds strictly the active workspace's properties
+  const scopedApps = useMemo(() => apps, [apps]);
 
   const propertySummaries = useMemo(() => {
     return scopedApps.map((app) =>
@@ -2416,21 +2399,21 @@ export default function App() {
       {
         id: 'nav-synthetics',
         group: 'Views',
-        label: 'Synthetics — Fleet & AWS Canary Control Plane',
+        label: '1. Sites — Fleet & AWS Canary Control Plane',
         subtitle: 'Organize Canaries, Fan-Out, Export CSV & Deep Dive',
         onSelect: () => setViewMode('synthetics'),
       },
       {
         id: 'nav-workbench',
         group: 'Views',
-        label: 'Compare — Staging vs Prod Diff Workbench',
+        label: '2. Compare — Any-2-Env Diff Workbench',
         subtitle: 'Headers, Set-Cookie, Visual AI Judge & HTTP Flow',
         onSelect: () => setViewMode('workbench'),
       },
       {
         id: 'nav-config-suite',
         group: 'Views',
-        label: 'Config — Properties, Envs & AWS Tests',
+        label: '3. Configure — Checks & Environments',
         onSelect: () => {
           setConfigSection('suite');
           setSetupInitialTab('suite');
@@ -2440,7 +2423,7 @@ export default function App() {
       {
         id: 'nav-config-policies',
         group: 'Views',
-        label: 'Config — Gate Policies & Accepted Waivers',
+        label: '3. Configure — Ignored Changes & Rules',
         onSelect: () => {
           setConfigSection('policies');
           setViewMode('config');
@@ -2449,7 +2432,7 @@ export default function App() {
       {
         id: 'nav-studio-mcp',
         group: 'Views',
-        label: 'Studio — MCP Server Console (JSON-RPC 2.0)',
+        label: '4. Automate — MCP Server & REST API',
         onSelect: () => {
           setStudioMode('mcp');
           setViewMode('studio');
@@ -2458,7 +2441,7 @@ export default function App() {
       {
         id: 'nav-about-slides',
         group: 'Views',
-        label: 'About — Interactive Architecture Slides & User Journeys',
+        label: '5. About — Architecture Slides & User Journeys',
         subtitle: 'Plain-English overview and 3-step visual walkthrough',
         onSelect: () => setViewMode('about'),
       },

@@ -86,6 +86,15 @@ import {
   buildWorkspaceConsumptionReport,
   exportBankStatementCsv,
 } from './src/engine/consumptionTrackerEngine';
+import {
+  buildPrometheusMetricsPayload,
+  formatWorkspaceNamespaceUrn,
+  OPENMETRICS_CONTENT_TYPE,
+  PROMETHEUS_CONTENT_TYPE,
+  type ExporterProcessHeartbeat,
+  type WorkspaceMetricsSnapshotInput,
+} from './src/engine/metricsExporterEngine';
+import { BuiltinPrometheusCollector } from './src/engine/builtinPrometheusEngine';
 import fs from 'fs';
 import {
   executeComplexCatchpointCheck,
@@ -5388,14 +5397,18 @@ async function startServer() {
           (rp) => !DEFAULT_TEMPLATE_CONFIG.properties.some((dp) => dp.id === rp.id)
         ),
       ];
+      const loginProps = loginPropsPool.filter((p) =>
+        ctx.activeOrg.propertyIds.includes(p.id)
+      );
+      const allowedLoginIds = new Set(loginProps.map((p) => p.id));
       defaultOrgNamespaceManager.ensureOrgNamespace({
         orgId: ctx.activeOrg.orgId,
         orgSlug: ctx.activeOrg.slug,
         orgName: ctx.activeOrg.name,
         planTier: ctx.activeOrg.planTier,
-        initialProperties: loginPropsPool.filter((p) =>
-          ctx.activeOrg.propertyIds.includes(p.id)
-        ),
+        initialProperties: loginProps,
+        initialSuitesByAppId: buildDefaultSuitesMap(),
+        initialRuns: INITIAL_RUNS.filter((r) => allowedLoginIds.has(r.appId)),
         initialRules: INITIAL_RULES,
       });
       defaultOrgNamespaceManager.trackAndEnforceAction({
@@ -5459,14 +5472,18 @@ async function startServer() {
           (rp) => !DEFAULT_TEMPLATE_CONFIG.properties.some((dp) => dp.id === rp.id)
         ),
       ];
+      const regProps = regPropsPool.filter((p) =>
+        ctx.activeOrg.propertyIds.includes(p.id)
+      );
+      const allowedRegIds = new Set(regProps.map((p) => p.id));
       defaultOrgNamespaceManager.ensureOrgNamespace({
         orgId: ctx.activeOrg.orgId,
         orgSlug: ctx.activeOrg.slug,
         orgName: ctx.activeOrg.name,
         planTier: ctx.activeOrg.planTier,
-        initialProperties: regPropsPool.filter((p) =>
-          ctx.activeOrg.propertyIds.includes(p.id)
-        ),
+        initialProperties: regProps,
+        initialSuitesByAppId: buildDefaultSuitesMap(),
+        initialRuns: INITIAL_RUNS.filter((r) => allowedRegIds.has(r.appId)),
         initialRules: INITIAL_RULES,
       });
       defaultOrgNamespaceManager.trackAndEnforceAction({
@@ -5530,14 +5547,18 @@ async function startServer() {
           (rp) => !DEFAULT_TEMPLATE_CONFIG.properties.some((dp) => dp.id === rp.id)
         ),
       ];
+      const createdProps = createPropsPool.filter((p) =>
+        createdOrg.propertyIds.includes(p.id)
+      );
+      const allowedCreatedIds = new Set(createdProps.map((p) => p.id));
       defaultOrgNamespaceManager.ensureOrgNamespace({
         orgId: createdOrg.orgId,
         orgSlug: createdOrg.slug,
         orgName: createdOrg.name,
         planTier: createdOrg.planTier,
-        initialProperties: createPropsPool.filter((p) =>
-          createdOrg.propertyIds.includes(p.id)
-        ),
+        initialProperties: createdProps,
+        initialSuitesByAppId: buildDefaultSuitesMap(),
+        initialRuns: INITIAL_RUNS.filter((r) => allowedCreatedIds.has(r.appId)),
         initialRules: INITIAL_RULES,
       });
       if (token) {
@@ -5797,76 +5818,132 @@ async function startServer() {
   });
 
   // ==========================================================================
+  // ==========================================================================
   // 13c. INDEPENDENT ORG NAMESPACES, CAPACITY ENFORCEMENT & ACTIVITY LEDGER API
   // ==========================================================================
   const resolveOrgNamespaceContext = (req: express.Request, explicitOrgId?: string) => {
     const token = extractSaaSBearerToken(req);
+    const headerOrgId =
+      typeof req.headers['x-workspace-id'] === 'string'
+        ? req.headers['x-workspace-id'].trim()
+        : typeof req.headers['x-org-id'] === 'string'
+        ? req.headers['x-org-id'].trim()
+        : undefined;
+
+    // 1. Org-scoped API Key (akg_live_...) strictly binds to its own workspace namespace
+    if (token && token.startsWith('akg_live_')) {
+      const apiKeyCtx = defaultSaaSTenantManager.resolveApiKeyContext(token);
+      if (apiKeyCtx) {
+        return apiKeyCtx.context;
+      }
+    }
+
+    // 2. SaaS user session token (akg_saas_...)
     const sessionCtx = token ? defaultSaaSTenantManager.resolveSessionContext(token) : null;
     if (sessionCtx) {
-      if (explicitOrgId && explicitOrgId !== sessionCtx.activeOrg.orgId) {
-        return defaultSaaSTenantManager.getDefaultContext(sessionCtx.user.userId, explicitOrgId);
+      const requestedOrg = explicitOrgId || headerOrgId;
+      if (requestedOrg && requestedOrg !== sessionCtx.activeOrg.orgId) {
+        const matchedOrg = defaultSaaSTenantManager.findOrganization(requestedOrg);
+        return defaultSaaSTenantManager.getDefaultContext(
+          sessionCtx.user.userId,
+          matchedOrg ? matchedOrg.orgId : requestedOrg
+        );
       }
       return sessionCtx;
     }
+
     const actorUserId = String(
       req.body?.actorUserId || req.query.userId || 'usr-01-principal'
     ).trim();
-    const targetOrgId =
+    const rawTargetOrg =
       explicitOrgId ||
+      headerOrgId ||
       (typeof req.body?.orgId === 'string' ? req.body.orgId.trim() : undefined) ||
-      (typeof req.query.orgId === 'string' ? req.query.orgId.trim() : undefined);
-    return defaultSaaSTenantManager.getDefaultContext(actorUserId, targetOrgId);
+      (typeof req.query.orgId === 'string' ? req.query.orgId.trim() : undefined) ||
+      (typeof req.query.workspace === 'string' ? req.query.workspace.trim() : undefined);
+    const matchedOrg = defaultSaaSTenantManager.findOrganization(rawTargetOrg);
+    return defaultSaaSTenantManager.getDefaultContext(
+      actorUserId,
+      matchedOrg ? matchedOrg.orgId : rawTargetOrg
+    );
   };
 
-  app.get('/api/v1/saas/orgs/:orgId/namespace', (req, res) => {
-    const orgId = String(req.params.orgId || '').trim();
-    const ctx = resolveOrgNamespaceContext(req, orgId);
-    const org = ctx.activeOrg;
-    const candidatePool = [
-      ...DEFAULT_TEMPLATE_CONFIG.properties,
-      ...runtimeProperties.filter(
-        (rp) => !DEFAULT_TEMPLATE_CONFIG.properties.some((dp) => dp.id === rp.id)
-      ),
-    ];
+  const ensureAuthoritativeOrgNamespace = (org: {
+    orgId: string;
+    slug: string;
+    name: string;
+    planTier: SaaSPlanTier;
+    propertyIds: string[];
+  }) => {
+    const existing = defaultOrgNamespaceManager.findOrgNamespace(org.orgId);
+    if (existing && existing.initialized) {
+      return defaultOrgNamespaceManager.ensureOrgNamespace({
+        orgId: org.orgId,
+        orgSlug: org.slug,
+        orgName: org.name,
+        planTier: org.planTier,
+      });
+    }
+
+    const candidatePool = [...DEFAULT_TEMPLATE_CONFIG.properties];
     const orgProps = candidatePool.filter((p) => org.propertyIds.includes(p.id));
     const effectiveOrgProps =
       orgProps.length > 0 ? orgProps : DEFAULT_TEMPLATE_CONFIG.properties.slice(0, 2);
+    const allowedIds = new Set(effectiveOrgProps.map((p) => p.id));
+    const defaultSuites = buildDefaultSuitesMap();
+
     let ns = defaultOrgNamespaceManager.ensureOrgNamespace({
       orgId: org.orgId,
       orgSlug: org.slug,
       orgName: org.name,
       planTier: org.planTier,
       initialProperties: effectiveOrgProps,
+      initialSuitesByAppId: defaultSuites,
+      initialRuns: INITIAL_RUNS.filter((r) => allowedIds.has(r.appId)),
       initialRules: INITIAL_RULES,
     });
-    const existingPropIds = new Set((ns.properties || []).map((p) => p.id));
-    const missingProps = effectiveOrgProps.filter((p) => !existingPropIds.has(p.id));
-    if (!Array.isArray(ns.properties) || ns.properties.length === 0 || missingProps.length > 0) {
+
+    // Only hydrate initial properties/suites/runs if this workspace has never been initialized
+    if (!ns.initialized) {
+      const initialSuitesForOrg: Record<string, TestCaseDefinition[]> = {};
+      for (const prop of effectiveOrgProps) {
+        initialSuitesForOrg[prop.id] =
+          ns.suitesByAppId?.[prop.id] || defaultSuites[prop.id] || DEFAULT_TEMPLATE_CONFIG.testSuite;
+      }
       ns = defaultOrgNamespaceManager.saveOrgWorkspaceState({
         orgId: org.orgId,
-        properties: [...missingProps, ...(ns.properties || [])],
+        properties:
+          Array.isArray(ns.properties) && ns.properties.length > 0
+            ? ns.properties
+            : effectiveOrgProps,
+        suitesByAppId: initialSuitesForOrg,
+        runs:
+          Array.isArray(ns.runs) && ns.runs.length > 0
+            ? ns.runs
+            : INITIAL_RUNS.filter((r) => allowedIds.has(r.appId)),
+        initialized: true,
       });
     }
-    const allowedIds = new Set((ns.properties || effectiveOrgProps).map((p) => p.id));
-    const initialOrgRuns = INITIAL_RUNS.filter((r) => allowedIds.has(r.appId));
-    const existingRunKeys = new Set((ns.runs || []).map((r) => r.key));
-    const missingRuns = initialOrgRuns.filter((r) => !existingRunKeys.has(r.key));
-    if (!Array.isArray(ns.runs) || ns.runs.length === 0 || missingRuns.length > 0) {
-      ns = defaultOrgNamespaceManager.saveOrgWorkspaceState({
-        orgId: org.orgId,
-        runs: [...(ns.runs || []), ...missingRuns],
-      });
-    }
+    return ns;
+  };
+
+  app.get('/api/v1/saas/orgs/:orgId/namespace', (req, res) => {
+    const orgId = String(req.params.orgId || '').trim();
+    const ctx = resolveOrgNamespaceContext(req, orgId);
+    const org = ctx.activeOrg;
+    const ns = ensureAuthoritativeOrgNamespace(org);
+
     defaultOrgNamespaceManager.syncOrgResourceCounts({
       orgId: org.orgId,
       planTier: org.planTier,
-      propertiesCount: org.propertyIds.length,
+      propertiesCount: ns.properties.length,
       apiKeysCount: ctx.activeOrgApiKeys.filter((k) => k.status === 'ACTIVE').length,
       membersCount: ctx.activeOrgMembers.length,
     });
     const integrity = defaultOrgNamespaceManager.verifyOrgLedgerIntegrity(org.orgId);
     res.json({
       ok: true,
+      namespaceUrn: formatWorkspaceNamespaceUrn(org.orgId, org.slug),
       namespace: ns,
       ledgerIntegrity: integrity,
     });
@@ -5882,16 +5959,33 @@ async function startServer() {
       orgName: org.name,
       planTier: org.planTier,
     });
+    const nextProperties = Array.isArray(req.body?.properties)
+      ? (req.body.properties as AppConfig[])
+      : undefined;
     const updated = defaultOrgNamespaceManager.saveOrgWorkspaceState({
       orgId: org.orgId,
-      properties: Array.isArray(req.body?.properties) ? req.body.properties : undefined,
+      properties: nextProperties,
       suitesByAppId: req.body?.suitesByAppId,
+      replaceSuites: Boolean(req.body?.replaceSuites),
       foldersByAppId: req.body?.foldersByAppId,
       runs: Array.isArray(req.body?.runs) ? req.body.runs : undefined,
       waivers: req.body?.waivers,
+      initialized: true,
     });
+    if (nextProperties) {
+      try {
+        defaultSaaSTenantManager.updateOrgProperties({
+          actorUserId: ctx.user.userId,
+          orgId: org.orgId,
+          propertyIds: updated.properties.map((p) => p.id),
+        });
+      } catch {
+        // Ignore if viewer role
+      }
+    }
     res.json({
       ok: true,
+      namespaceUrn: formatWorkspaceNamespaceUrn(org.orgId, org.slug),
       namespace: updated,
     });
   });
@@ -6195,6 +6289,662 @@ async function startServer() {
     );
     res.send(csv);
   });
+
+  // ==========================================================================
+  // 13d. PROMETHEUS & OPENMETRICS EXPORTER PROCESS & SCRAPE ENDPOINTS (GRAFANA)
+  // ==========================================================================
+  const exporterPortNum = Number(process.env.METRICS_EXPORTER_PORT || 9464);
+  const exporterState: ExporterProcessHeartbeat & {
+    childProc: ChildProcess | null;
+    restartCount: number;
+  } = {
+    pid: process.pid,
+    exporterPort: Number.isFinite(exporterPortNum) && exporterPortNum > 0 ? exporterPortNum : 9464,
+    startedAt: new Date().toISOString(),
+    uptimeSeconds: 0,
+    scrapeCount: 0,
+    lastScrapeAt: null,
+    lastScrapeDurationMs: 0,
+    mode: 'child-process-daemon',
+    healthy: true,
+    childProc: null,
+    restartCount: 0,
+  };
+
+  const spawnMetricsExporterDaemon = () => {
+    if (process.env.DISABLE_METRICS_EXPORTER_PROCESS === 'true') {
+      exporterState.mode = 'embedded-endpoint';
+      return;
+    }
+    const scriptPath = path.resolve(__dirname, 'scripts', 'metrics-exporter.ts');
+    if (!fs.existsSync(scriptPath)) {
+      exporterState.mode = 'embedded-endpoint';
+      return;
+    }
+    try {
+      const tsxBin = path.resolve(__dirname, 'node_modules', '.bin', 'tsx');
+      const runnerCmd = fs.existsSync(tsxBin) ? tsxBin : process.execPath;
+      const runnerArgs = fs.existsSync(tsxBin)
+        ? [scriptPath, `--port=${exporterState.exporterPort}`]
+        : ['--import', 'tsx', scriptPath, `--port=${exporterState.exporterPort}`];
+
+      const child = spawn(runnerCmd, runnerArgs, {
+        cwd: __dirname,
+        env: {
+          ...process.env,
+          METRICS_EXPORTER_PORT: String(exporterState.exporterPort),
+        },
+        stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
+      });
+
+      exporterState.childProc = child;
+      if (child.pid) {
+        exporterState.pid = child.pid;
+      }
+
+      child.on('message', (msg: unknown) => {
+        if (
+          msg &&
+          typeof msg === 'object' &&
+          (msg as { type?: string }).type === 'METRICS_EXPORTER_READY'
+        ) {
+          const ready = msg as { pid?: number; port?: number; startedAt?: string };
+          if (ready.pid) exporterState.pid = ready.pid;
+          if (ready.port) exporterState.exporterPort = ready.port;
+          if (ready.startedAt) exporterState.startedAt = ready.startedAt;
+          exporterState.healthy = true;
+        }
+      });
+
+      child.on('exit', () => {
+        exporterState.childProc = null;
+      });
+    } catch {
+      exporterState.mode = 'embedded-endpoint';
+    }
+  };
+
+  spawnMetricsExporterDaemon();
+
+  const collectAllWorkspacesForPrometheus = (): WorkspaceMetricsSnapshotInput[] => {
+    const allOrgs = defaultSaaSTenantManager.listAllOrganizations();
+    for (const org of allOrgs) {
+      ensureAuthoritativeOrgNamespace(org);
+    }
+    const orgMap = new Map(allOrgs.map((o) => [o.orgId, o]));
+    return defaultOrgNamespaceManager.getAllOrgNamespaceRecords().map((ns) => ({
+      namespace: ns,
+      organization: orgMap.get(ns.orgId) || null,
+      defaultRules: INITIAL_RULES,
+    }));
+  };
+
+  const handlePrometheusMetricsScrape = (
+    req: express.Request,
+    res: express.Response,
+    explicitWorkspaceId?: string
+  ) => {
+    const startMs = Date.now();
+    const token = extractSaaSBearerToken(req);
+    const configuredScraperSecret = process.env.METRICS_EXPORTER_BEARER_TOKEN;
+
+    let apiKeyBoundOrgId: string | null = null;
+    if (token && token.startsWith('akg_live_')) {
+      const apiKeyCtx = defaultSaaSTenantManager.resolveApiKeyContext(token);
+      if (!apiKeyCtx) {
+        res.status(401).json({
+          error: 'Invalid or revoked workspace API key for Prometheus metrics scrape',
+        });
+        return;
+      }
+      apiKeyBoundOrgId = apiKeyCtx.org.orgId;
+    } else if (
+      configuredScraperSecret &&
+      token &&
+      !token.startsWith('akg_saas_') &&
+      token !== configuredScraperSecret
+    ) {
+      res.status(401).json({
+        error: 'Unauthorized Prometheus scrape token',
+      });
+      return;
+    }
+
+    const headerWorkspaceId =
+      typeof req.headers['x-workspace-id'] === 'string'
+        ? req.headers['x-workspace-id'].trim()
+        : typeof req.headers['x-org-id'] === 'string'
+        ? req.headers['x-org-id'].trim()
+        : undefined;
+    const queryWorkspaceId =
+      typeof req.query.workspace === 'string'
+        ? req.query.workspace.trim()
+        : typeof req.query.orgId === 'string'
+        ? req.query.orgId.trim()
+        : undefined;
+
+    const requestedWorkspace =
+      explicitWorkspaceId || headerWorkspaceId || queryWorkspaceId || null;
+
+    if (
+      apiKeyBoundOrgId &&
+      requestedWorkspace &&
+      requestedWorkspace.toLowerCase() !== apiKeyBoundOrgId.toLowerCase()
+    ) {
+      const matched = defaultSaaSTenantManager.findOrganization(requestedWorkspace);
+      if (!matched || matched.orgId !== apiKeyBoundOrgId) {
+        res.status(403).json({
+          error: `Workspace API key is strictly bound to namespace "${apiKeyBoundOrgId}" and cannot scrape "${requestedWorkspace}".`,
+        });
+        return;
+      }
+    }
+
+    const effectiveWorkspaceFilter = apiKeyBoundOrgId || requestedWorkspace;
+    const workspaces = collectAllWorkspacesForPrometheus();
+    const acceptsOpenMetrics =
+      typeof req.headers.accept === 'string' &&
+      req.headers.accept.includes('application/openmetrics-text');
+
+    exporterState.scrapeCount += 1;
+    exporterState.lastScrapeAt = new Date().toISOString();
+    exporterState.uptimeSeconds = Math.floor(process.uptime());
+
+    const payload = buildPrometheusMetricsPayload({
+      workspaces,
+      workspaceFilter: effectiveWorkspaceFilter,
+      openMetricsEOF: acceptsOpenMetrics,
+      exporterHeartbeat: exporterState,
+    });
+
+    exporterState.lastScrapeDurationMs = Date.now() - startMs;
+
+    res.setHeader(
+      'Content-Type',
+      acceptsOpenMetrics ? OPENMETRICS_CONTENT_TYPE : PROMETHEUS_CONTENT_TYPE
+    );
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    res.setHeader(
+      'X-Release-Gate-Namespace-Scope',
+      effectiveWorkspaceFilter || 'all_workspaces'
+    );
+    res.status(200).send(payload);
+  };
+
+  app.get('/metrics', (req, res) => {
+    handlePrometheusMetricsScrape(req, res);
+  });
+
+  app.get('/metrics/:workspaceId', (req, res) => {
+    handlePrometheusMetricsScrape(req, res, String(req.params.workspaceId || '').trim());
+  });
+
+  app.get('/api/v1/metrics', (req, res) => {
+    handlePrometheusMetricsScrape(req, res);
+  });
+
+  app.get('/api/v1/saas/orgs/:orgId/metrics', (req, res) => {
+    handlePrometheusMetricsScrape(req, res, String(req.params.orgId || '').trim());
+  });
+
+  app.get('/api/v1/exporter/status', (_req, res) => {
+    const workspaces = collectAllWorkspacesForPrometheus();
+    exporterState.uptimeSeconds = Math.floor(process.uptime());
+    res.json({
+      ok: true,
+      exporter: {
+        pid: exporterState.pid,
+        exporterPort: exporterState.exporterPort,
+        startedAt: exporterState.startedAt,
+        uptimeSeconds: exporterState.uptimeSeconds,
+        scrapeCount: exporterState.scrapeCount,
+        lastScrapeAt: exporterState.lastScrapeAt,
+        lastScrapeDurationMs: exporterState.lastScrapeDurationMs,
+        mode: exporterState.mode,
+        healthy: exporterState.healthy,
+        workspacesTracked: workspaces.length,
+        namespaces: workspaces.map(
+          (w) =>
+            w.namespace.namespaceUrn ||
+            formatWorkspaceNamespaceUrn(w.namespace.orgId, w.namespace.orgSlug)
+        ),
+        endpoints: {
+          allWorkspacesScrape: '/metrics',
+          scopedWorkspaceScrape: '/metrics/:workspaceId',
+          dedicatedExporterDaemon: `http://localhost:${exporterState.exporterPort}/metrics`,
+          orgScopedScrape: '/api/v1/saas/orgs/:orgId/metrics',
+          builtinPrometheusBaseUrl: '/prometheus',
+          builtinPromQLInstantQuery: '/api/v1/query',
+          builtinPromQLRangeQuery: '/api/v1/query_range',
+          builtinPrometheusTargets: '/api/v1/targets',
+          builtinPrometheusTSDBStatus: '/api/v1/status/tsdb',
+        },
+      },
+      prometheus: builtinPrometheus.getStats(),
+    });
+  });
+
+  // ==========================================================================
+  // 13e. BUILT-IN PROMETHEUS TSDB COLLECTOR, SCRAPER & PROMQL HTTP API V1
+  // ==========================================================================
+  const builtinPrometheus = new BuiltinPrometheusCollector({
+    storagePath: path.resolve(__dirname, 'data', 'prometheus-tsdb.json'),
+    exporterUrl: `http://127.0.0.1:${exporterState.exporterPort}/metrics`,
+    scrapeIntervalMs: Number(process.env.PROMETHEUS_SCRAPE_INTERVAL_MS || 15000),
+  });
+
+  const executeBuiltinPrometheusScrape = async (): Promise<{
+    samplesIngested: number;
+    seriesTotal: number;
+    source: 'exporter-daemon-http' | 'embedded-exporter';
+    scrapeDurationMs: number;
+  }> => {
+    const startMs = Date.now();
+    const workspaces = collectAllWorkspacesForPrometheus();
+    let expositionText = '';
+    let source: 'exporter-daemon-http' | 'embedded-exporter' = 'embedded-exporter';
+
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 2500);
+      const daemonRes = await fetch(
+        `http://127.0.0.1:${exporterState.exporterPort}/metrics`,
+        {
+          headers: {
+            Accept: PROMETHEUS_CONTENT_TYPE,
+            ...(process.env.METRICS_EXPORTER_BEARER_TOKEN
+              ? {
+                  Authorization: `Bearer ${process.env.METRICS_EXPORTER_BEARER_TOKEN}`,
+                }
+              : {}),
+          },
+          signal: controller.signal,
+        }
+      );
+      clearTimeout(timeout);
+      if (daemonRes.ok) {
+        expositionText = await daemonRes.text();
+        source = 'exporter-daemon-http';
+      }
+    } catch {
+      // Fallback to in-process exporter generation if child daemon socket is still booting
+    }
+
+    if (!expositionText) {
+      exporterState.uptimeSeconds = Math.floor(process.uptime());
+      expositionText = buildPrometheusMetricsPayload({
+        workspaces,
+        exporterHeartbeat: exporterState,
+      });
+    }
+
+    const scrapeDurationMs = Math.max(1, Date.now() - startMs);
+    const ingested = builtinPrometheus.ingestExpositionText(expositionText, {
+      timestampMs: Date.now(),
+      job: 'release-gate-exporter',
+      instance: `127.0.0.1:${exporterState.exporterPort}`,
+      scrapeUrl: `http://127.0.0.1:${exporterState.exporterPort}/metrics`,
+      scrapeDurationMs,
+      workspaces,
+    });
+
+    return {
+      ...ingested,
+      source,
+      scrapeDurationMs,
+    };
+  };
+
+  // Seed initial built-in Prometheus TSDB scrape immediately and schedule periodic scrapes
+  void executeBuiltinPrometheusScrape();
+  const prometheusScrapeTimer = setInterval(() => {
+    void executeBuiltinPrometheusScrape();
+  }, builtinPrometheus.getConfig().scrapeIntervalMs);
+  if (typeof prometheusScrapeTimer.unref === 'function') {
+    prometheusScrapeTimer.unref();
+  }
+
+  /**
+   * Resolves workspace namespace filter for built-in Prometheus PromQL API requests.
+   * Returns `{ ok: false, status, error }` if an org-bound API key attempts cross-workspace access.
+   */
+  const resolvePrometheusWorkspaceScope = (
+    req: express.Request
+  ):
+    | { ok: true; workspaceFilter: string | null }
+    | { ok: false; status: number; error: string } => {
+    const token = extractSaaSBearerToken(req);
+    let apiKeyBoundOrgId: string | null = null;
+
+    if (token && token.startsWith('akg_live_')) {
+      const apiKeyCtx = defaultSaaSTenantManager.resolveApiKeyContext(token);
+      if (!apiKeyCtx) {
+        return {
+          ok: false,
+          status: 401,
+          error: 'Invalid or revoked workspace API key for Prometheus API query',
+        };
+      }
+      apiKeyBoundOrgId = apiKeyCtx.org.orgId;
+    }
+
+    const headerWs =
+      typeof req.headers['x-workspace-id'] === 'string'
+        ? req.headers['x-workspace-id'].trim()
+        : typeof req.headers['x-org-id'] === 'string'
+          ? req.headers['x-org-id'].trim()
+          : '';
+    const queryWs =
+      typeof req.query.workspace === 'string'
+        ? req.query.workspace.trim()
+        : typeof req.query.orgId === 'string'
+          ? req.query.orgId.trim()
+          : '';
+    const requestedWs = headerWs || queryWs || null;
+
+    if (
+      apiKeyBoundOrgId &&
+      requestedWs &&
+      requestedWs.toLowerCase() !== apiKeyBoundOrgId.toLowerCase()
+    ) {
+      const matched = defaultSaaSTenantManager.findOrganization(requestedWs);
+      if (!matched || matched.orgId !== apiKeyBoundOrgId) {
+        return {
+          ok: false,
+          status: 403,
+          error: `Workspace API key is strictly bound to namespace "${apiKeyBoundOrgId}" and cannot query "${requestedWs}".`,
+        };
+      }
+    }
+
+    return {
+      ok: true,
+      workspaceFilter: apiKeyBoundOrgId || requestedWs,
+    };
+  };
+
+  const parsePrometheusTimestampParam = (raw: unknown, fallbackSec: number): number => {
+    if (typeof raw !== 'string' || !raw.trim()) return fallbackSec;
+    const asNum = Number(raw);
+    if (Number.isFinite(asNum) && asNum > 0) return asNum;
+    const parsedMs = Date.parse(raw);
+    if (Number.isFinite(parsedMs)) return Number((parsedMs / 1000).toFixed(3));
+    return fallbackSec;
+  };
+
+  const parsePrometheusStepParam = (raw: unknown, fallbackSec = 15): number => {
+    if (typeof raw !== 'string' || !raw.trim()) return fallbackSec;
+    const asNum = Number(raw);
+    if (Number.isFinite(asNum) && asNum > 0) return asNum;
+    const durMatch = /^(\d+(?:\.\d+)?)(ms|s|m|h|d)$/.exec(raw.trim());
+    if (durMatch) {
+      const val = Number(durMatch[1]);
+      const unit = durMatch[2];
+      if (unit === 'ms') return Math.max(1, val / 1000);
+      if (unit === 's') return val;
+      if (unit === 'm') return val * 60;
+      if (unit === 'h') return val * 3600;
+      if (unit === 'd') return val * 86400;
+    }
+    return fallbackSec;
+  };
+
+  const createPrometheusApiV1Router = (): express.Router => {
+    const router = express.Router();
+
+    // Instant query: GET or POST /api/v1/query
+    const handleInstantQuery = (req: express.Request, res: express.Response) => {
+      const scope = resolvePrometheusWorkspaceScope(req);
+      if (!scope.ok) {
+        res.status(scope.status).json({
+          status: 'error',
+          errorType: 'auth',
+          error: scope.error,
+        });
+        return;
+      }
+      const query = String(req.query.query ?? req.body?.query ?? '').trim();
+      const nowSec = Number((Date.now() / 1000).toFixed(3));
+      const evalTimeSec = parsePrometheusTimestampParam(
+        req.query.time ?? req.body?.time,
+        nowSec
+      );
+      const result = builtinPrometheus.queryInstant(
+        query,
+        evalTimeSec,
+        scope.workspaceFilter
+      );
+      res.status(result.status === 'success' ? 200 : 400).json(result);
+    };
+    router.get('/query', handleInstantQuery);
+    router.post('/query', handleInstantQuery);
+
+    // Range query: GET or POST /api/v1/query_range
+    const handleRangeQuery = (req: express.Request, res: express.Response) => {
+      const scope = resolvePrometheusWorkspaceScope(req);
+      if (!scope.ok) {
+        res.status(scope.status).json({
+          status: 'error',
+          errorType: 'auth',
+          error: scope.error,
+        });
+        return;
+      }
+      const query = String(req.query.query ?? req.body?.query ?? '').trim();
+      const nowSec = Number((Date.now() / 1000).toFixed(3));
+      const startSec = parsePrometheusTimestampParam(
+        req.query.start ?? req.body?.start,
+        nowSec - 900
+      );
+      const endSec = parsePrometheusTimestampParam(
+        req.query.end ?? req.body?.end,
+        nowSec
+      );
+      const stepSec = parsePrometheusStepParam(
+        req.query.step ?? req.body?.step,
+        15
+      );
+      const result = builtinPrometheus.queryRange({
+        query,
+        startSec,
+        endSec,
+        stepSec,
+        workspaceFilter: scope.workspaceFilter,
+      });
+      res.status(result.status === 'success' ? 200 : 400).json(result);
+    };
+    router.get('/query_range', handleRangeQuery);
+    router.post('/query_range', handleRangeQuery);
+
+    // Series discovery: GET or POST /api/v1/series
+    const handleSeries = (req: express.Request, res: express.Response) => {
+      const scope = resolvePrometheusWorkspaceScope(req);
+      if (!scope.ok) {
+        res.status(scope.status).json({
+          status: 'error',
+          errorType: 'auth',
+          error: scope.error,
+        });
+        return;
+      }
+      const rawMatch = req.query['match[]'] ?? req.query.match ?? req.body?.['match[]'];
+      const matchList: string[] = Array.isArray(rawMatch)
+        ? rawMatch.map((m) => String(m))
+        : typeof rawMatch === 'string'
+          ? [rawMatch]
+          : [];
+      const data = builtinPrometheus.getMatchingSeries(
+        matchList,
+        scope.workspaceFilter
+      );
+      res.json({ status: 'success', data });
+    };
+    router.get('/series', handleSeries);
+    router.post('/series', handleSeries);
+
+    // Label names: GET or POST /api/v1/labels
+    const handleLabels = (req: express.Request, res: express.Response) => {
+      const scope = resolvePrometheusWorkspaceScope(req);
+      if (!scope.ok) {
+        res.status(scope.status).json({
+          status: 'error',
+          errorType: 'auth',
+          error: scope.error,
+        });
+        return;
+      }
+      res.json({
+        status: 'success',
+        data: builtinPrometheus.getLabelNames(scope.workspaceFilter),
+      });
+    };
+    router.get('/labels', handleLabels);
+    router.post('/labels', handleLabels);
+
+    // Label values: GET /api/v1/label/:labelName/values
+    router.get('/label/:labelName/values', (req, res) => {
+      const scope = resolvePrometheusWorkspaceScope(req);
+      if (!scope.ok) {
+        res.status(scope.status).json({
+          status: 'error',
+          errorType: 'auth',
+          error: scope.error,
+        });
+        return;
+      }
+      const labelName = String(req.params.labelName || '').trim();
+      res.json({
+        status: 'success',
+        data: builtinPrometheus.getLabelValues(labelName, scope.workspaceFilter),
+      });
+    });
+
+    // Scrape targets: GET /api/v1/targets
+    router.get('/targets', (req, res) => {
+      const scope = resolvePrometheusWorkspaceScope(req);
+      if (!scope.ok) {
+        res.status(scope.status).json({
+          status: 'error',
+          errorType: 'auth',
+          error: scope.error,
+        });
+        return;
+      }
+      res.json({
+        status: 'success',
+        data: builtinPrometheus.getTargets(scope.workspaceFilter),
+      });
+    });
+
+    // Metric metadata: GET /api/v1/metadata
+    router.get('/metadata', (_req, res) => {
+      res.json({
+        status: 'success',
+        data: builtinPrometheus.getMetadata(),
+      });
+    });
+
+    // Alerting rules & active alerts: GET /api/v1/rules and GET /api/v1/alerts
+    router.get('/rules', (req, res) => {
+      const scope = resolvePrometheusWorkspaceScope(req);
+      if (!scope.ok) {
+        res.status(scope.status).json({
+          status: 'error',
+          errorType: 'auth',
+          error: scope.error,
+        });
+        return;
+      }
+      const evaluated = builtinPrometheus.evaluateAlertRules(scope.workspaceFilter);
+      res.json({
+        status: 'success',
+        data: { groups: evaluated.groups },
+      });
+    });
+
+    router.get('/alerts', (req, res) => {
+      const scope = resolvePrometheusWorkspaceScope(req);
+      if (!scope.ok) {
+        res.status(scope.status).json({
+          status: 'error',
+          errorType: 'auth',
+          error: scope.error,
+        });
+        return;
+      }
+      const evaluated = builtinPrometheus.evaluateAlertRules(scope.workspaceFilter);
+      res.json({
+        status: 'success',
+        data: { alerts: evaluated.alerts },
+      });
+    });
+
+    // Status endpoints: /status/buildinfo, /status/config, /status/tsdb
+    router.get('/status/buildinfo', (_req, res) => {
+      res.json({
+        status: 'success',
+        data: {
+          version: '2.51.0-release-gate-builtin',
+          revision: 'builtin-tsdb-v1',
+          branch: 'main',
+          buildUser: 'release-gate-control-plane',
+          buildDate: exporterState.startedAt,
+          goVersion: `node-${process.version}`,
+        },
+      });
+    });
+
+    router.get('/status/config', (_req, res) => {
+      const cfgPath = path.resolve(__dirname, 'infra', 'grafana', 'prometheus-scrape.yml');
+      const yaml = fs.existsSync(cfgPath)
+        ? fs.readFileSync(cfgPath, 'utf-8')
+        : 'global:\n  scrape_interval: 15s\n';
+      res.json({
+        status: 'success',
+        data: { yaml },
+      });
+    });
+
+    router.get('/status/tsdb', (req, res) => {
+      const scope = resolvePrometheusWorkspaceScope(req);
+      if (!scope.ok) {
+        res.status(scope.status).json({
+          status: 'error',
+          errorType: 'auth',
+          error: scope.error,
+        });
+        return;
+      }
+      res.json({
+        status: 'success',
+        data: builtinPrometheus.getTSDBStatus(scope.workspaceFilter),
+      });
+    });
+
+    // On-demand scrape trigger: POST /scrape
+    router.post('/scrape', async (_req, res) => {
+      const scrapeReport = await executeBuiltinPrometheusScrape();
+      res.json({
+        status: 'success',
+        data: {
+          ...scrapeReport,
+          tsdb: builtinPrometheus.getStats(),
+        },
+      });
+    });
+
+    return router;
+  };
+
+  const prometheusApiV1Router = createPrometheusApiV1Router();
+  // Mount at standard Prometheus Data Source root paths so Grafana connects seamlessly:
+  // 1) http://localhost:3000/prometheus (Grafana calls /prometheus/api/v1/query, etc.)
+  // 2) http://localhost:3000/api/v1/prometheus (calls /api/v1/prometheus/query or /api/v1/prometheus/api/v1/query)
+  // 3) http://localhost:3000 (Grafana calls /api/v1/query, /api/v1/query_range, /api/v1/labels, etc.)
+  app.use('/prometheus/api/v1', prometheusApiV1Router);
+  app.use('/api/v1/prometheus/api/v1', prometheusApiV1Router);
+  app.use('/api/v1/prometheus', prometheusApiV1Router);
+  app.use('/api/v1', prometheusApiV1Router);
 
   // ==========================================================================
   // 14. INTERACTIVE APP COMPUTE SHELL / TERMINAL API (FULL COMPUTE ACCESS)
@@ -7079,6 +7829,13 @@ async function startServer() {
   });
 
   const shutdown = () => {
+    if (exporterState.childProc) {
+      try {
+        exporterState.childProc.kill('SIGTERM');
+      } catch {
+        // ignore child termination error
+      }
+    }
     httpServer.close(() => {
       if (viteInstance) {
         viteInstance.close().finally(() => process.exit(0));

@@ -379,13 +379,13 @@ export const CatchpointTestModal: React.FC<CatchpointTestModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-lg border border-border bg-card shadow-2xl"
+        className="studio-glass flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl text-card-foreground"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-border bg-muted/30 px-4 py-3 sm:px-5">
+        <div className="flex items-center justify-between border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/45 px-4 py-3 sm:px-5">
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-semibold text-primary">
+              <span className="sc-badge bg-[var(--sc-accent)]/12 text-[var(--sc-accent)]">
                 {draft.id || 'NEW'}
               </span>
               <h2
@@ -393,7 +393,7 @@ export const CatchpointTestModal: React.FC<CatchpointTestModalProps> = ({
                 className="font-display text-sm font-semibold text-foreground sm:text-base"
               >
                 {mode === 'create'
-                  ? 'Configure Complex Catchpoint Synthetic Check'
+                  ? 'Configure Synthetic Check'
                   : `Configure ${draft.id} · ${draft.name}`}
               </h2>
             </div>
@@ -405,7 +405,7 @@ export const CatchpointTestModal: React.FC<CatchpointTestModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close Catchpoint test builder"
-            className="inline-flex h-8 w-8 items-center justify-center rounded border border-border bg-background text-muted-foreground hover:text-foreground cursor-pointer"
+            className="sc-btn sc-btn-icon sc-btn-secondary text-muted-foreground hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>
@@ -413,9 +413,9 @@ export const CatchpointTestModal: React.FC<CatchpointTestModalProps> = ({
 
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5 text-xs">
           {mode === 'create' && (
-            <div className="rounded-md border border-border bg-muted/20 p-3">
+            <div className="rounded-xl border border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/45 p-3">
               <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Catchpoint Complex Monitor Presets
+                Quick Monitor Presets
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {CATCHPOINT_TEST_PRESETS.map((preset) => (
@@ -425,10 +425,10 @@ export const CatchpointTestModal: React.FC<CatchpointTestModalProps> = ({
                     onClick={() => applyPreset(preset.id)}
                     data-testid={`preset-${preset.id}`}
                     title={preset.summary}
-                    className={`rounded border px-2.5 py-1 text-[11px] font-medium cursor-pointer transition-colors ${
+                    className={`sc-btn sc-btn-sm ${
                       draft.testType === preset.testType
-                        ? 'border-primary bg-primary/10 text-primary'
-                        : 'border-border bg-background text-foreground hover:bg-muted'
+                        ? 'sc-btn-accent'
+                        : 'sc-btn-secondary'
                     }`}
                   >
                     {preset.label}
@@ -1374,14 +1374,14 @@ export const CatchpointTestModal: React.FC<CatchpointTestModalProps> = ({
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--sc-hairline)] pt-3">
             <div>
               {mode === 'edit' && onCloneAsNew && (
                 <button
                   type="button"
                   onClick={handleCloneDraftAsNew}
                   data-testid="modal-clone-test-btn"
-                  className="inline-flex h-8 items-center gap-1.5 rounded border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted cursor-pointer"
+                  className="sc-btn sc-btn-secondary"
                 >
                   <Copy className="h-3.5 w-3.5 text-primary" />
                   <span>Clone as New Check</span>
@@ -1392,17 +1392,17 @@ export const CatchpointTestModal: React.FC<CatchpointTestModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex h-8 items-center rounded border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted cursor-pointer"
+                className="sc-btn sc-btn-secondary"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 data-testid="cp-btn-save"
-                className="inline-flex h-8 items-center gap-1.5 rounded bg-primary px-3.5 text-xs font-medium text-primary-foreground hover:opacity-90 cursor-pointer"
+                className="sc-btn sc-btn-primary"
               >
                 <Check className="h-3.5 w-3.5" />
-                <span>{mode === 'create' ? 'Add Complex Check' : 'Save Check Configuration'}</span>
+                <span>{mode === 'create' ? 'Add Check' : 'Save Check'}</span>
               </button>
             </div>
           </div>

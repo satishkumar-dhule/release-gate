@@ -695,63 +695,64 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
         data-testid="saas-account-org-modal-frame"
-        className={`studio-glass flex flex-col overflow-hidden rounded-3xl text-card-foreground transition-all ${
+        className={`studio-glass flex flex-col overflow-hidden rounded-2xl text-card-foreground transition-all ${
           modalExpanded
             ? 'h-[96vh] max-h-[96vh] w-full max-w-[97vw]'
             : 'h-[90vh] min-h-[560px] max-h-[920px] w-full max-w-6xl'
         }`}
       >
-        {/* Top Header Bar: Active Identity + Active Workspace + Quick Actions */}
-        <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--sc-hairline)] px-6 py-4">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--sc-accent)]/12 font-display text-sm font-bold text-[var(--sc-accent)]">
-              {context.activeOrg.slug.slice(0, 2).toUpperCase()}
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="font-display text-base font-bold tracking-tight text-foreground truncate">
-                  {context.activeOrg.name}
-                </h2>
-                <span
-                  className={`inline-flex items-center rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${tierBadgeStyle(
-                    context.activeOrg.planTier
-                  )}`}
-                >
-                  {context.activeOrg.planTier}
-                </span>
-                <span
-                  className={`inline-flex items-center rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${roleBadgeStyle(
-                    context.activeRole
-                  )}`}
-                >
-                  {context.activeRole}
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mt-0.5">
-                <span data-testid="saas-active-user-id">
-                  Signed in as <strong className="text-foreground">{context.user.userId}</strong>
-                </span>
-                <span className="opacity-40">·</span>
-                <span data-testid="saas-active-user-email">{context.user.email}</span>
-              </div>
-            </div>
+        {/* Unified Row 1 Toolbar matching 1. Sites, 2. Compare, 3. Configure, 4. Automate */}
+        <div className="sc-toolbar shrink-0">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
+            <h2 className="font-display text-sm font-bold tracking-tight text-foreground truncate">
+              {context.activeOrg.name}
+            </h2>
+            <span
+              className={`sc-badge ${tierBadgeStyle(
+                context.activeOrg.planTier
+              )}`}
+            >
+              {context.activeOrg.planTier}
+            </span>
+            <span
+              className={`sc-badge ${roleBadgeStyle(
+                context.activeRole
+              )}`}
+            >
+              {context.activeRole}
+            </span>
+            <span className="hidden sm:inline text-[var(--sc-hairline-strong)]" aria-hidden="true">
+              ·
+            </span>
+            <span className="text-xs text-muted-foreground" data-testid="saas-active-user-id">
+              Signed in as <strong className="font-mono text-foreground">{context.user.userId}</strong>
+            </span>
+            <span className="hidden md:inline text-[var(--sc-hairline-strong)]" aria-hidden="true">
+              ·
+            </span>
+            <span
+              data-testid="saas-active-user-email"
+              className="hidden md:inline font-mono text-[11px] text-muted-foreground truncate max-w-[220px]"
+            >
+              {context.user.email}
+            </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
             <button
               type="button"
               data-testid="saas-toggle-login-form"
               onClick={() =>
                 setAuthSubMode((m) => (m === 'login' ? 'none' : 'login'))
               }
-              className={`inline-flex h-8.5 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition-colors cursor-pointer ${
+              className={`sc-btn sc-btn-sm ${
                 authSubMode === 'login'
-                  ? 'bg-[var(--sc-accent)] text-[var(--sc-accent-ink)]'
-                  : 'bg-[var(--sc-surface-soft)] text-foreground hover:bg-[var(--sc-surface-hover)]'
+                  ? 'sc-btn-primary'
+                  : 'sc-btn-secondary'
               }`}
             >
-              <LogIn className="h-3.5 w-3.5" />
-              Switch Account
+              <LogIn className="h-3 w-3" />
+              <span>Switch Account</span>
             </button>
 
             <button
@@ -760,14 +761,14 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
               onClick={() =>
                 setAuthSubMode((m) => (m === 'register' ? 'none' : 'register'))
               }
-              className={`inline-flex h-8.5 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition-colors cursor-pointer ${
+              className={`sc-btn sc-btn-sm ${
                 authSubMode === 'register'
-                  ? 'bg-[var(--sc-accent)] text-[var(--sc-accent-ink)]'
-                  : 'bg-[var(--sc-surface-soft)] text-foreground hover:bg-[var(--sc-surface-hover)]'
+                  ? 'sc-btn-primary'
+                  : 'sc-btn-secondary'
               }`}
             >
-              <UserPlus className="h-3.5 w-3.5" />
-              New Account
+              <UserPlus className="h-3 w-3" />
+              <span>New Account</span>
             </button>
 
             <button
@@ -775,10 +776,10 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
               disabled={authBusy}
               onClick={handleGoogleSignIn}
               data-testid="saas-google-oauth-btn"
-              className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] px-3.5 text-xs font-medium text-foreground hover:bg-[var(--sc-surface-hover)] transition-colors cursor-pointer"
+              className="sc-btn sc-btn-sm sc-btn-secondary"
             >
-              <ShieldCheck className="h-3.5 w-3.5 text-[var(--sc-accent)]" />
-              Google Sign-In
+              <ShieldCheck className="h-3 w-3 text-[var(--sc-accent)]" />
+              <span>Google Sign-In</span>
             </button>
 
             <button
@@ -792,10 +793,10 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                 onSignOutToLoginGate();
               }}
               title="Return to the Home & Sign-In page"
-              className="inline-flex h-8.5 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-muted-foreground hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+              className="sc-btn sc-btn-sm sc-btn-secondary text-muted-foreground hover:text-rose-700 dark:hover:text-rose-400"
             >
-              <LogOut className="h-3.5 w-3.5" />
-              Sign Out
+              <LogOut className="h-3 w-3" />
+              <span>Sign Out</span>
             </button>
 
             <button
@@ -804,16 +805,16 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
               aria-label={modalExpanded ? 'Restore modal size' : 'Expand modal to full screen'}
               title={modalExpanded ? 'Compact Window' : 'Expand Full Screen'}
               data-testid="saas-modal-expand-toggle"
-              className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] px-3 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-hover)] transition-colors cursor-pointer"
+              className="sc-btn sc-btn-sm sc-btn-secondary text-muted-foreground hover:text-foreground"
             >
               {modalExpanded ? (
                 <>
-                  <Minimize2 className="h-3.5 w-3.5" />
+                  <Minimize2 className="h-3 w-3" />
                   <span className="hidden sm:inline">Compact</span>
                 </>
               ) : (
                 <>
-                  <Maximize2 className="h-3.5 w-3.5" />
+                  <Maximize2 className="h-3 w-3" />
                   <span className="hidden sm:inline">Full Screen</span>
                 </>
               )}
@@ -824,21 +825,21 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
               onClick={onClose}
               aria-label="Close workspace settings"
               data-testid="saas-modal-close"
-              className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-full bg-[var(--sc-surface-soft)] text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-hover)] transition-colors cursor-pointer"
+              className="sc-btn sc-btn-icon-sm sc-btn-secondary text-muted-foreground hover:text-foreground"
             >
-              <X className="h-4 w-4" />
+              <X className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
 
         {/* Optional Quick Login or New Account Drawer */}
         {authSubMode !== 'none' && (
-          <div className="shrink-0 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] px-6 py-4">
+          <div className="shrink-0 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/60 px-4 py-3">
             {authSubMode === 'login' && (
               <form
                 onSubmit={handleLoginSubmit}
                 data-testid="saas-inline-login-form"
-                className="grid grid-cols-1 gap-3 sm:grid-cols-12"
+                className="grid grid-cols-1 gap-2.5 sm:grid-cols-12"
               >
                 <div className="sm:col-span-5">
                   <label className="block text-[11px] font-medium text-muted-foreground mb-1">
@@ -853,7 +854,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                     }}
                     placeholder="Enter username or email"
                     data-testid="saas-login-identifier-input"
-                    className="studio-input h-9 w-full rounded-xl px-3 text-xs text-foreground"
+                    className="studio-input h-8 w-full rounded-lg px-3 text-xs text-foreground"
                   />
                   {loginFieldErrors.identifier && (
                     <p className="mt-1 text-[11px] text-rose-700 dark:text-rose-400">{loginFieldErrors.identifier}</p>
@@ -872,7 +873,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                     }}
                     placeholder="Enter password"
                     data-testid="saas-login-password-input"
-                    className="studio-input h-9 w-full rounded-xl px-3 text-xs text-foreground"
+                    className="studio-input h-8 w-full rounded-lg px-3 text-xs text-foreground"
                   />
                   {loginFieldErrors.password && (
                     <p className="mt-1 text-[11px] text-rose-700 dark:text-rose-400">{loginFieldErrors.password}</p>
@@ -883,7 +884,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                     type="submit"
                     disabled={authBusy}
                     data-testid="saas-login-submit-btn"
-                    className="h-9 w-full rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                    className="sc-btn sc-btn-primary h-8 w-full"
                   >
                     {authBusy ? 'Signing In…' : 'Sign In'}
                   </button>
@@ -895,9 +896,9 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
               <form
                 onSubmit={handleRegisterSubmit}
                 data-testid="saas-inline-register-form"
-                className="space-y-3"
+                className="space-y-2.5"
               >
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
                   <div className="sm:col-span-3">
                     <label className="block text-[11px] font-medium text-muted-foreground mb-1">
                       Username *
@@ -911,7 +912,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                       }}
                       placeholder="alex-01"
                       data-testid="saas-reg-userid-input"
-                      className="studio-input h-9 w-full rounded-xl px-3 text-xs text-foreground"
+                      className="studio-input h-8 w-full rounded-lg px-3 text-xs text-foreground"
                     />
                     {(regTouched.userId || regServerErrors.userId) &&
                       (regServerErrors.userId || liveRegValidation.fieldErrors.userId) && (
@@ -933,7 +934,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                       }}
                       placeholder="alex@company.com"
                       data-testid="saas-reg-email-input"
-                      className="studio-input h-9 w-full rounded-xl px-3 text-xs text-foreground"
+                      className="studio-input h-8 w-full rounded-lg px-3 text-xs text-foreground"
                     />
                     {(regTouched.email || regServerErrors.email) &&
                       (regServerErrors.email || liveRegValidation.fieldErrors.email) && (
@@ -954,7 +955,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                         setRegTouched((prev) => ({ ...prev, displayName: true }));
                       }}
                       placeholder="Alex Rivera"
-                      className="studio-input h-9 w-full rounded-xl px-3 text-xs text-foreground"
+                      className="studio-input h-8 w-full rounded-lg px-3 text-xs text-foreground"
                     />
                     {regTouched.displayName && liveRegValidation.fieldErrors.displayName && (
                       <p className="mt-1 text-[11px] text-rose-700 dark:text-rose-400">
@@ -975,7 +976,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                       }}
                       placeholder="Acme Web Team"
                       data-testid="saas-reg-org-input"
-                      className="studio-input h-9 w-full rounded-xl px-3 text-xs text-foreground"
+                      className="studio-input h-8 w-full rounded-lg px-3 text-xs text-foreground"
                     />
                     {regTouched.orgName && liveRegValidation.fieldErrors.orgName && (
                       <p className="mt-1 text-[11px] text-rose-700 dark:text-rose-400">
@@ -985,7 +986,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
                   <div className="sm:col-span-4">
                     <label className="block text-[11px] font-medium text-muted-foreground mb-1">
                       Password *
@@ -999,7 +1000,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                       }}
                       placeholder="8+ chars with number & symbol"
                       data-testid="saas-reg-password-input"
-                      className="studio-input h-9 w-full rounded-xl px-3 text-xs text-foreground"
+                      className="studio-input h-8 w-full rounded-lg px-3 text-xs text-foreground"
                     />
                     {regTouched.password && liveRegValidation.fieldErrors.password && (
                       <p className="mt-1 text-[11px] text-rose-700 dark:text-rose-400">
@@ -1019,7 +1020,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                         setRegTouched((prev) => ({ ...prev, confirmPassword: true }));
                       }}
                       placeholder="Re-enter password"
-                      className="studio-input h-9 w-full rounded-xl px-3 text-xs text-foreground"
+                      className="studio-input h-8 w-full rounded-lg px-3 text-xs text-foreground"
                     />
                     {regTouched.confirmPassword &&
                       liveRegValidation.fieldErrors.confirmPassword && (
@@ -1035,7 +1036,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                     <select
                       value={regPlanTier}
                       onChange={(e) => setRegPlanTier(e.target.value as SaaSPlanTier)}
-                      className="studio-input h-9 w-full rounded-xl px-3 text-xs text-foreground"
+                      className="studio-input h-8 w-full rounded-lg px-3 text-xs text-foreground"
                     >
                       <option value="FREE">FREE — $0/mo (2 sites · 15 runs/d)</option>
                       <option value="PRO">PRO — $19/mo (5 sites · 100 runs/d)</option>
@@ -1047,7 +1048,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                       type="submit"
                       disabled={authBusy}
                       data-testid="saas-reg-submit-btn"
-                      className="h-9 w-full rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                      className="sc-btn sc-btn-primary h-8 w-full"
                     >
                       Create &amp; Sign In
                     </button>
@@ -1058,94 +1059,111 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
           </div>
         )}
 
-        {/* Simple 5-Tab Bar with Spring Indicator */}
-        <div className="shrink-0 flex flex-wrap items-center gap-2 border-b border-[var(--sc-hairline)] px-6 pt-2">
-          {(
-            [
-              {
-                id: 'orgs',
-                label: `1. Workspaces (${context.organizations.length})`,
-                icon: Building2,
-              },
-              {
-                id: 'capacity',
-                label: `2. Usage & Limits (${orgLedger?.activityLedger.length || 0})`,
-                icon: Layers,
-              },
-              {
-                id: 'members',
-                label: `3. Team Members (${context.activeOrgMembers.length})`,
-                icon: Users,
-              },
-              {
-                id: 'apikeys',
-                label: `4. API Keys (${context.activeOrgApiKeys.length})`,
-                icon: KeyRound,
-              },
-              {
-                id: 'audit',
-                label: `5. Activity Log (${context.recentAuditLogs.length})`,
-                icon: Shield,
-              },
-            ] as const
-          ).map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                data-testid={`saas-tab-${tab.id}`}
-                className={`relative inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer ${
-                  active
-                    ? 'text-[var(--sc-accent)] font-semibold'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                {tab.label}
-                {active && (
-                  <motion.div
-                    layoutId="saas-modal-tab-underline"
-                    transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                    className="absolute inset-x-1 bottom-0 h-0.5 rounded-full bg-[var(--sc-accent)]"
-                  />
-                )}
-              </button>
-            );
-          })}
+        {/* Unified Row 2 Subtoolbar matching 3. Configure & 1. Sites */}
+        <div className="sc-subtoolbar py-0 shrink-0">
+          <div className="flex items-center gap-5 h-10 overflow-x-auto">
+            {(
+              [
+                {
+                  id: 'orgs',
+                  label: '1. Workspaces',
+                  count: context.organizations.length,
+                  icon: Building2,
+                },
+                {
+                  id: 'capacity',
+                  label: '2. Usage & Limits',
+                  count: orgLedger?.activityLedger.length || 0,
+                  icon: Layers,
+                },
+                {
+                  id: 'members',
+                  label: '3. Team Members',
+                  count: context.activeOrgMembers.length,
+                  icon: Users,
+                },
+                {
+                  id: 'apikeys',
+                  label: '4. API Keys',
+                  count: context.activeOrgApiKeys.length,
+                  icon: KeyRound,
+                },
+                {
+                  id: 'audit',
+                  label: '5. Activity Log',
+                  count: context.recentAuditLogs.length,
+                  icon: Shield,
+                },
+              ] as const
+            ).map((tab) => {
+              const Icon = tab.icon;
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  data-testid={`saas-tab-${tab.id}`}
+                  className={`relative inline-flex h-10 items-center gap-1.5 text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    active
+                      ? 'font-semibold text-foreground'
+                      : 'font-medium text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5 text-primary" />
+                  <span>{tab.label}</span>
+                  <span className="sc-badge bg-[var(--sc-surface-soft)] text-muted-foreground">
+                    {tab.count}
+                  </span>
+                  {active && (
+                    <motion.span
+                      layoutId="saas-modal-tab-underline"
+                      transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-0.5 rounded-sm bg-primary"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="hidden lg:flex items-center gap-2 font-mono text-[11px] text-muted-foreground tabular-nums">
+            <span>Namespace:</span>
+            <span className="font-semibold text-primary">{context.activeOrg.slug}</span>
+          </div>
         </div>
 
-        {/* Tab Viewport: Single unified vertical scroll container for capacity/consumption to prevent nested scroll traps */}
+        {/* Edge-to-Edge Tab Viewport matching 1. Sites, 2. Compare, 3. Configure, 4. Automate */}
         <div
           data-testid="saas-modal-scroll-viewport"
-          className={`flex-1 min-h-0 flex flex-col px-6 py-4 ${
+          className={`flex-1 min-h-0 flex flex-col bg-[var(--sc-surface)] ${
             activeTab === 'capacity'
               ? 'overflow-y-auto overscroll-contain'
               : 'overflow-y-auto lg:overflow-hidden'
           }`}
         >
           {activeTab === 'orgs' && (
-            <div className="flex-1 min-h-0 grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch lg:divide-x lg:divide-[var(--sc-hairline)]">
-              <div className="lg:col-span-7 flex flex-col justify-between gap-5 min-h-0 lg:pr-4">
+            <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 items-stretch divide-y lg:divide-y-0 lg:divide-x divide-[var(--sc-hairline)]">
+              <div className="lg:col-span-7 flex flex-col justify-between min-h-0">
                 <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-                  <div className="shrink-0 flex items-center justify-between pb-3 border-b border-[var(--sc-hairline)]">
-                    <h3 className="font-display text-sm font-semibold text-foreground">
-                      Your Workspaces ({context.organizations.length})
+                  <div className="shrink-0 flex items-center justify-between px-4 py-2.5 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35">
+                    <h3 className="font-display text-xs font-semibold text-foreground">
+                      1. Your Workspaces ({context.organizations.length})
                     </h3>
                     <span className="text-[11px] text-muted-foreground">
-                      Isolated sites and limits per team
+                      Absolute isolated namespaces per team
                     </span>
                   </div>
-                  <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-[var(--sc-hairline)] py-1">
+                  <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-[var(--sc-hairline)]">
                     {context.organizations.map((org, idx) => {
                       const isActive = org.orgId === context.activeOrg.orgId;
+                      const namespaceUrn = `urn:release-gate:workspace:${org.slug}:${org.orgId}`;
                       return (
                         <div
                           key={`${org.orgId}-${idx}`}
                           data-testid={`saas-org-card-${org.orgId}`}
-                          className={`flex flex-wrap items-center justify-between gap-3 px-3 py-3.5 rounded-2xl transition-colors ${
+                          className={`flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition-colors ${
                             isActive
                               ? 'bg-[var(--sc-accent)]/8'
                               : 'hover:bg-[var(--sc-surface-soft)]'
@@ -1153,18 +1171,24 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                         >
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-sm font-semibold text-foreground">
+                              <span className="text-xs font-semibold text-foreground">
                                 {org.name}
                               </span>
                               <span
-                                className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${tierBadgeStyle(
+                                className={`sc-badge ${tierBadgeStyle(
                                   org.planTier
                                 )}`}
                               >
                                 {org.planTier}
                               </span>
                             </div>
-                            <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                            <div
+                              data-testid={`saas-org-urn-${org.orgId}`}
+                              className="mt-0.5 font-mono text-[10px] text-muted-foreground truncate"
+                            >
+                              {namespaceUrn}
+                            </div>
+                            <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground font-mono tabular-nums">
                               <span>
                                 Sites: {org.propertyIds.length} / {org.quotas.maxProperties}
                               </span>
@@ -1177,16 +1201,16 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
 
                           <div>
                             {isActive ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--sc-accent)]/15 px-3 py-1 text-xs font-semibold text-[var(--sc-accent)]">
-                                <Check className="h-3.5 w-3.5" />
-                                Active
+                              <span className="sc-badge border-[var(--sc-accent)]/35 bg-[var(--sc-accent)]/15 text-[var(--sc-accent)] px-2.5 py-1">
+                                <Check className="h-3 w-3" />
+                                Active Namespace
                               </span>
                             ) : (
                               <button
                                 type="button"
                                 data-testid={`saas-switch-org-${org.orgId}`}
                                 onClick={() => handleSwitchOrg(org.orgId)}
-                                className="inline-flex items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] px-3.5 py-1.5 text-xs font-medium text-foreground hover:bg-[var(--sc-surface-hover)] transition-colors cursor-pointer"
+                                className="sc-btn sc-btn-sm sc-btn-secondary"
                               >
                                 Switch →
                               </button>
@@ -1198,21 +1222,21 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                   </div>
                 </div>
 
-                {/* Create New Workspace Form */}
+                {/* Create New Workspace Form Bar */}
                 <form
                   onSubmit={handleCreateOrg}
                   data-testid="saas-create-org-form"
-                  className="shrink-0 rounded-2xl bg-[var(--sc-surface-soft)] p-4 space-y-3"
+                  className="shrink-0 border-t border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/50 p-4 space-y-2.5"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-foreground">
-                      + Create New Workspace
+                      + Create New Workspace Namespace
                     </span>
                     <span className="text-[11px] text-muted-foreground">
-                      Separate sites, members &amp; limits
+                      Strict zero-shared-state tenant boundary
                     </span>
                   </div>
-                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
                     <div className="sm:col-span-4">
                       <label className="block text-[11px] text-muted-foreground mb-1">
                         Workspace Name
@@ -1223,7 +1247,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                         onChange={(e) => setNewOrgName(e.target.value)}
                         placeholder="e.g. Storefront Team"
                         data-testid="saas-new-org-name"
-                        className="studio-input h-8.5 w-full rounded-xl px-3 text-xs text-foreground"
+                        className="studio-input h-8 w-full rounded-lg px-3 text-xs text-foreground"
                       />
                     </div>
                     <div className="sm:col-span-3">
@@ -1236,7 +1260,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                         onChange={(e) => setNewOrgSlug(e.target.value)}
                         placeholder="storefront"
                         data-testid="saas-new-org-slug"
-                        className="studio-input h-8.5 w-full rounded-xl px-3 text-xs font-mono text-foreground"
+                        className="studio-input h-8 w-full rounded-lg px-3 text-xs font-mono text-foreground"
                       />
                     </div>
                     <div className="sm:col-span-3">
@@ -1247,7 +1271,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                         value={newOrgTier}
                         onChange={(e) => setNewOrgTier(e.target.value as SaaSPlanTier)}
                         data-testid="saas-new-org-tier"
-                        className="studio-input h-8.5 w-full rounded-xl px-2.5 text-xs text-foreground"
+                        className="studio-input h-8 w-full rounded-lg px-2.5 text-xs text-foreground"
                       >
                         <option value="FREE">FREE ($0/mo · 2 sites)</option>
                         <option value="PRO">PRO ($19/mo · 5 sites)</option>
@@ -1259,37 +1283,56 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                         type="submit"
                         disabled={creatingOrg}
                         data-testid="saas-create-org-submit"
-                        className="inline-flex h-8.5 w-full items-center justify-center gap-1 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                        className="sc-btn sc-btn-primary h-8 w-full"
                       >
                         <Plus className="h-3.5 w-3.5" />
-                        Create
+                        <span>Create</span>
                       </button>
                     </div>
                   </div>
                 </form>
               </div>
 
-              <div className="lg:col-span-5 flex flex-col justify-between gap-4 min-h-0 lg:pl-2">
+              <div className="lg:col-span-5 flex flex-col justify-between min-h-0">
                 <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-                  <div className="shrink-0 flex items-center justify-between gap-2 pb-3 border-b border-[var(--sc-hairline)]">
+                  <div className="shrink-0 flex items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35">
                     <div>
-                      <h3 className="font-display text-sm font-semibold text-foreground">
-                        Assigned Websites
+                      <h3 className="font-display text-xs font-semibold text-foreground">
+                        2. Namespace Websites ({allProperties.length})
                       </h3>
-                      <p className="text-[11px] text-muted-foreground">
-                        Sites visible in {context.activeOrg.name}
-                      </p>
                     </div>
-                    <label className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={scopeWorkspaceToOrg}
-                        onChange={(e) => onToggleScopeWorkspaceToOrg(e.target.checked)}
-                        data-testid="saas-scope-workspace-toggle"
-                        className="rounded accent-[var(--sc-accent)]"
-                      />
-                      Filter App ({context.activeOrg.propertyIds.length})
-                    </label>
+                    <span
+                      data-testid="saas-active-namespace-badge"
+                      className="sc-badge border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-mono text-[10px]"
+                    >
+                      ISOLATED NAMESPACE
+                    </span>
+                  </div>
+
+                  {/* Canonical Namespace URN & Prometheus Scrape Target (Text Only for Grafana) */}
+                  <div className="shrink-0 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/25 px-4 py-2.5 space-y-1.5 text-[11px]">
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        Namespace URN
+                      </span>
+                      <code
+                        data-testid="saas-active-namespace-urn"
+                        className="font-mono text-[10px] text-foreground break-all select-all"
+                      >
+                        urn:release-gate:workspace:{context.activeOrg.slug}:{context.activeOrg.orgId}
+                      </code>
+                    </div>
+                    <div className="flex flex-col gap-0.5 border-t border-[var(--sc-hairline)] pt-1.5">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        Prometheus Scrape Path
+                      </span>
+                      <code
+                        data-testid="saas-active-namespace-metrics-path"
+                        className="font-mono text-[10px] text-[var(--sc-accent)] break-all select-all"
+                      >
+                        /metrics/{context.activeOrg.orgId}
+                      </code>
+                    </div>
                   </div>
 
                   <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-[var(--sc-hairline)]">
@@ -1298,7 +1341,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                       return (
                         <label
                           key={`${prop.id}-${idx}`}
-                          className="flex items-center justify-between gap-2 px-2 py-2.5 text-xs hover:bg-[var(--sc-surface-soft)] rounded-xl cursor-pointer transition-colors"
+                          className="flex items-center justify-between gap-2 px-4 py-2.5 text-xs hover:bg-[var(--sc-surface-soft)] cursor-pointer transition-colors"
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <input
@@ -1317,7 +1360,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                             </span>
                           </div>
                           <span className="font-mono text-[10px] text-muted-foreground">
-                            {assigned ? 'INCLUDED' : 'OFF'}
+                            {assigned ? 'NAMESPACE OWNED' : 'UNASSIGNED'}
                           </span>
                         </label>
                       );
@@ -1325,7 +1368,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                   </div>
                 </div>
 
-                <div className="shrink-0 border-t border-[var(--sc-hairline)] pt-4 space-y-2.5">
+                <div className="shrink-0 border-t border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35 px-4 py-2.5 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-foreground">
                       Current Plan Usage
@@ -1334,24 +1377,24 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                       {context.activeOrg.planTier} Plan Active
                     </span>
                   </div>
-                  <div className="grid grid-cols-3 divide-x divide-[var(--sc-hairline)] text-center py-1">
+                  <div className="grid grid-cols-3 divide-x divide-[var(--sc-hairline)] text-center font-mono tabular-nums">
                     <div className="px-2">
-                      <div className="text-[10px] text-muted-foreground">Websites</div>
-                      <div className="mt-0.5 font-mono text-sm font-bold text-foreground">
+                      <div className="font-sans text-[10px] text-muted-foreground">Websites</div>
+                      <div className="mt-0.5 text-xs font-bold text-foreground">
                         {context.activeOrg.propertyIds.length} /{' '}
                         {context.activeOrg.quotas.maxProperties}
                       </div>
                     </div>
                     <div className="px-2">
-                      <div className="text-[10px] text-muted-foreground">Daily Runs</div>
-                      <div className="mt-0.5 font-mono text-sm font-bold text-foreground">
+                      <div className="font-sans text-[10px] text-muted-foreground">Daily Runs</div>
+                      <div className="mt-0.5 text-xs font-bold text-foreground">
                         {context.activeOrg.quotas.runsUsedToday} /{' '}
                         {context.activeOrg.quotas.maxDailyRuns}
                       </div>
                     </div>
                     <div className="px-2">
-                      <div className="text-[10px] text-muted-foreground">Visual Diffs</div>
-                      <div className="mt-0.5 font-mono text-sm font-bold text-foreground">
+                      <div className="font-sans text-[10px] text-muted-foreground">Visual Diffs</div>
+                      <div className="mt-0.5 text-xs font-bold text-foreground">
                         {context.activeOrg.quotas.aiEvaluationsUsedMonth} /{' '}
                         {context.activeOrg.quotas.maxMonthlyAiEvaluations}
                       </div>
@@ -1363,13 +1406,13 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
           )}
 
           {activeTab === 'members' && (
-            <div className="flex-1 min-h-0 flex flex-col justify-between gap-5">
+            <div className="flex-1 min-h-0 flex flex-col justify-between">
               <form
                 onSubmit={handleInviteMember}
                 data-testid="saas-invite-member-form"
-                className="shrink-0 rounded-2xl bg-[var(--sc-surface-soft)] p-4"
+                className="shrink-0 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/45 px-4 py-3"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <span className="text-xs font-semibold text-foreground">
                     Add Team Member to {context.activeOrg.name}
                   </span>
@@ -1379,7 +1422,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                     </span>
                   )}
                 </div>
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
                   <div className="sm:col-span-4">
                     <input
                       type="text"
@@ -1388,7 +1431,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                       onChange={(e) => setInviteIdentifier(e.target.value)}
                       placeholder="Username or email (e.g. alex@company.com)"
                       data-testid="saas-invite-identifier-input"
-                      className="studio-input h-9 w-full rounded-xl px-3 text-xs text-foreground disabled:opacity-50"
+                      className="studio-input h-8 w-full rounded-lg px-3 text-xs text-foreground disabled:opacity-50"
                     />
                   </div>
                   <div className="sm:col-span-3">
@@ -1399,7 +1442,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                       onChange={(e) => setInviteDisplayName(e.target.value)}
                       placeholder="Full Name (optional)"
                       data-testid="saas-invite-name-input"
-                      className="studio-input h-9 w-full rounded-xl px-3 text-xs text-foreground disabled:opacity-50"
+                      className="studio-input h-8 w-full rounded-lg px-3 text-xs text-foreground disabled:opacity-50"
                     />
                   </div>
                   <div className="sm:col-span-3">
@@ -1408,7 +1451,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                       value={inviteRole}
                       onChange={(e) => setInviteRole(e.target.value as SaaSOrgRole)}
                       data-testid="saas-invite-role-select"
-                      className="studio-input h-9 w-full rounded-xl px-2.5 text-xs text-foreground disabled:opacity-50"
+                      className="studio-input h-8 w-full rounded-lg px-2.5 text-xs text-foreground disabled:opacity-50"
                     >
                       <option value="OWNER">Owner (Full Access)</option>
                       <option value="ADMIN">Admin (Manage Team &amp; Sites)</option>
@@ -1421,10 +1464,10 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                       type="submit"
                       disabled={!canManageMembers || invitingMember}
                       data-testid="saas-invite-submit-btn"
-                      className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                      className="sc-btn sc-btn-primary h-8 w-full"
                     >
                       <UserPlus className="h-3.5 w-3.5" />
-                      Add Member
+                      <span>Add Member</span>
                     </button>
                   </div>
                 </div>
@@ -1432,28 +1475,28 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
 
               <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
                 <div className="flex-1 min-h-0 overflow-y-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="sticky top-0 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)] text-[11px] font-medium text-muted-foreground">
+                  <table className="w-full border-collapse text-left text-xs">
+                    <thead className="sticky top-0 sc-table-head">
                       <tr>
-                        <th className="px-3 py-2.5">Username</th>
+                        <th className="px-4 py-2.5">Username</th>
                         <th className="px-3 py-2.5">Name &amp; Email</th>
                         <th className="px-3 py-2.5">Role</th>
                         <th className="px-3 py-2.5">Joined</th>
-                        <th className="px-3 py-2.5 text-right">Actions</th>
+                        <th className="px-4 py-2.5 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--sc-hairline)]">
                       {context.activeOrgMembers.map((m) => (
                         <tr key={m.userId} data-testid={`saas-member-row-${m.userId}`} className="hover:bg-[var(--sc-surface-soft)] transition-colors">
-                          <td className="px-3 py-3 font-mono">
+                          <td className="px-4 py-2.5 font-mono">
                             <div className="font-semibold text-foreground">{m.userId}</div>
                             <div className="text-[11px] text-muted-foreground">@{m.handle}</div>
                           </td>
-                          <td className="px-3 py-3">
+                          <td className="px-3 py-2.5">
                             <div className="font-medium text-foreground">{m.displayName}</div>
                             <div className="text-[11px] text-muted-foreground">{m.email}</div>
                           </td>
-                          <td className="px-3 py-3">
+                          <td className="px-3 py-2.5">
                             {canManageMembers ? (
                               <select
                                 value={m.role}
@@ -1473,7 +1516,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                               </select>
                             ) : (
                               <span
-                                className={`inline-flex rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${roleBadgeStyle(
+                                className={`sc-badge uppercase ${roleBadgeStyle(
                                   m.role
                                 )}`}
                               >
@@ -1481,19 +1524,19 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                               </span>
                             )}
                           </td>
-                          <td className="px-3 py-3 text-[11px] text-muted-foreground">
+                          <td className="px-3 py-2.5 text-[11px] text-muted-foreground font-mono tabular-nums">
                             {new Date(m.joinedAt).toLocaleDateString()}
                           </td>
-                          <td className="px-3 py-3 text-right">
+                          <td className="px-4 py-2.5 text-right">
                             {canManageMembers && m.userId !== context.user.userId && (
                               <button
                                 type="button"
                                 onClick={() => handleRemoveMember(m.userId)}
                                 data-testid={`saas-remove-member-${m.userId}`}
-                                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] text-muted-foreground hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-400 cursor-pointer transition-colors"
+                                className="sc-btn sc-btn-sm sc-btn-ghost hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-400"
                               >
                                 <Trash2 className="h-3 w-3" />
-                                Remove
+                                <span>Remove</span>
                               </button>
                             )}
                           </td>
@@ -1502,7 +1545,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                     </tbody>
                   </table>
                 </div>
-                <div className="shrink-0 border-t border-[var(--sc-hairline)] pt-2.5 flex items-center justify-between text-xs text-muted-foreground">
+                <div className="shrink-0 border-t border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35 px-4 py-2.5 flex items-center justify-between text-xs text-muted-foreground font-mono tabular-nums">
                   <span>{context.activeOrgMembers.length} active members in {context.activeOrg.name}</span>
                   <span>Seat Limit: {orgLedger?.limits.maxMembers ?? 25} members</span>
                 </div>
@@ -1511,21 +1554,21 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
           )}
 
           {activeTab === 'apikeys' && (
-            <div className="flex-1 min-h-0 flex flex-col justify-between gap-5">
+            <div className="flex-1 min-h-0 flex flex-col justify-between">
               <form
                 onSubmit={handleCreateApiKey}
                 data-testid="saas-create-apikey-form"
-                className="shrink-0 rounded-2xl bg-[var(--sc-surface-soft)] p-4"
+                className="shrink-0 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/45 px-4 py-3"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <span className="text-xs font-semibold text-foreground">
                     Create Automation API Key ({context.activeOrg.name})
                   </span>
                   <span className="text-[11px] text-muted-foreground">
-                    Use in GitHub Actions or automation scripts
+                    Use in GitHub Actions or MCP automation scripts
                   </span>
                 </div>
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
                   <input
                     type="text"
                     disabled={!canManageKeys || creatingKey}
@@ -1533,23 +1576,23 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                     onChange={(e) => setNewKeyLabel(e.target.value)}
                     placeholder="Key name (e.g. GitHub Deploy Check)"
                     data-testid="saas-apikey-label-input"
-                    className="studio-input h-9 flex-1 rounded-xl px-3 text-xs text-foreground disabled:opacity-50"
+                    className="studio-input h-8 flex-1 rounded-lg px-3 text-xs text-foreground disabled:opacity-50"
                   />
                   <button
                     type="submit"
                     disabled={!canManageKeys || creatingKey}
                     data-testid="saas-apikey-create-btn"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                    className="sc-btn sc-btn-primary h-8 px-4"
                   >
                     <KeyRound className="h-3.5 w-3.5" />
-                    Create API Key
+                    <span>Create API Key</span>
                   </button>
                 </div>
 
                 {newlyCreatedSecretKey && (
                   <div
                     data-testid="saas-apikey-secret-banner"
-                    className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-emerald-500/10 p-3"
+                    className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-emerald-500/10 px-3 py-2 border border-emerald-500/25"
                   >
                     <div className="min-w-0">
                       <div className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
@@ -1565,10 +1608,10 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                         navigator.clipboard.writeText(newlyCreatedSecretKey);
                         toast.success('Copied API key to clipboard');
                       }}
-                      className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-3 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/30 cursor-pointer"
+                      className="sc-btn sc-btn-sm border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                     >
                       <Copy className="h-3.5 w-3.5" />
-                      Copy Key
+                      <span>Copy Key</span>
                     </button>
                   </div>
                 )}
@@ -1576,36 +1619,36 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
 
               <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
                 <div className="flex-1 min-h-0 overflow-y-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="sticky top-0 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)] text-[11px] font-medium text-muted-foreground">
+                  <table className="w-full border-collapse text-left text-xs">
+                    <thead className="sticky top-0 sc-table-head">
                       <tr>
-                        <th className="px-3 py-2.5">Key Name</th>
+                        <th className="px-4 py-2.5">Key Name</th>
                         <th className="px-3 py-2.5">Key Prefix</th>
                         <th className="px-3 py-2.5">Permissions</th>
                         <th className="px-3 py-2.5">Status</th>
-                        <th className="px-3 py-2.5 text-right">Action</th>
+                        <th className="px-4 py-2.5 text-right">Action</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--sc-hairline)]">
                       {context.activeOrgApiKeys.length === 0 ? (
                         <tr>
-                          <td colSpan={5} className="px-3 py-10 text-center text-muted-foreground">
+                          <td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">
                             No API keys created yet. Enter a name above and click Create API Key.
                           </td>
                         </tr>
                       ) : (
                         context.activeOrgApiKeys.map((k) => (
                           <tr key={k.keyId} data-testid={`saas-apikey-row-${k.keyId}`} className="hover:bg-[var(--sc-surface-soft)] transition-colors">
-                            <td className="px-3 py-3 font-medium text-foreground">
+                            <td className="px-4 py-2.5 font-medium text-foreground">
                               {k.label}
                             </td>
-                            <td className="px-3 py-3 font-mono text-muted-foreground">
+                            <td className="px-3 py-2.5 font-mono text-muted-foreground">
                               {k.prefix}…
                             </td>
-                            <td className="px-3 py-3 text-[11px] text-muted-foreground">
+                            <td className="px-3 py-2.5 font-mono text-[11px] text-muted-foreground">
                               {k.scopes.join(', ')}
                             </td>
-                            <td className="px-3 py-3 text-[11px]">
+                            <td className="px-3 py-2.5 font-mono text-[11px]">
                               <span
                                 className={
                                   k.status === 'ACTIVE'
@@ -1616,13 +1659,13 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                                 {k.status}
                               </span>
                             </td>
-                            <td className="px-3 py-3 text-right">
+                            <td className="px-4 py-2.5 text-right">
                               {canManageKeys && k.status === 'ACTIVE' && (
                                 <button
                                   type="button"
                                   onClick={() => handleRevokeApiKey(k.keyId)}
                                   data-testid={`saas-revoke-key-${k.keyId}`}
-                                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] text-muted-foreground hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-400 cursor-pointer"
+                                  className="sc-btn sc-btn-sm sc-btn-ghost hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-400"
                                 >
                                   Revoke
                                 </button>
@@ -1634,7 +1677,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                     </tbody>
                   </table>
                 </div>
-                <div className="shrink-0 border-t border-[var(--sc-hairline)] pt-2.5 flex items-center justify-between text-xs text-muted-foreground">
+                <div className="shrink-0 border-t border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35 px-4 py-2.5 flex items-center justify-between text-xs text-muted-foreground font-mono tabular-nums">
                   <span>{context.activeOrgApiKeys.filter((k) => k.status === 'ACTIVE').length} active API keys</span>
                   <span>Plan Limit: {orgLedger?.limits.maxApiKeys ?? 10} keys</span>
                 </div>
@@ -1765,35 +1808,35 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
           {activeTab === 'audit' && (
             <div className="flex-1 min-h-0 flex flex-col justify-between overflow-hidden">
               <div className="flex-1 min-h-0 overflow-y-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)] text-[11px] font-medium text-muted-foreground">
+                <table className="w-full border-collapse text-left text-xs">
+                  <thead className="sticky top-0 sc-table-head">
                     <tr>
-                      <th className="px-3 py-2.5">Time</th>
+                      <th className="px-4 py-2.5">Time</th>
                       <th className="px-3 py-2.5">Action</th>
                       <th className="px-3 py-2.5">Team Member</th>
-                      <th className="px-3 py-2.5">Details</th>
+                      <th className="px-4 py-2.5">Details</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--sc-hairline)]">
                     {context.recentAuditLogs.length === 0 ? (
                       <tr>
-                        <td colSpan={4} className="px-3 py-10 text-center text-muted-foreground">
+                        <td colSpan={4} className="px-4 py-10 text-center text-muted-foreground">
                           No recent team changes recorded in this session.
                         </td>
                       </tr>
                     ) : (
                       context.recentAuditLogs.map((log, idx) => (
                         <tr key={`${log.id}-${idx}`} className="hover:bg-[var(--sc-surface-soft)] transition-colors">
-                          <td className="px-3 py-3 font-mono text-[11px] text-muted-foreground whitespace-nowrap">
+                          <td className="px-4 py-2.5 font-mono text-[11px] text-muted-foreground whitespace-nowrap tabular-nums">
                             {new Date(log.at).toLocaleTimeString()}
                           </td>
-                          <td className="px-3 py-3 text-[11px] font-semibold text-primary">
+                          <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-primary">
                             {log.action}
                           </td>
-                          <td className="px-3 py-3 text-xs text-foreground">
+                          <td className="px-3 py-2.5 text-xs text-foreground">
                             {log.actorUserId} ({log.actorEmail})
                           </td>
-                          <td className="px-3 py-3 text-xs text-muted-foreground">
+                          <td className="px-4 py-2.5 text-xs text-muted-foreground">
                             {log.summary}
                           </td>
                         </tr>
@@ -1802,7 +1845,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                   </tbody>
                 </table>
               </div>
-              <div className="shrink-0 border-t border-[var(--sc-hairline)] pt-2.5 flex items-center justify-between text-xs text-muted-foreground">
+              <div className="shrink-0 border-t border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35 px-4 py-2.5 flex items-center justify-between text-xs text-muted-foreground font-mono tabular-nums">
                 <span>Showing {context.recentAuditLogs.length} recent workspace events</span>
                 <span>Workspace: {context.activeOrg.name}</span>
               </div>
@@ -2301,7 +2344,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                     <motion.div
                       layoutId="landing-nav-underline"
                       transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                      className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[var(--sc-accent)]"
+                      className="absolute inset-x-0 bottom-0 h-0.5 rounded-sm bg-[var(--sc-accent)]"
                     />
                   )}
                 </button>
@@ -2316,7 +2359,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                 setMode((prev) => (prev === 'register' ? 'login' : 'register'));
               }}
               data-testid="saas-nav-signin-btn"
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--sc-accent)] px-4 text-xs font-semibold text-[var(--sc-accent-ink)] hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap shrink-0 shadow-[0_4px_18px_-4px_rgba(56,189,248,0.45)]"
+              className="inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-[var(--sc-accent)] px-3.5 text-xs font-semibold text-[var(--sc-accent-ink)] hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap shrink-0 shadow-[0_4px_18px_-4px_rgba(56,189,248,0.45)]"
             >
               <span>{mode === 'register' ? 'Sign In' : 'Create Account'}</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -2376,7 +2419,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
 
               {/* Mobile-only Stage Switcher */}
               <div
-                className="flex md:hidden items-center gap-1 rounded-full bg-white/[0.06] p-1"
+                className="flex md:hidden items-center gap-1 rounded-lg bg-white/[0.06] p-1 border border-white/[0.08]"
                 role="tablist"
                 aria-label="Inspection stage views"
               >
@@ -2398,7 +2441,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                           tab.id as 'architecture' | 'interactive' | 'workflow' | 'plans'
                         )
                       }
-                      className={`flex-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`flex-1 rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
                         active
                           ? 'bg-[var(--sc-accent)] text-[var(--sc-accent-ink)] font-semibold'
                           : 'text-[var(--sc-ink-soft)] hover:text-[var(--sc-ink)]'
@@ -2453,7 +2496,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                               type="button"
                               onClick={() => setSelectedPopId(pop.id)}
                               data-testid={`hero-pop-pill-${pop.popCode}`}
-                              className={`relative flex flex-col items-start justify-between rounded-2xl px-3 py-2 font-mono text-left transition-colors cursor-pointer ${
+                              className={`relative flex flex-col items-start justify-between rounded-xl px-3 py-2 font-mono text-left transition-colors cursor-pointer ${
                                 active
                                   ? 'bg-[var(--sc-accent)]/18 text-[var(--sc-accent)] ring-1 ring-[var(--sc-accent)]/50'
                                   : 'bg-white/[0.06] text-[var(--sc-ink-soft)] hover:bg-white/[0.11] hover:text-[var(--sc-ink)]'
@@ -2475,7 +2518,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                     </div>
 
                     {/* Sub-block 2: Borderless Translucent Command Ribbon */}
-                    <div className="rounded-2xl bg-white/[0.045] px-4 py-3 font-mono text-xs space-y-1.5 backdrop-blur-md">
+                    <div className="rounded-xl bg-white/[0.045] px-4 py-3 font-mono text-xs space-y-1.5 backdrop-blur-md">
                       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--sc-ink-soft)]">
                         <span>Shareable test command (passwords hidden automatically)</span>
                         <span className="tabular-nums text-[var(--sc-ink)]">
@@ -2606,7 +2649,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                           Click a check below or drag the slider to see a sample report.
                         </div>
                       </div>
-                      <div className="inline-flex items-center gap-1 rounded-full bg-white/[0.05] p-1">
+                      <div className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] bg-white/[0.05] p-1">
                         {CUTOVER_STAGE_SNAPSHOTS.map((snap) => {
                           const isCurrent = activeStageSnapshot.id === snap.id;
                           const midPoint = Math.round((snap.rangeStart + snap.rangeEnd) / 2);
@@ -2616,7 +2659,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                               type="button"
                               onClick={() => setScrubPercent(midPoint)}
                               data-testid={`scrub-stage-btn-${snap.id}`}
-                              className={`relative h-7 rounded-full px-3 font-mono text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                              className={`relative h-7 rounded-md px-3 font-mono text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                                 isCurrent
                                   ? 'text-[var(--sc-accent-ink)] font-semibold'
                                   : 'text-[var(--sc-ink-soft)] hover:text-[var(--sc-ink)]'
@@ -2626,7 +2669,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                                 <motion.span
                                   layoutId="scrub-stage-pill"
                                   transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                                  className="absolute inset-0 rounded-full bg-[var(--sc-accent)] -z-0"
+                                  className="absolute inset-0 rounded-md bg-[var(--sc-accent)] -z-0"
                                 />
                               )}
                               <span className="relative z-10">
@@ -2642,7 +2685,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                       </div>
                     </div>
 
-                    <div className="rounded-2xl bg-white/[0.045] px-4 py-3 space-y-2 backdrop-blur-md">
+                    <div className="rounded-xl bg-white/[0.045] px-4 py-3 space-y-2 backdrop-blur-md">
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
                         <span className="font-medium text-[var(--sc-ink)]">
                           {activeStageSnapshot.kicker}
@@ -2665,7 +2708,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
 
                     <div className="flex-1 overflow-x-auto flex flex-col justify-between">
                       <table className="w-full text-left text-xs">
-                        <thead className="border-b border-white/[0.1] font-mono text-[11px] text-[var(--sc-ink-soft)]">
+                        <thead className="border-b border-white/[0.12] bg-white/[0.04] font-mono text-[11px] uppercase tracking-wider text-[var(--sc-ink-soft)]">
                           <tr>
                             <th className="px-3 py-2.5">What We Checked</th>
                             <th className="px-3 py-2.5">{activeStageSnapshot.candidateLabel}</th>
@@ -2886,7 +2929,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                         return (
                           <div
                             key={plan.tier}
-                            className={`px-4 py-3 flex flex-col justify-between gap-3 rounded-2xl transition-colors ${
+                            className={`px-4 py-3 flex flex-col justify-between gap-3 rounded-xl transition-colors ${
                               isSelected ? 'bg-[var(--sc-accent)]/10' : ''
                             }`}
                           >
@@ -2925,7 +2968,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                                 setMode('register');
                               }}
                               data-testid={`select-plan-tier-${plan.tier}`}
-                              className={`inline-flex h-8.5 w-full items-center justify-center gap-1 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                              className={`inline-flex h-8.5 w-full items-center justify-center gap-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                                 isSelected
                                   ? 'bg-[var(--sc-accent)] text-[var(--sc-accent-ink)]'
                                   : 'bg-white/[0.06] text-[var(--sc-ink)] hover:bg-white/[0.12]'
@@ -2984,7 +3027,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
           <div
             ref={authCardRef}
             data-testid="saas-home-auth-card"
-            className="lg:col-span-5 studio-glass rounded-3xl p-6 sm:p-7 flex flex-col justify-between h-full min-h-[640px] lg:min-h-0"
+            className="lg:col-span-5 studio-glass rounded-2xl p-6 sm:p-7 flex flex-col justify-between h-full min-h-[640px] lg:min-h-0"
           >
             {/* Auth Studio Top Header + Animated Pill Switcher */}
             <div className="shrink-0 space-y-3.5">
@@ -3004,12 +3047,12 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                 <Lock className="h-4 w-4 text-[var(--sc-accent)] shrink-0" />
               </div>
 
-              <div className="relative grid grid-cols-2 gap-1 rounded-full bg-white/[0.08] p-1">
+              <div className="relative grid grid-cols-2 gap-1 rounded-lg bg-white/[0.08] p-1 border border-white/[0.1]">
                 <button
                   type="button"
                   onClick={() => setMode('register')}
                   data-testid="saas-gate-mode-register"
-                  className={`relative rounded-full py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`relative rounded-md py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     mode === 'register'
                       ? 'text-[var(--sc-accent-ink)]'
                       : 'text-[var(--sc-ink-soft)] hover:text-[var(--sc-ink)]'
@@ -3019,7 +3062,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                     <motion.span
                       layoutId="auth-mode-pill"
                       transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                      className="absolute inset-0 rounded-full bg-[var(--sc-accent)]"
+                      className="absolute inset-0 rounded-md bg-[var(--sc-accent)]"
                     />
                   )}
                   <span className="relative z-10">New Account</span>
@@ -3028,7 +3071,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                   type="button"
                   onClick={() => setMode('login')}
                   data-testid="saas-gate-mode-login"
-                  className={`relative rounded-full py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`relative rounded-md py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     mode === 'login'
                       ? 'text-[var(--sc-accent-ink)]'
                       : 'text-[var(--sc-ink-soft)] hover:text-[var(--sc-ink)]'
@@ -3038,7 +3081,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                     <motion.span
                       layoutId="auth-mode-pill"
                       transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                      className="absolute inset-0 rounded-full bg-[var(--sc-accent)]"
+                      className="absolute inset-0 rounded-md bg-[var(--sc-accent)]"
                     />
                   )}
                   <span className="relative z-10">Sign In</span>
@@ -3275,7 +3318,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                   {/* Unboxed Soft-Tinted Password Checklist + Animated 5-Segment Meter */}
                   <div
                     data-testid="saas-password-checklist"
-                    className="rounded-2xl bg-white/[0.035] px-3.5 py-2.5 space-y-2"
+                    className="rounded-xl bg-white/[0.035] px-3.5 py-2.5 space-y-2"
                   >
                     <div className="flex items-center justify-between text-[11px]">
                       <span className="text-[var(--sc-ink-soft)] font-medium">
@@ -3300,7 +3343,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                         return (
                           <div
                             key={step}
-                            className={`h-1 rounded-full transition-colors ${
+                            className={`h-1 rounded-sm transition-colors ${
                               !filled
                                 ? 'bg-white/[0.08]'
                                 : passwordStrength.isValid
@@ -3444,7 +3487,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                   type="submit"
                   disabled={busy}
                   data-testid="saas-reg-submit-btn"
-                  className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-[var(--sc-accent)] px-5 text-xs font-semibold text-[var(--sc-accent-ink)] hover:opacity-90 disabled:opacity-50 cursor-pointer shrink-0 shadow-[0_6px_22px_-6px_rgba(56,189,248,0.5)]"
+                  className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--sc-accent)] px-5 text-xs font-semibold text-[var(--sc-accent-ink)] hover:opacity-90 disabled:opacity-50 cursor-pointer shrink-0 shadow-[0_6px_22px_-6px_rgba(56,189,248,0.5)]"
                 >
                   <span>
                     {busy ? 'Setting Up Workspace…' : 'Create Account & Start'}
@@ -3591,7 +3634,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                   type="submit"
                   disabled={busy}
                   data-testid="saas-gate-submit-btn"
-                  className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-[var(--sc-accent)] px-5 text-xs font-semibold text-[var(--sc-accent-ink)] hover:opacity-90 disabled:opacity-50 cursor-pointer shrink-0 shadow-[0_6px_22px_-6px_rgba(56,189,248,0.5)]"
+                  className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--sc-accent)] px-5 text-xs font-semibold text-[var(--sc-accent-ink)] hover:opacity-90 disabled:opacity-50 cursor-pointer shrink-0 shadow-[0_6px_22px_-6px_rgba(56,189,248,0.5)]"
                 >
                   <span>{busy ? 'Signing In…' : 'Sign In to Workspace'}</span>
                   <ArrowRight className="h-3.5 w-3.5" />

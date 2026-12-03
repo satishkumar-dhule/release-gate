@@ -466,7 +466,7 @@ export const ScheduledRunsView: React.FC<ScheduledRunsViewProps> = ({
                       {slaAnalytics.errorBudgetRemainingPct}%
                     </span>
                   </div>
-                  <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                  <div className="h-1.5 w-full rounded-sm bg-muted overflow-hidden">
                     <div
                       className={`h-full transition-all ${
                         slaAnalytics.errorBudgetRemainingPct > 40

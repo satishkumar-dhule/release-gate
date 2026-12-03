@@ -85,7 +85,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
             onClick={onToggleCollapsed}
             data-testid="btn-toggle-queue-rail"
             title="Expand check queue"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--sc-surface-soft)] text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-hover)] cursor-pointer shrink-0 transition-colors"
+            className="sc-btn sc-btn-icon sc-btn-secondary text-muted-foreground hover:text-foreground"
           >
             <PanelLeftOpen className="h-4 w-4" />
           </button>
@@ -103,11 +103,11 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
                 onClick={() => onSelectTest(item.testId, pickBestTabForItem(item))}
                 data-testid={`check-row-${item.testId}`}
                 title={`${item.testId} · ${item.testName}`}
-                className={`inline-flex h-7 w-9 items-center justify-center rounded-xl font-mono text-[11px] font-semibold transition-colors cursor-pointer shrink-0 ${
+                className={`inline-flex h-7 w-9 items-center justify-center rounded-md font-mono text-[11px] font-semibold transition-colors cursor-pointer shrink-0 ${
                   active
                     ? 'bg-primary text-primary-foreground shadow-xs'
                     : hasAnyDiff
-                    ? 'bg-rose-500/12 text-rose-700 dark:text-rose-400 hover:bg-rose-500/20'
+                    ? 'bg-rose-500/12 border border-rose-500/25 text-rose-700 dark:text-rose-400 hover:bg-rose-500/20'
                     : 'text-muted-foreground hover:bg-[var(--sc-surface-soft)] hover:text-foreground'
                 }`}
               >
@@ -125,24 +125,24 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
       aria-label="Check queue"
       className="flex flex-col border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)]/75 lg:border-b-0 lg:border-r lg:min-h-0 lg:h-full lg:overflow-hidden"
     >
-      <div className="border-b border-[var(--sc-hairline)] px-3 pt-3 pb-0 space-y-2.5 shrink-0">
+      <div className="border-b border-[var(--sc-hairline)] px-3 pt-2.5 pb-0 space-y-2 shrink-0">
         <div className="flex items-center gap-1.5">
           <div className="relative flex-1 min-w-0">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-2.5 top-2.25 h-3.5 w-3.5 text-muted-foreground" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => onChangeSearchQuery(e.target.value)}
               placeholder="Filter checks…"
               aria-label="Filter checks"
-              className="studio-input h-8.5 w-full rounded-full pl-8.5 pr-7 text-xs text-foreground placeholder:text-muted-foreground"
+              className="studio-input h-8 w-full rounded-lg pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => onChangeSearchQuery('')}
                 aria-label="Clear check filter"
-                className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground cursor-pointer"
+                className="absolute right-2 top-2.25 text-muted-foreground hover:text-foreground cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -154,7 +154,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
               onClick={onOpenManageTests}
               data-testid="btn-quick-manage-tests"
               title="Add, edit, or remove test checks"
-              className="inline-flex h-8.5 items-center gap-1 rounded-full bg-[var(--sc-surface-soft)] px-3 text-xs font-medium text-foreground hover:bg-[var(--sc-surface-hover)] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              className="sc-btn sc-btn-secondary px-2.5"
             >
               <Plus className="h-3.5 w-3.5 text-primary" />
               <span>Test</span>
@@ -166,7 +166,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
               onClick={onToggleCollapsed}
               data-testid="btn-toggle-queue-rail"
               title="Collapse check queue to maximize inspector"
-              className="hidden lg:inline-flex h-8.5 w-8.5 items-center justify-center rounded-full bg-[var(--sc-surface-soft)] text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-hover)] shrink-0 cursor-pointer transition-colors"
+              className="hidden lg:inline-flex sc-btn sc-btn-icon sc-btn-secondary text-muted-foreground hover:text-foreground"
             >
               <PanelLeftClose className="h-3.5 w-3.5" />
             </button>
@@ -186,7 +186,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
                 type="button"
                 onClick={() => onChangeDimensionFilter(tab.id)}
                 data-testid={`filter-dim-${tab.id}`}
-                className={`relative inline-flex items-center gap-1 pb-2.5 text-[11px] whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                className={`relative inline-flex items-center gap-1 pb-2 text-[11px] whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                   active
                     ? 'font-semibold text-foreground'
                     : 'font-medium text-muted-foreground hover:text-foreground'
@@ -199,16 +199,16 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
                 {active && (
                   <motion.span
                     layoutId="checklist-dim-pill"
-                    transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                    transition={{ type: 'spring', stiffness: 480, damping: 36 }}
                     aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-primary"
+                    className="absolute inset-x-0 bottom-0 h-0.5 rounded-sm bg-primary"
                   />
                 )}
               </button>
             );
           })}
           {compareMode === 'single' && (
-            <span className="pb-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">
+            <span className="pb-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">
               Single Run
             </span>
           )}
@@ -249,7 +249,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
               {active && (
                 <span
                   aria-hidden="true"
-                  className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r-full bg-primary"
+                  className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r bg-primary"
                 />
               )}
               <button
@@ -329,10 +329,10 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
                 {compareMode === 'single' ? (
                   <>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      className={`sc-badge ${
                         statusIsErr || failedAssertions > 0
-                          ? 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
-                          : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                          ? 'bg-rose-500/12 border border-rose-500/25 text-rose-700 dark:text-rose-300'
+                          : 'bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300'
                       }`}
                     >
                       {statusIsErr || failedAssertions > 0 ? 'FAIL' : 'PASS'}
@@ -341,7 +341,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
                       type="button"
                       title="Inspect captured headers"
                       onClick={() => onSelectTest(item.testId, 'headers')}
-                      className="cursor-pointer rounded-full px-1.5 py-0.5 text-[10px] text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground transition-colors"
+                      className="cursor-pointer rounded-md px-1.5 py-0.5 text-[10px] text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground transition-colors"
                     >
                       {Object.keys(item.candidateResult?.capturedHeaders || {}).length} hdr
                     </button>
@@ -349,7 +349,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
                 ) : counts.headerDiffs === 0 &&
                   counts.cookieDiffs === 0 &&
                   !counts.hasVisualDiff ? (
-                  <span className="text-[11px] font-sans font-medium text-emerald-700 dark:text-emerald-400 px-1.5">
+                  <span className="sc-badge bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400">
                     Match
                   </span>
                 ) : (
@@ -360,7 +360,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
                         title={`${counts.headerDiffs} header differences — click to inspect`}
                         onClick={() => onSelectTest(item.testId, 'headers')}
                         data-testid={`cell-h-${item.testId}`}
-                        className="cursor-pointer rounded-full bg-rose-500/10 px-2 py-0.5 font-semibold text-rose-700 dark:text-rose-400 hover:bg-rose-500/20 transition-colors"
+                        className="cursor-pointer sc-badge bg-rose-500/10 border border-rose-500/25 text-rose-700 dark:text-rose-400 hover:bg-rose-500/20 transition-colors"
                       >
                         Hdr {counts.headerDiffs}
                       </button>
@@ -372,7 +372,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
                         title={`${counts.cookieDiffs} cookie differences — click to inspect`}
                         onClick={() => onSelectTest(item.testId, 'cookies')}
                         data-testid={`cell-c-${item.testId}`}
-                        className="cursor-pointer rounded-full bg-amber-500/10 px-2 py-0.5 font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 transition-colors"
+                        className="cursor-pointer sc-badge bg-amber-500/10 border border-amber-500/25 text-amber-800 dark:text-amber-400 hover:bg-amber-500/20 transition-colors"
                       >
                         Cki {counts.cookieDiffs}
                       </button>
@@ -384,7 +384,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
                         title="Visual difference detected — click to inspect"
                         onClick={() => onSelectTest(item.testId, 'image')}
                         data-testid={`cell-v-${item.testId}`}
-                        className="cursor-pointer rounded-full bg-primary/12 px-2 py-0.5 font-semibold text-primary hover:bg-primary/20 transition-colors"
+                        className="cursor-pointer sc-badge bg-primary/12 border border-primary/25 text-primary hover:bg-primary/20 transition-colors"
                       >
                         Vis
                       </button>
@@ -431,7 +431,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
       </div>
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-between border-t border-[var(--sc-hairline)] px-3.5 py-2.5 text-xs text-muted-foreground">
+        <div className="flex items-center justify-between border-t border-[var(--sc-hairline)] px-3.5 py-2 text-xs text-muted-foreground">
           <span className="font-mono tabular-nums">
             Page {page} of {totalPages} · {totalItems} checks
           </span>
@@ -440,7 +440,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
               type="button"
               disabled={page <= 1}
               onClick={() => onChangePage(page - 1)}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] disabled:opacity-40 cursor-pointer transition-colors"
+              className="sc-btn sc-btn-icon-sm sc-btn-secondary"
               aria-label="Previous check page"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
@@ -449,7 +449,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
               type="button"
               disabled={page >= totalPages}
               onClick={() => onChangePage(page + 1)}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] disabled:opacity-40 cursor-pointer transition-colors"
+              className="sc-btn sc-btn-icon-sm sc-btn-secondary"
               aria-label="Next check page"
             >
               <ChevronRight className="h-3.5 w-3.5" />

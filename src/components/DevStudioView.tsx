@@ -73,12 +73,12 @@ export const DevStudioView: React.FC<DevStudioViewProps> = ({
     >
       {/* Mode switcher is rendered only after unlocking the hidden Code Editor */}
       {codeEditorUnlocked && (
-        <div className="shrink-0 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)]/80 backdrop-blur-xl px-4">
-          <div className="flex h-10 flex-wrap items-center justify-between gap-3">
+        <div className="shrink-0 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)]/88 backdrop-blur-xl px-4">
+          <div className="flex min-h-12 flex-wrap items-center justify-between gap-3">
             <div
               role="tablist"
               aria-label="Developer Studio tools"
-              className="flex items-center gap-6"
+              className="flex items-center gap-6 h-12"
             >
               <button
                 type="button"
@@ -86,7 +86,7 @@ export const DevStudioView: React.FC<DevStudioViewProps> = ({
                 aria-selected={effectiveMode === 'mcp'}
                 data-testid="studio-tab-mcp"
                 onClick={() => selectMode('mcp')}
-                className={`relative inline-flex h-10 items-center gap-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                className={`relative inline-flex h-12 items-center gap-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                   effectiveMode === 'mcp'
                     ? 'font-semibold text-foreground'
                     : 'font-medium text-muted-foreground hover:text-foreground'
@@ -99,7 +99,7 @@ export const DevStudioView: React.FC<DevStudioViewProps> = ({
                     layoutId="studio-tool-line"
                     transition={{ type: 'spring', stiffness: 480, damping: 36 }}
                     aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-primary"
+                    className="absolute inset-x-0 bottom-0 h-0.5 rounded-sm bg-primary"
                   />
                 )}
               </button>
@@ -110,7 +110,7 @@ export const DevStudioView: React.FC<DevStudioViewProps> = ({
                 aria-selected={effectiveMode === 'vscode'}
                 data-testid="studio-tab-vscode"
                 onClick={() => selectMode('vscode')}
-                className={`relative inline-flex h-10 items-center gap-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                className={`relative inline-flex h-12 items-center gap-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                   effectiveMode === 'vscode'
                     ? 'font-semibold text-foreground'
                     : 'font-medium text-muted-foreground hover:text-foreground'
@@ -123,13 +123,13 @@ export const DevStudioView: React.FC<DevStudioViewProps> = ({
                     layoutId="studio-tool-line"
                     transition={{ type: 'spring', stiffness: 480, damping: 36 }}
                     aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-primary"
+                    className="absolute inset-x-0 bottom-0 h-0.5 rounded-sm bg-primary"
                   />
                 )}
               </button>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <span className="hidden md:inline text-[11px] font-mono text-muted-foreground">
                 Site: {activeAppId}
               </span>
@@ -138,7 +138,7 @@ export const DevStudioView: React.FC<DevStudioViewProps> = ({
                   type="button"
                   data-testid="studio-lock-vscode"
                   onClick={onLockCodeEditor}
-                  className="inline-flex h-7 items-center gap-1.5 rounded-full bg-[var(--sc-surface-soft)] hover:bg-[var(--sc-surface-hover)] px-3 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="sc-btn sc-btn-sm sc-btn-secondary"
                 >
                   <EyeOff className="h-3 w-3" />
                   <span>Hide Editor</span>

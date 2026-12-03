@@ -13,6 +13,52 @@ export type WorkbenchViewMode =
   | 'about';
 export type InspectorDimensionTab = 'headers' | 'cookies' | 'image' | 'flow';
 
+export interface SpecNavItem {
+  id: WorkbenchViewMode;
+  step: string;
+  label: string;
+  tooltip: string;
+  placement: 'primary' | 'extreme-last';
+}
+
+export const SPEC_NAV_ITEMS: SpecNavItem[] = [
+  {
+    id: 'synthetics',
+    step: '1',
+    label: 'Sites',
+    tooltip: '1. Sites — All Monitored Properties & Release Status',
+    placement: 'primary',
+  },
+  {
+    id: 'workbench',
+    step: '2',
+    label: 'Compare',
+    tooltip: '2. Compare — Any 2 Environments (Env A vs Env B) Diff Gate',
+    placement: 'primary',
+  },
+  {
+    id: 'config',
+    step: '3',
+    label: 'Configure',
+    tooltip: '3. Configure — Checks, Environments & Ignored Changes',
+    placement: 'primary',
+  },
+  {
+    id: 'studio',
+    step: '4',
+    label: 'Automate',
+    tooltip: '4. Automate — CI/CD REST API & MCP Agent Tools',
+    placement: 'primary',
+  },
+  {
+    id: 'about',
+    step: '5',
+    label: 'About',
+    tooltip: '5. About — Interactive Architecture Slides & User Journeys',
+    placement: 'extreme-last',
+  },
+];
+
 export function normalizeWorkbenchViewMode(raw?: string): WorkbenchViewMode {
   if (
     raw === 'synthetics' ||

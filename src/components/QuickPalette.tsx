@@ -187,7 +187,7 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-[var(--sc-surface-hover)] hover:text-foreground cursor-pointer"
+            className="sc-btn sc-btn-icon sc-btn-secondary"
             aria-label="Close shortcuts"
           >
             <X className="h-4 w-4" />
