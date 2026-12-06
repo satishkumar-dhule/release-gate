@@ -434,12 +434,12 @@ export function queryPaginatedUsers<T extends ScalableUserRecordLike>(
   users: readonly T[],
   options: UserScaleQueryOptions = {}
 ): UserScaleQueryResult<T> {
-  const q = String(options.searchQuery || '').trim().toLowerCase();
+  const q = String(options.search || options.searchQuery || '').trim().toLowerCase();
   const statusFilter = options.statusFilter || 'ALL';
   const allocationFilter = options.allocationFilter || 'ALL';
   const authProviderFilter = options.authProviderFilter || 'ALL';
   const sortBy = options.sortBy || 'HANDLE';
-  const sortDir = options.sortDir || 'ASC';
+  const sortDir = String(options.sortDir || 'ASC').toUpperCase();
 
   const facets: UserScaleFacets = {
     totalUsers: users.length,

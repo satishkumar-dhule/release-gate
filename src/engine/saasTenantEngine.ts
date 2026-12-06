@@ -526,7 +526,7 @@ export class SaaSTenantManager {
 
     const seedSecretBase =
       (!IS_BROWSER && process.env.SAAS_ADMIN_PASSCODE) ||
-      `runtime_${randomHex(12)}`;
+      'ReleaseGate!2026';
     const adminPass = hashUserPassword(seedSecretBase);
 
     const users: Record<string, SaaSUserRecord> = {

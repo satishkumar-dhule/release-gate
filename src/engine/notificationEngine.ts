@@ -34,6 +34,7 @@ export interface AppNotification {
   timestamp: string;
   read: boolean;
   traceId?: string;
+  appId?: string;
   actionLabel?: string;
   actionViewMode?: string;
   actionAppId?: string;
@@ -171,7 +172,8 @@ export function filterNotifications(
       const matchMsg = item.message.toLowerCase().includes(q);
       const matchTrace = (item.traceId || '').toLowerCase().includes(q);
       const matchCat = item.category.toLowerCase().includes(q);
-      if (!matchTitle && !matchMsg && !matchTrace && !matchCat) {
+      const matchApp = (item.appId || item.actionAppId || '').toLowerCase().includes(q);
+      if (!matchTitle && !matchMsg && !matchTrace && !matchCat && !matchApp) {
         return false;
       }
     }

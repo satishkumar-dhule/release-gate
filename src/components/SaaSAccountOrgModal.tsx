@@ -17,6 +17,7 @@ import {
   Minimize2,
   Play,
   Plus,
+  Search,
   Shield,
   ShieldCheck,
   SlidersHorizontal,
@@ -217,6 +218,19 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
   const [newOrgSlug, setNewOrgSlug] = useState('');
   const [newOrgTier, setNewOrgTier] = useState<SaaSPlanTier>('ENTERPRISE');
   const [creatingOrg, setCreatingOrg] = useState(false);
+  const [orgSearchQuery, setOrgSearchQuery] = useState('');
+
+  const filteredOrgs = useMemo(() => {
+    const q = orgSearchQuery.trim().toLowerCase();
+    if (!q) return context.organizations;
+    return context.organizations.filter(
+      (o) =>
+        o.name.toLowerCase().includes(q) ||
+        o.slug.toLowerCase().includes(q) ||
+        o.orgId.toLowerCase().includes(q) ||
+        o.planTier.toLowerCase().includes(q)
+    );
+  }, [context.organizations, orgSearchQuery]);
 
   // Invite Team Member by User ID or Email state
   const [inviteIdentifier, setInviteIdentifier] = useState('');
@@ -1172,8 +1186,8 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                   <div className="shrink-0 flex items-center justify-between px-4 py-2.5 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35">
                     <h3 className="font-display text-xs font-semibold text-foreground">
                       {context.isSuperAdminGodMode
-                        ? `1. All Platform Workspaces — God Mode (${context.organizations.length})`
-                        : `1. Your Workspaces (${context.organizations.length})`}
+                        ? `1. All Platform Workspaces — God Mode (${filteredOrgs.length}/${context.organizations.length})`
+                        : `1. Your Workspaces (${filteredOrgs.length}/${context.organizations.length})`}
                     </h3>
                     <span className="text-[11px] text-muted-foreground">
                       {context.isSuperAdminGodMode
@@ -1181,8 +1195,40 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                         : 'Absolute isolated namespaces per team'}
                     </span>
                   </div>
+
+                  {context.organizations.length > 2 && (
+                    <div className="shrink-0 px-4 py-2 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/20">
+                      <div className="relative">
+                        <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-muted-foreground" />
+                        <input
+                          type="text"
+                          value={orgSearchQuery}
+                          onChange={(e) => setOrgSearchQuery(e.target.value)}
+                          placeholder="Filter workspaces by name, slug, or tier…"
+                          aria-label="Filter workspaces"
+                          className="studio-input h-8 w-full pl-8 pr-7 text-xs font-mono"
+                        />
+                        {orgSearchQuery && (
+                          <button
+                            type="button"
+                            onClick={() => setOrgSearchQuery('')}
+                            aria-label="Clear workspace filter"
+                            className="absolute right-2 top-2 text-muted-foreground hover:text-foreground cursor-pointer"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
                   <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-[var(--sc-hairline)]">
-                    {context.organizations.map((org, idx) => {
+                    {filteredOrgs.length === 0 && (
+                      <div className="px-4 py-8 text-center text-xs text-muted-foreground">
+                        No workspaces match &quot;{orgSearchQuery}&quot;
+                      </div>
+                    )}
+                    {filteredOrgs.map((org, idx) => {
                       const isActive = org.orgId === context.activeOrg.orgId;
                       const namespaceUrn = `urn:release-gate:workspace:${org.slug}:${org.orgId}`;
                       const isUnassignedOrg =
