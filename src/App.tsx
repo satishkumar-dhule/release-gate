@@ -105,6 +105,12 @@ import {
 } from './engine/targetRoutingModel';
 import { RunComparisonHistoryModal } from './components/RunComparisonHistoryModal';
 import type { SavedComparisonPairInput } from './engine/runHistoryEngine';
+import { NotificationCenterDrawer } from './components/NotificationCenterDrawer';
+import {
+  notificationStore,
+  notify,
+  type AppNotification,
+} from './engine/notificationEngine';
 
 type AiJudgeOverride = {
   verdict: 'same' | 'minor' | 'different';
@@ -183,6 +189,21 @@ export default function App() {
     const restored = normalizeWorkbenchViewMode(initialPersisted.viewMode);
     return restored === 'vscode' ? 'studio' : restored;
   });
+  const [visitedViews, setVisitedViews] = useState<Set<WorkbenchViewMode>>(() => {
+    const restored = normalizeWorkbenchViewMode(initialPersisted.viewMode);
+    return new Set<WorkbenchViewMode>([restored === 'vscode' ? 'studio' : restored]);
+  });
+
+  useEffect(() => {
+    setVisitedViews((prev) => {
+      const activeKey = viewMode === 'vscode' ? 'studio' : viewMode;
+      if (prev.has(activeKey)) return prev;
+      const next = new Set(prev);
+      next.add(activeKey);
+      return next;
+    });
+  }, [viewMode]);
+
   const [activeAppId, setActiveAppId] = useState<string>(
     initialPersisted.activeAppId
   );
@@ -239,13 +260,63 @@ export default function App() {
   const [scopeWorkspaceToOrg, setScopeWorkspaceToOrg] = useState<boolean>(true);
   const loadedOrgNamespaceRef = useRef<string | null>(null);
 
+  // In-App Notification Center & Dispatcher State
+  const [notificationsOpen, setNotificationsOpen] = useState<boolean>(false);
+  const [notifications, setNotifications] = useState<AppNotification[]>(() =>
+    notificationStore.getNotifications()
+  );
+
+  useEffect(() => {
+    return notificationStore.subscribe((list) => {
+      setNotifications(list);
+    });
+  }, []);
+
   useEffect(() => {
     testFirestoreConnection().catch(() => undefined);
-    fetch('/api/v1/saas/context')
+    const searchParams =
+      typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    const launchToken =
+      searchParams?.get('godModeToken') ||
+      (typeof window !== 'undefined'
+        ? window.sessionStorage.getItem('srg_godmode_launch_token')
+        : null);
+    const launchOrgId =
+      searchParams?.get('godModeOrgId') ||
+      (typeof window !== 'undefined'
+        ? window.sessionStorage.getItem('srg_godmode_launch_org_id')
+        : null);
+
+    if (typeof window !== 'undefined' && launchToken) {
+      window.sessionStorage.removeItem('srg_godmode_launch_token');
+      window.sessionStorage.removeItem('srg_godmode_launch_org_id');
+      if (searchParams?.has('godModeToken') || searchParams?.has('godModeOrgId')) {
+        searchParams.delete('godModeToken');
+        searchParams.delete('godModeOrgId');
+        const nextQuery = searchParams.toString();
+        const nextUrl = `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ''}${
+          window.location.hash || ''
+        }`;
+        window.history.replaceState({}, '', nextUrl);
+      }
+    }
+
+    const contextUrl = launchOrgId
+      ? `/api/v1/saas/context?orgId=${encodeURIComponent(launchOrgId)}`
+      : '/api/v1/saas/context';
+    const contextHeaders: Record<string, string> = launchToken
+      ? { Authorization: `Bearer ${launchToken}` }
+      : {};
+
+    fetch(contextUrl, { headers: contextHeaders })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data?.context) {
           setSaasContext(data.context);
+          if (launchToken && (data.authenticated || data.context.isSuperAdminGodMode)) {
+            setSaasSessionToken(launchToken);
+            setSaasSignedOutGate(false);
+          }
         }
         if (Array.isArray(data?.demoPersonas)) {
           setSaasDemoPersonas(data.demoPersonas);
@@ -2452,6 +2523,13 @@ export default function App() {
         subtitle: 'Login by User ID or Email, switch Orgs, manage Team RBAC & API Keys',
         onSelect: () => setSaasModalOpen(true),
       },
+      {
+        id: 'nav-notification-center',
+        group: 'Actions',
+        label: 'Notification Center — View In-App Alerts & Audit Feed',
+        subtitle: `${notifications.filter((n) => !n.read).length} unread alerts (Shift+N or click Bell)`,
+        onSelect: () => setNotificationsOpen(true),
+      },
       ...(codeEditorUnlocked
         ? [
             {
@@ -2562,18 +2640,49 @@ export default function App() {
         setPaletteOpen((v) => !v);
         return;
       }
+      if (mod && !e.shiftKey && !e.altKey && !isEditableTarget(e.target as never)) {
+        if (e.key === '1') {
+          e.preventDefault();
+          setViewMode('synthetics');
+          return;
+        }
+        if (e.key === '2') {
+          e.preventDefault();
+          setViewMode('workbench');
+          return;
+        }
+        if (e.key === '3') {
+          e.preventDefault();
+          setViewMode('config');
+          return;
+        }
+        if (e.key === '4') {
+          e.preventDefault();
+          setViewMode(codeEditorUnlocked ? 'vscode' : 'studio');
+          return;
+        }
+        if (e.key === '5') {
+          e.preventDefault();
+          setViewMode('about');
+          return;
+        }
+      }
       if (e.key === 'Escape') {
         setPaletteOpen(false);
         setShortcutsOpen(false);
         setPropertySwitcherOpen(false);
+        setNotificationsOpen(false);
         return;
       }
       if (mod || e.altKey || isEditableTarget(e.target as never)) return;
-      if (paletteOpen || shortcutsOpen) return;
+      if (paletteOpen || shortcutsOpen || notificationsOpen) return;
 
       const k = e.key.toLowerCase();
       if (e.key === '?') setShortcutsOpen((v) => !v);
-      else if (e.key === '/') {
+      else if (k === 'n') {
+        e.preventDefault();
+        setNotificationsOpen((v) => !v);
+      } else if (e.key === '/') {
         e.preventDefault();
         setPropertySwitcherOpen(true);
       } else if (k === 't') toggleTheme();
@@ -2643,9 +2752,21 @@ export default function App() {
 
   const handleSaaSContextUpdated = useCallback(
     (nextContext: SaaSSessionContext, nextToken?: string | null) => {
+      const prevOrgId = saasContext?.activeOrg?.orgId;
       setSaasContext(nextContext);
       if (nextToken !== undefined) {
         setSaasSessionToken(nextToken);
+      }
+      if (prevOrgId && nextContext.activeOrg?.orgId && prevOrgId !== nextContext.activeOrg.orgId) {
+        notify.info(
+          `Switched to ${nextContext.activeOrg.name}`,
+          `Active workspace is now ${nextContext.activeOrg.name} (${nextContext.activeOrg.planTier}) with role ${nextContext.activeRole}`,
+          {
+            category: 'TENANT_RBAC',
+            actionLabel: '1. Sites',
+            actionViewMode: 'synthetics',
+          }
+        );
       }
       if (
         scopeWorkspaceToOrg &&
@@ -2658,7 +2779,7 @@ export default function App() {
         }
       }
     },
-    [scopeWorkspaceToOrg, activeAppId, apps]
+    [scopeWorkspaceToOrg, activeAppId, apps, saasContext]
   );
 
   if (saasSignedOutGate) {
@@ -2680,7 +2801,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
     <div className="min-h-screen lg:h-screen bg-background text-foreground flex flex-col md:flex-row overflow-x-hidden lg:overflow-hidden">
-      <Toaster theme={theme} position="bottom-right" richColors />
+      <Toaster theme={theme} position="bottom-right" richColors closeButton />
 
       <TopBar
         viewMode={viewMode}
@@ -2709,6 +2830,7 @@ export default function App() {
         activeUserEmail={saasContext?.user.email}
         activeOrgRole={saasContext?.activeRole}
         activeOrgPlanTier={saasContext?.activeOrg.planTier}
+        isSuperAdminGodMode={Boolean(saasContext?.isSuperAdminGodMode)}
         dailyRunsUsed={saasContext?.activeOrg.quotas.runsUsedToday}
         dailyRunsLimit={saasContext?.activeOrg.quotas.maxDailyRuns}
         monthlyAiUsed={saasContext?.activeOrg.quotas.aiEvaluationsUsedMonth}
@@ -2725,10 +2847,18 @@ export default function App() {
           setRunHistoryInitialTab('comparisons');
           setRunHistoryModalOpen(true);
         }}
+        unreadNotificationsCount={notifications.filter((n) => !n.read).length}
+        onOpenNotifications={() => setNotificationsOpen(true)}
       />
 
-      {viewMode === 'synthetics' && (
-        <main className="flex flex-1 flex-col min-w-0 min-h-0 lg:h-screen lg:max-h-screen lg:overflow-hidden">
+      {visitedViews.has('synthetics') && (
+        <main
+          data-view-pane="synthetics"
+          className={`flex-1 flex-col min-w-0 min-h-0 lg:h-screen lg:max-h-screen lg:overflow-hidden ${
+            viewMode === 'synthetics' ? 'flex' : 'hidden'
+          }`}
+          aria-hidden={viewMode !== 'synthetics'}
+        >
           <SyntheticsOrchestratorView
             activeAppId={activeAppId}
             apps={scopedApps}
@@ -2783,8 +2913,14 @@ export default function App() {
         </main>
       )}
 
-      {viewMode === 'workbench' && (
-        <div className="flex flex-1 min-w-0 min-h-0 lg:h-screen lg:max-h-screen lg:overflow-hidden">
+      {visitedViews.has('workbench') && (
+        <div
+          data-view-pane="workbench"
+          className={`flex-1 min-w-0 min-h-0 lg:h-screen lg:max-h-screen lg:overflow-hidden ${
+            viewMode === 'workbench' ? 'flex' : 'hidden'
+          }`}
+          aria-hidden={viewMode !== 'workbench'}
+        >
           <main className="flex flex-1 flex-col min-w-0 min-h-0 overflow-hidden">
             <WorkbenchToolbar
               activeAppId={activeAppId}
@@ -2984,8 +3120,14 @@ export default function App() {
         </div>
       )}
 
-      {viewMode === 'config' && (
-        <main className="flex flex-1 flex-col min-w-0 min-h-0 lg:h-screen lg:max-h-screen lg:overflow-hidden">
+      {visitedViews.has('config') && (
+        <main
+          data-view-pane="config"
+          className={`flex-1 flex-col min-w-0 min-h-0 lg:h-screen lg:max-h-screen lg:overflow-hidden ${
+            viewMode === 'config' ? 'flex' : 'hidden'
+          }`}
+          aria-hidden={viewMode !== 'config'}
+        >
           <ConfigHubView
             initialSection={configSection}
             initialSetupTab={setupInitialTab}
@@ -3124,8 +3266,14 @@ export default function App() {
         </main>
       )}
 
-      {(viewMode === 'studio' || viewMode === 'vscode') && (
-        <main className="flex flex-1 flex-col min-w-0 min-h-0 lg:h-screen lg:max-h-screen lg:overflow-hidden">
+      {(visitedViews.has('studio') || visitedViews.has('vscode')) && (
+        <main
+          data-view-pane="studio"
+          className={`flex-1 flex-col min-w-0 min-h-0 lg:h-screen lg:max-h-screen lg:overflow-hidden ${
+            viewMode === 'studio' || viewMode === 'vscode' ? 'flex' : 'hidden'
+          }`}
+          aria-hidden={viewMode !== 'studio' && viewMode !== 'vscode'}
+        >
           <DevStudioView
             initialMode={
               codeEditorUnlocked && viewMode === 'vscode'
@@ -3174,8 +3322,14 @@ export default function App() {
         </main>
       )}
 
-      {viewMode === 'about' && (
-        <main className="flex flex-1 flex-col min-w-0 min-h-0 lg:h-screen lg:max-h-screen lg:overflow-hidden">
+      {visitedViews.has('about') && (
+        <main
+          data-view-pane="about"
+          className={`flex-1 flex-col min-w-0 min-h-0 lg:h-screen lg:max-h-screen lg:overflow-hidden ${
+            viewMode === 'about' ? 'flex' : 'hidden'
+          }`}
+          aria-hidden={viewMode !== 'about'}
+        >
           <AboutSlidesView
             activeAppId={activeAppId}
             totalProperties={apps.length}
@@ -3329,6 +3483,18 @@ export default function App() {
           initialTab={saasModalInitialTab}
         />
       )}
+
+      <NotificationCenterDrawer
+        open={notificationsOpen}
+        onClose={() => setNotificationsOpen(false)}
+        notifications={notifications}
+        onNavigateToView={(view, appId) => {
+          setViewMode(view);
+          if (appId) {
+            handleSelectProperty(appId, view);
+          }
+        }}
+      />
     </div>
     </MotionConfig>
   );

@@ -3,8 +3,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: "Bricolage Grotesque", "DM Sans", -apple-system, sans-serif;
+  --font-sans: "IBM Plex Sans", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Familjen Grotesk", "Bricolage Grotesque", -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-background: var(--bg-background);
@@ -24,47 +24,63 @@
 }
 
 /* ============================================================================
-   ATELIER STUDIO DESIGN SYSTEM
+   ASTRYX × HALLMARK COBALT × HAIRLINE × 21ST.DEV × UNSLOP DESIGN SYSTEM
    ----------------------------------------------------------------------------
-   Open whitespace, tonal layering, zero nested box-cages, Bricolage Grotesque
-   display + DM Sans prose + JetBrains Mono metrics.
+   - Hallmark Cobalt: Cool architectural paper & blue-grey ink, Familjen Grotesk
+     display over IBM Plex Sans + JetBrains Mono, 1px ruled hairlines, physical
+     3px-edge keycap buttons, diagonal cut-corner panels, 8x16 ASCII traffic field.
+   - Unslop Graphite: Neutral graphite dark ramp (#0f0f10 -> #141416 -> #191a1e),
+     sentence-case labels, zero neon glow shadows, zero candy pill badges.
+   - Hairline (@lucasmarkes/hairline): Synchronized --hairline-* plate and stroke
+     tokens for 33 pointer-reactive isometric figures.
    ========================================================================== */
 :root {
   color-scheme: light;
-  /* Light ground ("Atelier Daylight") */
-  --bg-background: #f7f6f2;
-  --bg-foreground: #14171f;
+  /* Hallmark Cobalt Paper Ramp (Light Ground) */
+  --bg-background: #f5f7fa;
+  --bg-foreground: #0f172a;
   --bg-card: #ffffff;
-  --bg-card-foreground: #14171f;
+  --bg-card-foreground: #0f172a;
   --bg-popover: #ffffff;
-  --bg-popover-foreground: #14171f;
-  --bg-muted: #efede8;
-  --bg-muted-foreground: #434c5c;
+  --bg-popover-foreground: #0f172a;
+  --bg-muted: #eaeff6;
+  --bg-muted-foreground: #475569;
   --bg-accent: #dbeafe;
-  --bg-accent-foreground: #14171f;
-  --bg-border: rgba(20, 23, 31, 0.11);
-  --bg-input: rgba(20, 23, 31, 0.06);
-  --bg-primary: #1d4ed8;
+  --bg-accent-foreground: #0f172a;
+  --bg-border: rgba(15, 23, 42, 0.11);
+  --bg-input: rgba(15, 23, 42, 0.055);
+  --bg-primary: #2563eb;
   --bg-primary-foreground: #ffffff;
 
-  /* Studio roles (light ground) */
-  --sc-canvas: #f7f6f2;
+  /* Studio & Cobalt surface tokens */
+  --sc-canvas: #f5f7fa;
   --sc-surface: #ffffff;
-  --sc-surface-elevated: #fbfaf7;
-  --sc-surface-soft: rgba(20, 23, 31, 0.045);
-  --sc-surface-hover: rgba(20, 23, 31, 0.08);
-  --sc-glass-bg: rgba(255, 255, 255, 0.97);
-  --sc-glass-ring: rgba(20, 23, 31, 0.12);
-  --sc-ink: #14171f;
-  --sc-ink-soft: #434c5c;
-  --sc-accent: #1d4ed8;
+  --sc-surface-elevated: #f8fafc;
+  --sc-surface-soft: rgba(15, 23, 42, 0.045);
+  --sc-surface-hover: rgba(15, 23, 42, 0.08);
+  --sc-glass-bg: rgba(255, 255, 255, 0.96);
+  --sc-glass-ring: rgba(15, 23, 42, 0.12);
+  --sc-ink: #0f172a;
+  --sc-ink-soft: #475569;
+  --sc-accent: #2563eb;
   --sc-accent-ink: #ffffff;
-  --sc-hairline: color-mix(in oklab, var(--sc-ink) 11%, transparent);
-  --sc-hairline-strong: color-mix(in oklab, var(--sc-ink) 20%, transparent);
+  --sc-accent-edge: #1e40af;
+  --sc-key-face: #ffffff;
+  --sc-key-edge: #cbd5e1;
+  --sc-hairline: rgba(15, 23, 42, 0.11);
+  --sc-hairline-strong: rgba(15, 23, 42, 0.22);
+
+  /* @lucasmarkes/hairline official 6 CSS custom properties */
+  --hairline-plate: #f8fafc;
+  --hairline-hi: #2563eb;
+  --hairline-edge: #0f172a;
+  --hairline-mid: #475569;
+  --hairline-lo: #cbd5e1;
+  --hairline-ink: #0f172a;
 
   /* Typography floor */
-  --sc-font-display: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
-  --sc-font-text: "DM Sans", system-ui, sans-serif;
+  --sc-font-display: "Familjen Grotesk", "Bricolage Grotesque", system-ui, sans-serif;
+  --sc-font-text: "IBM Plex Sans", "DM Sans", system-ui, sans-serif;
   --sc-font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   /* Fluid type ramp with optical tracking */
@@ -77,17 +93,17 @@
   --sc-t-3xl: clamp(2.35rem, 1.8rem + 3.4vw, 4.1rem);
   --sc-t-4xl: clamp(2.65rem, 1.9rem + 4.4vw, 4.75rem);
 
-  --sc-track-tight: -0.035em;
-  --sc-track-snug: -0.02em;
-  --sc-track-normal: -0.005em;
-  --sc-track-wide: 0.06em;
+  --sc-track-tight: -0.028em;
+  --sc-track-snug: -0.018em;
+  --sc-track-normal: 0em;
+  --sc-track-wide: 0.02em;
 
-  --sc-leading-none: 0.96;
-  --sc-leading-tight: 1.08;
-  --sc-leading-body: 1.62;
-  --sc-measure: 62ch;
+  --sc-leading-none: 0.98;
+  --sc-leading-tight: 1.04;
+  --sc-leading-body: 1.58;
+  --sc-measure: 64ch;
 
-  /* 4px-base spacing scale */
+  /* 4px-base spacing scale (Unslop tokens.md) */
   --sc-1: 0.25rem;
   --sc-2: 0.5rem;
   --sc-3: 0.75rem;
@@ -104,136 +120,164 @@
   --sc-gutter: clamp(1.25rem, 4.5vw, 4.5rem);
   --sc-maxw: 84rem;
 
-  /* Radius scale */
-  --sc-r-sm: 8px;
-  --sc-r-md: 14px;
-  --sc-r-lg: 22px;
+  /* Radius scale (Hallmark Cobalt 6px/8px precision) */
+  --sc-r-sm: 6px;
+  --sc-r-md: 8px;
+  --sc-r-lg: 12px;
 
-  /* Atmospheric shadows & luminance lip */
+  /* Atmospheric neutral shadows & keycap bevels */
   --sc-shadow-color: 220 30% 8%;
-  --sc-e1: 0 1px 2px hsl(var(--sc-shadow-color) / 0.05),
-           0 6px 16px -4px hsl(var(--sc-shadow-color) / 0.06);
-  --sc-e2: 0 2px 6px hsl(var(--sc-shadow-color) / 0.06),
-           0 16px 36px -10px hsl(var(--sc-shadow-color) / 0.09);
-  --sc-e3: 0 8px 20px hsl(var(--sc-shadow-color) / 0.08),
-           0 28px 60px -14px hsl(var(--sc-shadow-color) / 0.14);
-  --sc-edge: inset 0 1px 0 color-mix(in oklab, #ffffff 80%, transparent);
+  --sc-e1: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --sc-e2: 0 2px 6px rgba(15, 23, 42, 0.05), 0 12px 28px -8px rgba(15, 23, 42, 0.07);
+  --sc-e3: 0 8px 20px rgba(15, 23, 42, 0.07), 0 24px 48px -12px rgba(15, 23, 42, 0.12);
+  --sc-edge: inset 0 1px 0 rgba(255, 255, 255, 0.85);
 
-  /* Motion easings */
-  --sc-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --sc-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --sc-d-fast: 160ms;
-  --sc-d-base: 240ms;
+  /* High-velocity spring easing & snappy timing */
+  --sc-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --sc-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --sc-d-instant: 60ms;
+  --sc-d-fast: 90ms;
+  --sc-d-base: 150ms;
 }
 
 .dark {
   color-scheme: dark;
-  --bg-background: #090b10;
-  --bg-foreground: #f3f5f9;
-  --bg-card: #0e121b;
-  --bg-card-foreground: #f3f5f9;
-  --bg-popover: #0f141e;
-  --bg-popover-foreground: #f3f5f9;
-  --bg-muted: #151a27;
-  --bg-muted-foreground: #b8c4d6;
-  --bg-accent: #182238;
-  --bg-accent-foreground: #f3f5f9;
-  --bg-border: rgba(243, 245, 249, 0.12);
-  --bg-input: rgba(243, 245, 249, 0.07);
-  --bg-primary: #38bdf8;
-  --bg-primary-foreground: #071019;
+  /* Unslop Graphite & Hallmark Cobalt Dark Ramp */
+  --bg-background: #0f1014;
+  --bg-foreground: #ededf0;
+  --bg-card: #15171c;
+  --bg-card-foreground: #ededf0;
+  --bg-popover: #181a20;
+  --bg-popover-foreground: #ededf0;
+  --bg-muted: #1e2028;
+  --bg-muted-foreground: #9ea4b0;
+  --bg-accent: #1d283a;
+  --bg-accent-foreground: #ededf0;
+  --bg-border: rgba(237, 237, 240, 0.09);
+  --bg-input: rgba(237, 237, 240, 0.06);
+  --bg-primary: #3b82f6;
+  --bg-primary-foreground: #ffffff;
 
-  /* Studio roles (dark obsidian ground) */
-  --sc-canvas: #090b10;
-  --sc-surface: #0f141e;
-  --sc-surface-elevated: #141a27;
-  --sc-surface-soft: rgba(243, 245, 249, 0.06);
-  --sc-surface-hover: rgba(243, 245, 249, 0.11);
-  --sc-glass-bg: rgba(13, 18, 28, 0.97);
-  --sc-glass-ring: rgba(243, 245, 249, 0.14);
-  --sc-ink: #f3f5f9;
-  --sc-ink-soft: #b8c4d6;
-  --sc-accent: #38bdf8;
-  --sc-accent-ink: #071019;
-  --sc-hairline: color-mix(in oklab, var(--sc-ink) 12%, transparent);
-  --sc-hairline-strong: color-mix(in oklab, var(--sc-ink) 22%, transparent);
+  --sc-canvas: #0f1014;
+  --sc-surface: #15171c;
+  --sc-surface-elevated: #1c1f26;
+  --sc-surface-soft: rgba(237, 237, 240, 0.055);
+  --sc-surface-hover: rgba(237, 237, 240, 0.095);
+  --sc-glass-bg: rgba(21, 23, 28, 0.96);
+  --sc-glass-ring: rgba(237, 237, 240, 0.11);
+  --sc-ink: #ededf0;
+  --sc-ink-soft: #9ea4b0;
+  --sc-accent: #3b82f6;
+  --sc-accent-ink: #ffffff;
+  --sc-accent-edge: #1d4ed8;
+  --sc-key-face: #1e2028;
+  --sc-key-edge: #090a0d;
+  --sc-hairline: rgba(237, 237, 240, 0.09);
+  --sc-hairline-strong: rgba(237, 237, 240, 0.19);
+
+  /* @lucasmarkes/hairline official 6 CSS custom properties (dark) */
+  --hairline-plate: #12141a;
+  --hairline-hi: #60a5fa;
+  --hairline-edge: #e4e4e7;
+  --hairline-mid: #71717a;
+  --hairline-lo: #27272a;
+  --hairline-ink: #fafafa;
 
   --sc-shadow-color: 220 45% 2%;
-  --sc-e1: 0 1px 2px hsl(var(--sc-shadow-color) / 0.34),
-           0 6px 18px -4px hsl(var(--sc-shadow-color) / 0.28);
-  --sc-e2: 0 2px 6px hsl(var(--sc-shadow-color) / 0.3),
-           0 18px 42px -10px hsl(var(--sc-shadow-color) / 0.45);
-  --sc-e3: 0 8px 20px hsl(var(--sc-shadow-color) / 0.35),
-           0 32px 68px -12px hsl(var(--sc-shadow-color) / 0.6);
-  --sc-edge: inset 0 1px 0 color-mix(in oklab, var(--sc-ink) 10%, transparent);
+  --sc-e1: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --sc-e2: 0 2px 6px rgba(0, 0, 0, 0.35), 0 16px 36px -10px rgba(0, 0, 0, 0.45);
+  --sc-e3: 0 8px 20px rgba(0, 0, 0, 0.4), 0 28px 60px -12px rgba(0, 0, 0, 0.6);
+  --sc-edge: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .sc-ground-dark {
   color-scheme: dark;
-  --bg-background: #090b10;
-  --bg-foreground: #f3f5f9;
-  --bg-card: #0e121b;
-  --bg-card-foreground: #f3f5f9;
-  --bg-popover: #0f141e;
-  --bg-popover-foreground: #f3f5f9;
-  --bg-muted: #151a27;
-  --bg-muted-foreground: #b8c4d6;
-  --bg-accent: #182238;
-  --bg-accent-foreground: #f3f5f9;
-  --bg-border: rgba(243, 245, 249, 0.12);
-  --bg-input: rgba(243, 245, 249, 0.07);
-  --bg-primary: #38bdf8;
-  --bg-primary-foreground: #071019;
+  --bg-background: #0f1014;
+  --bg-foreground: #ededf0;
+  --bg-card: #15171c;
+  --bg-card-foreground: #ededf0;
+  --bg-popover: #181a20;
+  --bg-popover-foreground: #ededf0;
+  --bg-muted: #1e2028;
+  --bg-muted-foreground: #9ea4b0;
+  --bg-accent: #1d283a;
+  --bg-accent-foreground: #ededf0;
+  --bg-border: rgba(237, 237, 240, 0.09);
+  --bg-input: rgba(237, 237, 240, 0.06);
+  --bg-primary: #3b82f6;
+  --bg-primary-foreground: #ffffff;
 
-  --sc-canvas: #090b10;
-  --sc-surface: #0f141e;
-  --sc-surface-elevated: #141a27;
-  --sc-surface-soft: rgba(243, 245, 249, 0.06);
-  --sc-surface-hover: rgba(243, 245, 249, 0.11);
-  --sc-glass-bg: rgba(13, 18, 28, 0.97);
-  --sc-glass-ring: rgba(243, 245, 249, 0.14);
-  --sc-ink: #f3f5f9;
-  --sc-ink-soft: #b8c4d6;
-  --sc-accent: #38bdf8;
-  --sc-accent-ink: #071019;
-  --sc-hairline: color-mix(in oklab, #f3f5f9 12%, transparent);
-  --sc-hairline-strong: color-mix(in oklab, #f3f5f9 22%, transparent);
-  --sc-edge: inset 0 1px 0 color-mix(in oklab, #f3f5f9 10%, transparent);
+  --sc-canvas: #0f1014;
+  --sc-surface: #15171c;
+  --sc-surface-elevated: #1c1f26;
+  --sc-surface-soft: rgba(237, 237, 240, 0.055);
+  --sc-surface-hover: rgba(237, 237, 240, 0.095);
+  --sc-glass-bg: rgba(21, 23, 28, 0.96);
+  --sc-glass-ring: rgba(237, 237, 240, 0.11);
+  --sc-ink: #ededf0;
+  --sc-ink-soft: #9ea4b0;
+  --sc-accent: #3b82f6;
+  --sc-accent-ink: #ffffff;
+  --sc-accent-edge: #1d4ed8;
+  --sc-key-face: #1e2028;
+  --sc-key-edge: #090a0d;
+  --sc-hairline: rgba(237, 237, 240, 0.09);
+  --sc-hairline-strong: rgba(237, 237, 240, 0.19);
+  --sc-edge: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+  --hairline-plate: #12141a;
+  --hairline-hi: #60a5fa;
+  --hairline-edge: #e4e4e7;
+  --hairline-mid: #71717a;
+  --hairline-lo: #27272a;
+  --hairline-ink: #fafafa;
+
   background-color: var(--sc-canvas);
   color: var(--sc-ink);
 }
 
 .sc-ground-light {
   color-scheme: light;
-  --bg-background: #f7f6f2;
-  --bg-foreground: #14171f;
+  --bg-background: #f5f7fa;
+  --bg-foreground: #0f172a;
   --bg-card: #ffffff;
-  --bg-card-foreground: #14171f;
+  --bg-card-foreground: #0f172a;
   --bg-popover: #ffffff;
-  --bg-popover-foreground: #14171f;
-  --bg-muted: #efede8;
-  --bg-muted-foreground: #434c5c;
+  --bg-popover-foreground: #0f172a;
+  --bg-muted: #eaeff6;
+  --bg-muted-foreground: #475569;
   --bg-accent: #dbeafe;
-  --bg-accent-foreground: #14171f;
-  --bg-border: rgba(20, 23, 31, 0.11);
-  --bg-input: rgba(20, 23, 31, 0.06);
-  --bg-primary: #1d4ed8;
+  --bg-accent-foreground: #0f172a;
+  --bg-border: rgba(15, 23, 42, 0.11);
+  --bg-input: rgba(15, 23, 42, 0.055);
+  --bg-primary: #2563eb;
   --bg-primary-foreground: #ffffff;
 
-  --sc-canvas: #f7f6f2;
+  --sc-canvas: #f5f7fa;
   --sc-surface: #ffffff;
-  --sc-surface-elevated: #fbfaf7;
-  --sc-surface-soft: rgba(20, 23, 31, 0.045);
-  --sc-surface-hover: rgba(20, 23, 31, 0.08);
-  --sc-glass-bg: rgba(255, 255, 255, 0.97);
-  --sc-glass-ring: rgba(20, 23, 31, 0.12);
-  --sc-ink: #14171f;
-  --sc-ink-soft: #434c5c;
-  --sc-accent: #1d4ed8;
+  --sc-surface-elevated: #f8fafc;
+  --sc-surface-soft: rgba(15, 23, 42, 0.045);
+  --sc-surface-hover: rgba(15, 23, 42, 0.08);
+  --sc-glass-bg: rgba(255, 255, 255, 0.96);
+  --sc-glass-ring: rgba(15, 23, 42, 0.12);
+  --sc-ink: #0f172a;
+  --sc-ink-soft: #475569;
+  --sc-accent: #2563eb;
   --sc-accent-ink: #ffffff;
-  --sc-hairline: color-mix(in oklab, #14171f 11%, transparent);
-  --sc-hairline-strong: color-mix(in oklab, #14171f 20%, transparent);
-  --sc-edge: inset 0 1px 0 color-mix(in oklab, #ffffff 80%, transparent);
+  --sc-accent-edge: #1e40af;
+  --sc-key-face: #ffffff;
+  --sc-key-edge: #cbd5e1;
+  --sc-hairline: rgba(15, 23, 42, 0.11);
+  --sc-hairline-strong: rgba(15, 23, 42, 0.22);
+  --sc-edge: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  --hairline-plate: #f8fafc;
+  --hairline-hi: #2563eb;
+  --hairline-edge: #0f172a;
+  --hairline-mid: #475569;
+  --hairline-lo: #cbd5e1;
+  --hairline-ink: #0f172a;
+
   background-color: var(--sc-canvas);
   color: var(--sc-ink);
 }
@@ -258,11 +302,17 @@
     overflow-x: clip;
   }
 
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: var(--sc-track-tight);
+    font-variant-numeric: tabular-nums;
+  }
+
   /* Dark-mode optical compensation */
   .dark body,
   .sc-ground-dark {
-    letter-spacing: 0.004em;
-    line-height: 1.65;
+    letter-spacing: 0.003em;
+    line-height: 1.62;
   }
 
   select {
@@ -279,7 +329,7 @@
   input::placeholder,
   textarea::placeholder {
     color: var(--sc-ink-soft);
-    opacity: 0.88;
+    opacity: 0.85;
   }
 
   button:focus-visible,
@@ -295,18 +345,16 @@
 .sc-display {
   font-family: var(--sc-font-display);
   font-size: var(--sc-t-3xl);
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-  word-spacing: 0.03em;
+  line-height: 1.04;
+  letter-spacing: -0.028em;
   text-wrap: balance;
 }
 
 .sc-h2 {
   font-family: var(--sc-font-display);
   font-size: var(--sc-t-2xl);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  word-spacing: 0.02em;
+  line-height: 1.12;
+  letter-spacing: -0.022em;
   text-wrap: balance;
 }
 
@@ -319,23 +367,31 @@
 .sc-surface-card {
   background-color: var(--sc-surface);
   color: var(--sc-ink);
-  box-shadow: var(--sc-edge), var(--sc-e2), 0 0 0 1px var(--sc-hairline);
+  box-shadow: 0 0 0 1px var(--sc-hairline), var(--sc-e1);
 }
 
 .studio-glass {
   background-color: var(--sc-glass-bg);
   color: var(--sc-ink);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  box-shadow: var(--sc-edge), var(--sc-e2), 0 0 0 1px var(--sc-glass-ring);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 0 0 1px var(--sc-glass-ring), var(--sc-e2);
+}
+
+/* Hallmark Cobalt cut-corner panel (.sc-cut-panel) */
+.sc-cut-panel {
+  background-color: var(--sc-surface);
+  color: var(--sc-ink);
+  border: 1px solid var(--sc-hairline);
+  border-radius: 10px 3px 10px 3px;
 }
 
 .studio-input {
   background-color: var(--sc-surface-soft);
   color: var(--sc-ink);
-  border-radius: 0.5rem;
+  border-radius: 6px 3px 6px 3px;
   box-shadow: inset 0 0 0 1px var(--sc-hairline);
-  transition: background-color 140ms ease, box-shadow 140ms ease;
+  transition: background-color 90ms var(--sc-ease-out), box-shadow 90ms var(--sc-ease-out);
 }
 
 .studio-input:hover {
@@ -350,10 +406,12 @@
 }
 
 /* ============================================================================
-   UNIFIED STUDIO CONTROL SYSTEM (Precision 8px / 6px Geometry, Zero Pill Chaos)
+   HALLMARK COBALT × ASTRYX × 21ST.DEV TACTILE KEYCAP CONTROL SYSTEM
+   ----------------------------------------------------------------------------
+   Physical 2px bottom keycap edge, crisp 1px rule hairlines, sunken option trays.
    ========================================================================== */
 .sc-toolbar {
-  min-height: 3rem;
+  min-height: 3.25rem;
   padding: 0.375rem 1rem;
   display: flex;
   flex-wrap: wrap;
@@ -361,24 +419,20 @@
   justify-content: space-between;
   gap: 0.5rem;
   border-bottom: 1px solid var(--sc-hairline);
-  background-color: color-mix(in oklab, var(--sc-surface) 88%, transparent);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background-color: var(--sc-surface);
   flex-shrink: 0;
 }
 
 .sc-subtoolbar {
   min-height: 2.5rem;
-  padding: 0.375rem 1rem;
+  padding: 0.25rem 1rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
   border-bottom: 1px solid var(--sc-hairline);
-  background-color: color-mix(in oklab, var(--sc-surface) 62%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background-color: var(--sc-surface-elevated);
   flex-shrink: 0;
 }
 
@@ -387,11 +441,11 @@
   height: 2rem;
   align-items: center;
   gap: 0.375rem;
-  border-radius: 0.5rem;
+  border-radius: 6px;
   background-color: var(--sc-surface-soft);
   box-shadow: inset 0 0 0 1px var(--sc-hairline);
   padding: 0 0.625rem;
-  transition: background-color 140ms ease, box-shadow 140ms ease;
+  transition: background-color 90ms var(--sc-ease-out), box-shadow 90ms var(--sc-ease-out);
 }
 
 .sc-control-group:hover {
@@ -399,13 +453,14 @@
   box-shadow: inset 0 0 0 1px var(--sc-hairline-strong);
 }
 
+/* Hallmark Cobalt Sunken Keycap Tray */
 .sc-segmented {
   display: inline-flex;
   height: 2rem;
   align-items: center;
-  border-radius: 0.5rem;
+  border-radius: 6px;
   background-color: var(--sc-surface-soft);
-  box-shadow: inset 0 0 0 1px var(--sc-hairline);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08), inset 0 0 0 1px var(--sc-hairline);
   padding: 0.125rem;
   font-size: 0.75rem;
   flex-shrink: 0;
@@ -415,9 +470,9 @@
   display: inline-flex;
   height: 1.75rem;
   align-items: center;
-  border-radius: 0.375rem;
+  border-radius: 5px;
   background-color: var(--sc-surface-soft);
-  box-shadow: inset 0 0 0 1px var(--sc-hairline);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08), inset 0 0 0 1px var(--sc-hairline);
   padding: 0.125rem;
   font-size: 0.6875rem;
   flex-shrink: 0;
@@ -429,7 +484,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
-  border-radius: 0.375rem;
+  border-radius: 4px;
   padding: 0 0.625rem;
   font-size: 0.6875rem;
   font-weight: 500;
@@ -437,36 +492,48 @@
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+  transition: background-color 90ms var(--sc-ease-out), color 90ms var(--sc-ease-out), box-shadow 90ms var(--sc-ease-out);
 }
 
 .sc-segmented-btn:hover {
   color: var(--sc-ink);
-  background-color: color-mix(in oklab, var(--sc-surface) 55%, transparent);
+  background-color: color-mix(in oklab, var(--sc-surface) 60%, transparent);
 }
 
 .sc-segmented-btn[data-active="true"] {
   background-color: var(--bg-primary);
   color: var(--bg-primary-foreground);
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 1px 0 0 var(--sc-accent-edge), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
+/* Hallmark Cobalt Physical Keycap Button */
 .sc-btn {
   display: inline-flex;
   height: 2rem;
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
-  border-radius: 0.5rem;
+  border-radius: 6px;
   padding: 0 0.75rem;
+  font-family: var(--sc-font-display);
   font-size: 0.75rem;
   font-weight: 500;
+  letter-spacing: -0.01em;
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
   user-select: none;
-  transition: background-color 140ms ease, box-shadow 140ms ease, color 140ms ease, opacity 140ms ease;
+  transition: transform 90ms var(--sc-ease-out), background-color 90ms var(--sc-ease-out), box-shadow 90ms var(--sc-ease-out), color 90ms var(--sc-ease-out), opacity 90ms var(--sc-ease-out);
+}
+
+.sc-btn:hover:not(:disabled) {
+  transform: translateY(-0.5px);
+}
+
+.sc-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+  transition-duration: 40ms;
 }
 
 .sc-btn:disabled {
@@ -476,7 +543,7 @@
 
 .sc-btn-sm {
   height: 1.75rem;
-  border-radius: 0.375rem;
+  border-radius: 5px;
   padding: 0 0.625rem;
   font-size: 0.6875rem;
 }
@@ -485,54 +552,65 @@
   height: 2rem;
   width: 2rem;
   padding: 0;
-  border-radius: 0.5rem;
+  border-radius: 6px;
 }
 
 .sc-btn-icon-sm {
   height: 1.75rem;
   width: 1.75rem;
   padding: 0;
-  border-radius: 0.375rem;
+  border-radius: 5px;
 }
 
 .sc-btn-primary {
   background-color: var(--bg-primary);
   color: var(--bg-primary-foreground);
   font-weight: 600;
-  box-shadow: 0 2px 10px -2px rgba(29, 78, 216, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 2px 0 0 var(--sc-accent-edge),
+    0 3px 6px -2px rgba(15, 23, 42, 0.22);
 }
 
-.sc-btn-primary:hover {
-  opacity: 0.92;
+.sc-btn-primary:hover:not(:disabled) {
+  opacity: 0.96;
 }
 
 .sc-btn-secondary {
-  background-color: var(--sc-surface-soft);
+  background-color: var(--sc-key-face);
   color: var(--sc-ink);
-  box-shadow: inset 0 0 0 1px var(--sc-hairline);
+  box-shadow:
+    inset 0 0 0 1px var(--sc-hairline-strong),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 2px 0 0 var(--sc-key-edge);
 }
 
-.sc-btn-secondary:hover {
-  background-color: var(--sc-surface-hover);
-  box-shadow: inset 0 0 0 1px var(--sc-hairline-strong);
+.sc-btn-secondary:hover:not(:disabled) {
+  background-color: var(--sc-surface-elevated);
+  box-shadow:
+    inset 0 0 0 1px var(--sc-ink-soft),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 2px 0 0 var(--sc-key-edge);
 }
 
 .sc-btn-accent {
-  background-color: color-mix(in oklab, var(--sc-accent) 13%, transparent);
+  background-color: color-mix(in oklab, var(--sc-accent) 10%, var(--sc-surface));
   color: var(--sc-accent);
   font-weight: 600;
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--sc-accent) 26%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--sc-accent) 32%, transparent),
+    0 2px 0 0 color-mix(in oklab, var(--sc-accent) 24%, transparent);
 }
 
-.sc-btn-accent:hover {
-  background-color: color-mix(in oklab, var(--sc-accent) 20%, transparent);
+.sc-btn-accent:hover:not(:disabled) {
+  background-color: color-mix(in oklab, var(--sc-accent) 16%, var(--sc-surface));
 }
 
 .sc-btn-emerald {
-  background-color: rgba(16, 185, 129, 0.13);
+  background-color: rgba(16, 185, 129, 0.1);
   color: #047857;
   font-weight: 600;
-  box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.3), 0 2px 0 0 rgba(16, 185, 129, 0.2);
 }
 
 .dark .sc-btn-emerald,
@@ -540,15 +618,15 @@
   color: #6ee7b7;
 }
 
-.sc-btn-emerald:hover {
-  background-color: rgba(16, 185, 129, 0.21);
+.sc-btn-emerald:hover:not(:disabled) {
+  background-color: rgba(16, 185, 129, 0.16);
 }
 
 .sc-btn-amber {
-  background-color: rgba(245, 158, 11, 0.13);
+  background-color: rgba(245, 158, 11, 0.1);
   color: #b45309;
   font-weight: 600;
-  box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.3), 0 2px 0 0 rgba(245, 158, 11, 0.2);
 }
 
 .dark .sc-btn-amber,
@@ -556,15 +634,15 @@
   color: #fcd34d;
 }
 
-.sc-btn-amber:hover {
-  background-color: rgba(245, 158, 11, 0.21);
+.sc-btn-amber:hover:not(:disabled) {
+  background-color: rgba(245, 158, 11, 0.16);
 }
 
 .sc-btn-danger {
-  background-color: rgba(244, 63, 94, 0.11);
+  background-color: rgba(244, 63, 94, 0.1);
   color: #be123c;
   font-weight: 600;
-  box-shadow: inset 0 0 0 1px rgba(244, 63, 94, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(244, 63, 94, 0.3), 0 2px 0 0 rgba(244, 63, 94, 0.2);
 }
 
 .dark .sc-btn-danger,
@@ -572,8 +650,8 @@
   color: #fda4af;
 }
 
-.sc-btn-danger:hover {
-  background-color: rgba(244, 63, 94, 0.19);
+.sc-btn-danger:hover:not(:disabled) {
+  background-color: rgba(244, 63, 94, 0.16);
 }
 
 .sc-btn-ghost {
@@ -581,37 +659,86 @@
   color: var(--sc-ink-soft);
 }
 
-.sc-btn-ghost:hover {
+.sc-btn-ghost:hover:not(:disabled) {
   background-color: var(--sc-surface-soft);
   color: var(--sc-ink);
 }
 
+/* Hallmark Cobalt: Status is crisp text or keycap tag, never a garish candy capsule */
 .sc-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  border-radius: 0.375rem;
-  padding: 0.125rem 0.5rem;
+  border-radius: 4px;
+  padding: 0.125rem 0.4375rem;
   font-family: var(--sc-font-mono);
   font-size: 0.6875rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px var(--sc-hairline);
+}
+
+.sc-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.35rem;
+  border-radius: 4px;
+  font-family: var(--sc-font-mono);
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--sc-ink);
+  background-color: var(--sc-key-face);
+  box-shadow: inset 0 0 0 1px var(--sc-hairline-strong), 0 1.5px 0 0 var(--sc-key-edge);
 }
 
 .sc-table-head {
   border-bottom: 1px solid var(--sc-hairline);
-  background-color: color-mix(in oklab, var(--sc-surface-soft) 60%, transparent);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  background-color: var(--sc-surface-elevated);
+  font-family: var(--sc-font-display);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.005em;
   color: var(--sc-ink-soft);
 }
 
 .sc-hairline-border {
   border-color: var(--sc-hairline);
+}
+
+/* Hairline precision drafting plane (replaces blurry neon AI blobs) */
+.sc-hairline-grid {
+  background-image:
+    linear-gradient(to right, var(--sc-hairline) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--sc-hairline) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.sc-hairline-interactive {
+  box-shadow: inset 0 0 0 1px var(--sc-hairline);
+  transition: box-shadow 90ms var(--sc-ease-out), background-color 90ms var(--sc-ease-out);
+}
+
+.sc-hairline-interactive:hover {
+  box-shadow: inset 0 0 0 1px var(--sc-hairline-strong);
+  background-color: var(--sc-surface-soft);
+}
+
+/* Instant-tactile GPU acceleration and list virtualization */
+.sc-gpu-layer {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.sc-content-lazy {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 44px;
 }
 
 .tabular-nums,

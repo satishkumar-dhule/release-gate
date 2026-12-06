@@ -845,6 +845,126 @@ export class OrgNamespaceManager {
     }
     return null;
   }
+
+  public purgeOrgRunsByAdmin(orgId: string): OrgIndependentNamespaceRecord {
+    const ns = this.ensureOrgNamespace({ orgId });
+    ns.runs = [];
+    ns.updatedAt = new Date().toISOString();
+    this.saveNamespaceToDisk(ns);
+    return ns;
+  }
+
+  public resetOrgWorkspaceToFactoryByAdmin(orgId: string): OrgIndependentNamespaceRecord {
+    const existing = this.findOrgNamespace(orgId);
+    const planTier = existing?.planTier || 'ENTERPRISE';
+    const orgSlug = existing?.orgSlug || orgId;
+    const orgName = existing?.orgName || orgId;
+    this.namespaces.delete(existing?.orgId || orgId);
+    const fresh = this.ensureOrgNamespace({
+      orgId: existing?.orgId || orgId,
+      orgSlug,
+      orgName,
+      planTier,
+    });
+    fresh.usage.runsUsedToday = 0;
+    fresh.usage.aiEvaluationsUsedMonth = 0;
+    fresh.usage.blockedActionsCount = 0;
+    fresh.runs = [];
+    fresh.updatedAt = new Date().toISOString();
+    this.saveNamespaceToDisk(fresh);
+    return fresh;
+  }
+
+  public cloneOrgNamespaceByAdmin(params: {
+    sourceOrgId: string;
+    targetOrgId: string;
+    targetOrgSlug: string;
+    targetOrgName: string;
+    targetPlanTier: SaaSPlanTier;
+    includeRuns?: boolean;
+  }): OrgIndependentNamespaceRecord {
+    const sourceNs = this.ensureOrgNamespace({ orgId: params.sourceOrgId });
+    const maxProps = ORG_TIER_CAPACITY_LIMITS[params.targetPlanTier].maxProperties;
+    const clonedProperties = (sourceNs.properties || [])
+      .slice(0, maxProps)
+      .map((p) => ({ ...p }));
+    const allowedIds = new Set(clonedProperties.map((p) => p.id));
+
+    const clonedSuites: Record<string, typeof sourceNs.suitesByAppId[string]> = {};
+    for (const [appId, suite] of Object.entries(sourceNs.suitesByAppId || {})) {
+      if (allowedIds.has(appId) && Array.isArray(suite)) {
+        clonedSuites[appId] = suite.map((t) => ({ ...t }));
+      }
+    }
+
+    const clonedFolders: Record<string, typeof sourceNs.foldersByAppId[string]> = {};
+    for (const [appId, folders] of Object.entries(sourceNs.foldersByAppId || {})) {
+      if (allowedIds.has(appId) && Array.isArray(folders)) {
+        clonedFolders[appId] = folders.map((f) => ({ ...f }));
+      }
+    }
+
+    const clonedWaivers = {
+      acceptedRules: (sourceNs.waivers?.acceptedRules || []).map((r) => ({ ...r })),
+      acceptedCookies: [...(sourceNs.waivers?.acceptedCookies || [])],
+      acceptedVisualTests: [...(sourceNs.waivers?.acceptedVisualTests || [])],
+      acceptedVisualParams: { ...(sourceNs.waivers?.acceptedVisualParams || {}) },
+    };
+
+    const clonedRuns = params.includeRuns
+      ? (sourceNs.runs || [])
+          .filter((r) => allowedIds.has(r.appId))
+          .slice(0, 25)
+          .map((r) => ({ ...r }))
+      : [];
+
+    const targetNs = this.ensureOrgNamespace({
+      orgId: params.targetOrgId,
+      orgSlug: params.targetOrgSlug,
+      orgName: params.targetOrgName,
+      planTier: params.targetPlanTier,
+      initialProperties: clonedProperties,
+      initialSuitesByAppId: clonedSuites,
+      initialFoldersByAppId: clonedFolders,
+      initialRuns: clonedRuns,
+      initialRules: clonedWaivers.acceptedRules,
+    });
+
+    const saved = this.saveOrgWorkspaceState({
+      orgId: targetNs.orgId,
+      properties: clonedProperties,
+      suitesByAppId: clonedSuites,
+      replaceSuites: true,
+      foldersByAppId: clonedFolders,
+      runs: clonedRuns,
+      waivers: clonedWaivers,
+      initialized: true,
+    });
+    saved.usage.runsUsedToday = 0;
+    saved.usage.aiEvaluationsUsedMonth = 0;
+    saved.usage.blockedActionsCount = 0;
+    this.saveNamespaceToDisk(saved);
+    return saved;
+  }
+
+  public factoryResetAllNamespacesByAdmin(): number {
+    const existingSpecs = Array.from(this.namespaces.values()).map((ns) => ({
+      orgId: ns.orgId,
+      orgSlug: ns.orgSlug,
+      orgName: ns.orgName,
+      planTier: ns.planTier,
+    }));
+    this.namespaces.clear();
+    for (const spec of existingSpecs) {
+      const fresh = this.ensureOrgNamespace(spec);
+      fresh.usage.runsUsedToday = 0;
+      fresh.usage.aiEvaluationsUsedMonth = 0;
+      fresh.usage.blockedActionsCount = 0;
+      fresh.runs = [];
+      this.saveNamespaceToDisk(fresh);
+    }
+    return this.namespaces.size;
+  }
 }
 
 export const defaultOrgNamespaceManager = new OrgNamespaceManager();

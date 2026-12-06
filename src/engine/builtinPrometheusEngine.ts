@@ -131,8 +131,8 @@ export interface BuiltinPrometheusConfig {
 export const DEFAULT_PROMETHEUS_CONFIG: BuiltinPrometheusConfig = {
   scrapeIntervalMs: Number(process.env.PROMETHEUS_SCRAPE_INTERVAL_MS || 15000),
   scrapeTimeoutMs: Number(process.env.PROMETHEUS_SCRAPE_TIMEOUT_MS || 5000),
-  retentionSeconds: Number(process.env.PROMETHEUS_RETENTION_SECONDS || 86400), // 24h
-  maxPointsPerSeries: Number(process.env.PROMETHEUS_MAX_POINTS_PER_SERIES || 720),
+  retentionSeconds: Number(process.env.PROMETHEUS_RETENTION_SECONDS || 3600), // 1h
+  maxPointsPerSeries: Number(process.env.PROMETHEUS_MAX_POINTS_PER_SERIES || 48),
   exporterUrl: `http://127.0.0.1:${Number(process.env.METRICS_EXPORTER_PORT || 9464)}/metrics`,
 };
 
@@ -1481,11 +1481,20 @@ export class BuiltinPrometheusCollector {
     if (!this.config.storagePath) return;
     try {
       if (!fs.existsSync(this.config.storagePath)) return;
+      const stat = fs.statSync(this.config.storagePath);
+      if (stat.size > 2 * 1024 * 1024) {
+        // Rotate oversized legacy TSDB file so startup never blocks on multi-MB JSON parse
+        fs.unlinkSync(this.config.storagePath);
+        return;
+      }
       const raw = JSON.parse(fs.readFileSync(this.config.storagePath, 'utf-8'));
       if (Array.isArray(raw?.series)) {
         for (const s of raw.series as TSDBTimeSeries[]) {
           if (s?.fingerprint && s?.metricName && Array.isArray(s.points)) {
-            this.seriesMap.set(s.fingerprint, s);
+            this.seriesMap.set(s.fingerprint, {
+              ...s,
+              points: s.points.slice(-this.config.maxPointsPerSeries),
+            });
           }
         }
       }

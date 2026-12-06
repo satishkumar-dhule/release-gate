@@ -5,7 +5,6 @@ import {
   ArrowRight,
   BookOpen,
   Captions,
-  CheckCircle2,
   LayoutGrid,
   Pause,
   Play,
@@ -22,6 +21,16 @@ import {
   resolveSlideStepIndex,
 } from '../engine/aboutSlidesModel';
 import { InspectorDimensionTab, WorkbenchViewMode } from '../engine/workbenchModel';
+import {
+  HairlineExploded,
+  HairlineInteractiveStage,
+  HairlinePatch,
+  HairlineRouter,
+  HairlineSieve,
+  HairlineTerminal,
+  HairlineVault,
+  type HairlineFigureId,
+} from './ui/HairlineFigures';
 
 export interface AboutSlidesViewProps {
   activeAppId: string;
@@ -74,14 +83,34 @@ function stopNarration() {
   }
 }
 
+function defaultFigureKeyForSlide(slideId: string): HairlineFigureId {
+  switch (slideId) {
+    case 'slide-what-it-does':
+      return 'router';
+    case 'slide-when-to-use':
+      return 'relay';
+    case 'slide-how-it-works':
+      return 'exploded';
+    case 'slide-compare-vs-single':
+      return 'sieve';
+    case 'slide-cost-and-waivers':
+      return 'vault';
+    case 'slide-automation-mcp':
+      return 'terminal';
+    default:
+      return 'router';
+  }
+}
+
 /**
- * Clean, minimal 3-step animated visual card.
- * Shows only the current step in large, legible typography without tiny cluttered panels.
+ * Hallmark Cobalt + @lucasmarkes/hairline Interactive Visual Stage.
+ * Renders the genuine 5:4 isometric pointer-reactive Hairline figures alongside a 3-step ruled ledger.
  */
 const SimpleVisualWalkthrough: React.FC<{
   video: AppWalkthroughVideo;
   stepIndex: number;
-}> = ({ video, stepIndex }) => {
+  slideId: string;
+}> = ({ video, stepIndex, slideId }) => {
   const activeChapter = video.chapters[stepIndex] || video.chapters[0];
 
   const cardsByVideo: Record<
@@ -155,72 +184,95 @@ const SimpleVisualWalkthrough: React.FC<{
   return (
     <div
       data-testid="simple-visual-stage"
-      className="relative w-full aspect-[16/9] bg-[#090b10] text-slate-100 p-6 sm:p-7 flex flex-col justify-between select-none overflow-hidden"
+      className="relative w-full bg-[var(--sc-surface)] text-foreground flex flex-col justify-between select-none overflow-hidden"
     >
-      {/* Subtle ambient glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 h-56 w-[420px] -translate-x-1/2 rounded-full bg-blue-500/10 blur-3xl"
-      />
-
       {/* Top Minimal Step Header */}
-      <div className="relative flex items-center justify-between border-b border-white/10 pb-3.5">
-        <div className="flex items-center gap-2.5">
-          <span className="sc-badge bg-sky-500/15 px-2.5 text-sky-300 ring-1 ring-sky-400/30">
-            {activeChapter.timeLabel} of 3
+      <div className="relative flex items-center justify-between border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/55 px-4 py-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
+            [{activeChapter.timeLabel} / 03]
           </span>
-          <span className="font-display text-sm font-semibold text-white">
+          <span className="font-display text-xs font-bold text-foreground truncate">
             {activeChapter.title}
           </span>
         </div>
-        <span className="font-mono text-[11px] text-slate-300">
+        <span className="font-mono text-[11px] text-muted-foreground shrink-0">
           {video.title}
         </span>
       </div>
 
-      {/* Center Editorial 3-Step Visual */}
-      <div className="relative my-auto py-3">
-        <div className="grid grid-cols-3 gap-3.5">
-          {cards.map((card) => {
-            const active = stepIndex === card.step;
-            return (
-              <motion.div
-                key={card.badge}
-                animate={{
-                  scale: active ? 1.02 : 1,
-                  opacity: active ? 1 : 0.86,
-                }}
-                transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                className={`rounded-xl p-4 sm:p-5 transition-colors ${
-                  active
-                    ? 'bg-white/[0.09] ring-1 ring-sky-400/55 text-white shadow-[0_14px_30px_-14px_rgba(56,189,248,0.4)]'
-                    : 'bg-white/[0.045] ring-1 ring-white/[0.08] text-slate-200'
-                }`}
-              >
-                <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-sky-300">
-                  {card.badge}
+      {/* Center @lucasmarkes/hairline Interactive Diagram + Editorial 3-Step Ruled Ledger */}
+      <div className="relative grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-[var(--sc-hairline)] items-stretch">
+        <div className="xl:col-span-7 p-3 bg-[var(--sc-surface)]">
+          <HairlineInteractiveStage
+            key={slideId}
+            defaultFigure={defaultFigureKeyForSlide(slideId)}
+          />
+        </div>
+
+        <div className="xl:col-span-5 flex flex-col justify-between divide-y divide-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/25">
+          <div className="divide-y divide-[var(--sc-hairline)]">
+            {cards.map((card) => {
+              const active = stepIndex === card.step;
+              return (
+                <div
+                  key={card.badge}
+                  className={`px-3.5 py-2.5 transition-colors ${
+                    active
+                      ? 'bg-[var(--sc-accent)]/[0.06] border-l-2 border-l-primary'
+                      : 'text-muted-foreground'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] font-bold text-primary">
+                      {card.badge}
+                    </span>
+                    {active && (
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+                        ACTIVE
+                      </span>
+                    )}
+                  </div>
+                  <div className="font-display text-xs font-bold text-foreground mt-0.5">
+                    {card.main}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5 leading-snug">
+                    {card.sub}
+                  </div>
                 </div>
-                <div className="font-display text-sm font-bold text-white mt-2">
-                  {card.main}
-                </div>
-                <div className="text-xs text-slate-200 mt-1.5 leading-relaxed">
-                  {card.sub}
-                </div>
-              </motion.div>
-            );
-          })}
+              );
+            })}
+          </div>
+
+          {/* Slide Architectural Telemetry Footer */}
+          <div className="p-3.5 bg-[var(--sc-surface)] font-mono text-[11px] space-y-1.5">
+            <div className="flex items-center justify-between text-muted-foreground">
+              <span>ENGINE // @lucasmarkes/hairline</span>
+              <span className="text-primary font-bold">5:4 ISO SVG</span>
+            </div>
+            <div className="flex items-center justify-between text-foreground font-semibold">
+              <span>
+                {video.id === 'video-compare-visual-gate'
+                  ? '3-Layer Gate · <0.1% = $0'
+                  : video.id === 'video-single-run-and-mcp'
+                  ? 'Zero-Secret curl --resolve'
+                  : 'PoPs: NRT · FRA · IAD · LHR'}
+              </span>
+              <span className="text-emerald-700 dark:text-emerald-400">VERIFIED</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Simple Progress Dots */}
-      <div className="relative flex items-center justify-between text-xs text-slate-300 pt-3 border-t border-white/10">
-        <span className="truncate pr-3">{activeChapter.detail}</span>
+      {/* Crisp Ruled Progress Bar */}
+      <div className="relative flex items-center justify-between text-xs text-muted-foreground px-4 py-2 border-t border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/45">
+        <span className="truncate pr-3 font-mono text-[11px]">{activeChapter.detail}</span>
         <div className="flex items-center gap-1.5 shrink-0">
           {[0, 1, 2].map((i) => (
             <span
               key={i}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                i === stepIndex ? 'w-6 bg-sky-400' : 'w-1.5 bg-slate-600'
+              className={`h-1.5 transition-all duration-300 ${
+                i === stepIndex ? 'w-6 bg-primary' : 'w-2 bg-[var(--sc-hairline-strong)]'
               }`}
             />
           ))}
@@ -343,152 +395,172 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
     <section
       aria-label="About Synthetic Release Gate"
       data-testid="about-slides-view"
-      className="flex-1 min-h-0 flex flex-col bg-transparent text-foreground lg:overflow-hidden"
+      className="flex-1 min-h-0 flex flex-col bg-background text-foreground lg:overflow-hidden"
     >
-      {/* Unified Studio About Top Bar */}
-      <header className="shrink-0 z-20 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)]/88 backdrop-blur-xl">
-        <div className="mx-auto max-w-[1440px] px-4 min-h-12 flex items-center justify-between gap-2 overflow-x-auto">
-          {/* Left: Title + 6 Simple Slide Segmented Tabs */}
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="flex items-center gap-2">
-              <BookOpen className="h-3.5 w-3.5 text-primary" />
-              <h1 className="font-display text-sm font-bold tracking-tight text-foreground">
-                5. About
-              </h1>
-            </div>
-
-            <span className="h-3.5 w-px bg-[var(--sc-hairline)]" aria-hidden="true" />
-
-            <nav aria-label="About slides" className="sc-segmented">
-              {ABOUT_SLIDES.map((slide) => {
-                const active = !showAllGrid && slide.id === currentSlide.id;
-                return (
-                  <button
-                    key={slide.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveSlideId(slide.id);
-                      setShowAllGrid(false);
-                    }}
-                    data-testid={`slide-pill-${slide.number}`}
-                    className={`relative h-6.5 rounded-md px-2.5 text-xs transition-colors cursor-pointer whitespace-nowrap ${
-                      active
-                        ? 'text-primary-foreground font-semibold'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="about-slide-pill"
-                        transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                        className="absolute inset-0 rounded-md bg-primary shadow-xs"
-                      />
-                    )}
-                    <span className="relative z-10 font-mono font-bold mr-1">{slide.number}.</span>
-                    <span className="relative z-10">{slide.categoryLabel}</span>
-                  </button>
-                );
-              })}
-            </nav>
+      {/* Row 1: Unified Architectural Header matching 1. Sites, 2. Compare, 3. Configure, 4. Automate */}
+      <div className="sc-toolbar">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+          <div className="flex items-center gap-2">
+            <BookOpen className="h-3.5 w-3.5 text-primary" />
+            <h1 className="font-display text-sm font-bold tracking-tight text-foreground">
+              5. About
+            </h1>
           </div>
-
-          {/* Right: Simple Prev / Next + All 6 Overview Toggle */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => stepSlide(-1)}
-              data-testid="slide-prev-btn"
-              className="sc-btn sc-btn-sm sc-btn-secondary"
-            >
-              <ArrowLeft className="h-3 w-3" />
-              <span>Prev</span>
-            </button>
-            <span className="font-mono text-xs text-muted-foreground px-1 tabular-nums">
-              {activeIndex + 1} / {ABOUT_SLIDES.length}
-            </span>
-            <button
-              type="button"
-              onClick={() => stepSlide(1)}
-              data-testid="slide-next-btn"
-              className="sc-btn sc-btn-sm sc-btn-primary"
-            >
-              <span>Next</span>
-              <ArrowRight className="h-3 w-3" />
-            </button>
-
-            <span className="h-3.5 w-px bg-[var(--sc-hairline)] mx-0.5" aria-hidden="true" />
-
-            <button
-              type="button"
-              onClick={() => setShowAllGrid((prev) => !prev)}
-              data-testid="btn-about-mode-storyboard"
-              className={`sc-btn sc-btn-sm ${
-                showAllGrid
-                  ? 'sc-btn-primary'
-                  : 'sc-btn-secondary'
-              }`}
-            >
-              <LayoutGrid className="h-3 w-3" />
-              <span>All 6</span>
-            </button>
-          </div>
+          <span className="text-[var(--sc-hairline-strong)]" aria-hidden="true">
+            ·
+          </span>
+          <span className="font-mono text-xs font-semibold text-primary">
+            CHAPTER {currentSlide.number} / 06
+          </span>
+          <span className="hidden sm:inline text-[var(--sc-hairline-strong)]" aria-hidden="true">
+            ·
+          </span>
+          <span className="hidden sm:inline text-xs font-medium text-muted-foreground truncate">
+            {currentSlide.categoryLabel} — Interactive @lucasmarkes/hairline Architecture Blueprint
+          </span>
         </div>
-      </header>
 
-      {/* Main Content Area: Locked Full-Height Geometry */}
-      <div className="mx-auto w-full max-w-[1440px] flex-1 min-h-0 flex flex-col p-4 sm:p-5 lg:overflow-hidden">
+        {/* Right: Physical Keycap Prev / Next + All 6 Storyboard Toggle */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => stepSlide(-1)}
+            data-testid="slide-prev-btn"
+            className="sc-btn sc-btn-sm sc-btn-secondary"
+          >
+            <ArrowLeft className="h-3 w-3" />
+            <span>Prev</span>
+          </button>
+          <span className="font-mono text-xs text-muted-foreground px-1.5 tabular-nums">
+            {activeIndex + 1} / {ABOUT_SLIDES.length}
+          </span>
+          <button
+            type="button"
+            onClick={() => stepSlide(1)}
+            data-testid="slide-next-btn"
+            className="sc-btn sc-btn-sm sc-btn-primary"
+          >
+            <span>Next</span>
+            <ArrowRight className="h-3 w-3" />
+          </button>
+
+          <span className="h-3.5 w-px bg-[var(--sc-hairline)] mx-0.5" aria-hidden="true" />
+
+          <button
+            type="button"
+            onClick={() => setShowAllGrid((prev) => !prev)}
+            data-testid="btn-about-mode-storyboard"
+            className={`sc-btn sc-btn-sm ${
+              showAllGrid ? 'sc-btn-primary' : 'sc-btn-secondary'
+            }`}
+          >
+            <LayoutGrid className="h-3 w-3" />
+            <span>All 6</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Row 2: Unified Subtoolbar Section Switcher with Bottom-Underlined Architectural Tabs */}
+      <div className="sc-subtoolbar py-0">
+        <nav
+          aria-label="About slides"
+          className="flex items-center gap-5 h-10 overflow-x-auto"
+        >
+          {ABOUT_SLIDES.map((slide) => {
+            const active = !showAllGrid && slide.id === currentSlide.id;
+            return (
+              <button
+                key={slide.id}
+                type="button"
+                onClick={() => {
+                  setActiveSlideId(slide.id);
+                  setShowAllGrid(false);
+                }}
+                data-testid={`slide-pill-${slide.number}`}
+                className={`relative inline-flex h-10 items-center gap-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  active
+                    ? 'font-semibold text-foreground'
+                    : 'font-medium text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <span className="font-mono font-bold text-primary">{slide.number}.</span>
+                <span>{slide.categoryLabel}</span>
+                {active && (
+                  <motion.span
+                    layoutId="about-slide-tab-line"
+                    transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-0.5 bg-primary"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="hidden lg:flex items-center gap-2 font-mono text-[11px] text-muted-foreground tabular-nums">
+          <span>Use</span>
+          <kbd className="sc-kbd">←</kbd>
+          <kbd className="sc-kbd">→</kbd>
+          <span>keys to step chapters</span>
+        </div>
+      </div>
+
+      {/* Main Content Area: Full-Bleed Ruled Architectural Split Pane (No floating card-in-card cages) */}
+      <div className="flex-1 min-h-0 flex flex-col lg:overflow-hidden bg-[var(--sc-surface)]">
         {!showAllGrid ? (
           <article
             data-testid={`active-slide-${currentSlide.id}`}
-            className="sc-surface-card flex-1 min-h-0 rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch divide-y lg:divide-y-0 lg:divide-x divide-[var(--sc-hairline)]"
+            className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 items-stretch divide-y lg:divide-y-0 lg:divide-x divide-[var(--sc-hairline)]"
           >
-            {/* LEFT HALF (5 Cols): Simple Title, 1-Sentence Summary, 3 Key Points & 1 Primary Action */}
-            <div className="lg:col-span-5 p-6 sm:p-7 flex flex-col justify-between h-full min-h-0 overflow-y-auto">
-              <div className="space-y-6">
-                <div>
-                  <div className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-                    Step {currentSlide.number} of 06 · {currentSlide.categoryLabel}
-                  </div>
-                  <h2 className="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-foreground mt-1.5 [text-wrap:balance]">
-                    {currentSlide.title}
-                  </h2>
-                  <p className="mt-2.5 text-sm text-muted-foreground leading-relaxed">
-                    {currentSlide.subtitle}
-                  </p>
+            {/* LEFT HALF (5 Cols): Architectural Thesis, 3 Ruled Ledger Rows & Keycap Actions */}
+            <div className="lg:col-span-5 flex flex-col justify-between h-full min-h-0 overflow-y-auto divide-y divide-[var(--sc-hairline)]">
+              <div className="p-6 sm:p-7 space-y-3">
+                <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-widest text-primary font-semibold">
+                  <span>
+                    STEP {currentSlide.number} OF 06 · {currentSlide.categoryLabel}
+                  </span>
+                  <span>SPEC REV 4.2</span>
                 </div>
-
-                {/* 3 Simple Numbered Takeaways */}
-                <div className="space-y-4 pt-4 border-t border-[var(--sc-hairline)]">
-                  {currentSlide.highlights.map((item, idx) => (
-                    <div
-                      key={item.title}
-                      data-testid={`slide-highlight-${idx}`}
-                      className="flex items-start gap-3"
-                    >
-                      <span className="mt-0.5 inline-flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-md border border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] font-mono text-xs font-bold text-primary">
-                        {idx + 1}
-                      </span>
-                      <div>
-                        <h3 className="text-sm font-semibold text-foreground">
-                          {item.title}
-                        </h3>
-                        <p className="text-xs text-muted-foreground leading-relaxed mt-0.5">
-                          {item.body}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <h2 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-foreground leading-[1.08] [text-wrap:balance]">
+                  {currentSlide.title}
+                </h2>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {currentSlide.subtitle}
+                </p>
               </div>
 
-              {/* Simple Bottom Actions */}
-              <div className="pt-5 border-t border-[var(--sc-hairline)] flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+              {/* 3 Ruled 1px Hairline Ledger Takeaways (Unslop: no rounded number circles) */}
+              <div className="divide-y divide-[var(--sc-hairline)] flex-1">
+                {currentSlide.highlights.map((item, idx) => (
+                  <div
+                    key={item.title}
+                    data-testid={`slide-highlight-${idx}`}
+                    className="px-6 py-4 flex items-start gap-4 hover:bg-[var(--sc-surface-soft)]/50 transition-colors"
+                  >
+                    <span className="font-display text-xl font-bold text-primary tabular-nums leading-none pt-0.5">
+                      0{idx + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="font-display text-sm font-bold text-foreground">
+                        {item.title}
+                      </h3>
+                      <p className="text-xs text-muted-foreground leading-relaxed mt-1">
+                        {item.body}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Physical Keycap Actions Footer */}
+              <div className="px-6 py-4 bg-[var(--sc-surface-soft)]/40 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={() => handleCtaClick(currentSlide.primaryCta)}
                     data-testid="slide-primary-cta"
-                    className="sc-btn sc-btn-primary h-8.5 px-4"
+                    className="sc-btn sc-btn-primary h-9 px-4"
                   >
                     <span>{currentSlide.primaryCta.label}</span>
                   </button>
@@ -497,25 +569,30 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
                       type="button"
                       onClick={() => handleCtaClick(currentSlide.secondaryCta!)}
                       data-testid="slide-secondary-cta"
-                      className="sc-btn sc-btn-secondary h-8.5 px-3.5"
+                      className="sc-btn sc-btn-secondary h-9 px-3.5"
                     >
                       <span>{currentSlide.secondaryCta.label}</span>
                     </button>
                   )}
                 </div>
                 <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                  Slide {activeIndex + 1} / {ABOUT_SLIDES.length}
+                  SLIDE 0{activeIndex + 1} / 0{ABOUT_SLIDES.length}
                 </span>
               </div>
             </div>
 
-            {/* RIGHT HALF (7 Cols): Clean Visual Walkthrough with Locked-Height Closed Captions */}
-            <div className="lg:col-span-7 p-6 sm:p-7 bg-[var(--sc-surface-soft)]/35 flex flex-col justify-between h-full min-h-0 gap-4">
-              {/* Simple 3-Button Media Header */}
-              <div className="shrink-0 flex items-center justify-between">
-                <span className="text-xs font-semibold text-foreground">
-                  Visual Walkthrough: {currentVideo.title}
-                </span>
+            {/* RIGHT HALF (7 Cols): @lucasmarkes/hairline Interactive Visual Stage & Chapter Strip */}
+            <div className="lg:col-span-7 flex flex-col justify-between h-full min-h-0 overflow-y-auto divide-y divide-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/20">
+              {/* Media Controls Header */}
+              <div className="shrink-0 px-5 py-2.5 flex items-center justify-between bg-[var(--sc-surface)]">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
+                    LIVE STAGE
+                  </span>
+                  <span className="text-xs font-semibold text-foreground">
+                    {currentVideo.title}
+                  </span>
+                </div>
 
                 <div className="flex items-center gap-1.5">
                   <button
@@ -551,9 +628,7 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
                     }}
                     data-testid="studio-player-voice-toggle"
                     className={`sc-btn sc-btn-sm ${
-                      voiceEnabled
-                        ? 'sc-btn-primary'
-                        : 'sc-btn-secondary'
+                      voiceEnabled ? 'sc-btn-primary' : 'sc-btn-secondary'
                     }`}
                   >
                     {voiceEnabled ? (
@@ -580,29 +655,22 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
                 </div>
               </div>
 
-              {/* Clean Visual Card + Fixed-Height Closed Caption Bar (0px jump when toggling CC) */}
-              <div className="flex-1 min-h-0 flex flex-col justify-between rounded-2xl overflow-hidden bg-[#090b10] ring-1 ring-white/10 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.45)]">
-                <div className="flex-1 min-h-0 flex flex-col justify-center">
-                  <SimpleVisualWalkthrough
-                    video={currentVideo}
-                    stepIndex={stepIndex}
-                  />
-                </div>
+              {/* Interactive Hairline Visual Stage + Fixed-Height Closed Caption Bar */}
+              <div className="flex-1 min-h-0 flex flex-col justify-between bg-[var(--sc-surface)]">
+                <SimpleVisualWalkthrough
+                  video={currentVideo}
+                  stepIndex={stepIndex}
+                  slideId={currentSlide.id}
+                />
 
                 <div
                   data-testid="studio-closed-caption-bar"
-                  className="shrink-0 min-h-[44px] border-t border-white/10 bg-[#0d111a] px-5 py-2.5 text-xs text-slate-100 flex items-center gap-2.5"
+                  className="shrink-0 min-h-[42px] border-t border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] px-5 py-2 text-xs text-foreground flex items-center gap-2.5"
                 >
-                  <span
-                    className={`sc-badge shrink-0 ${
-                      captionsEnabled
-                        ? 'bg-sky-500/15 text-sky-300 ring-1 ring-sky-400/30'
-                        : 'bg-slate-800 text-slate-400'
-                    }`}
-                  >
-                    CC
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary shrink-0">
+                    [CC]
                   </span>
-                  <p className="leading-snug truncate">
+                  <p className="leading-snug truncate text-muted-foreground">
                     {captionsEnabled
                       ? `“${activeChapter.narrationText}”`
                       : 'Captions hidden — click CC above to show'}
@@ -610,8 +678,8 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
                 </div>
               </div>
 
-              {/* 3 Simple Clickable Step Buttons */}
-              <div className="shrink-0 grid grid-cols-3 gap-2.5">
+              {/* 3 Ruled Clickable Chapter Keycaps */}
+              <div className="shrink-0 grid grid-cols-3 divide-x divide-[var(--sc-hairline)] bg-[var(--sc-surface)]">
                 {currentVideo.chapters.map((chap, idx) => {
                   const active = idx === stepIndex;
                   return (
@@ -626,10 +694,10 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
                         }
                       }}
                       data-testid={`deck-video-chapter-${idx}`}
-                      className={`rounded-xl p-3 text-left transition-all cursor-pointer ${
+                      className={`p-3.5 text-left transition-colors cursor-pointer ${
                         active
-                          ? 'bg-primary/[0.08] ring-1 ring-primary/45 font-semibold'
-                          : 'bg-[var(--sc-surface)] ring-1 ring-[var(--sc-hairline)] text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-hover)]'
+                          ? 'bg-[var(--sc-accent)]/[0.08] border-t-2 border-t-primary'
+                          : 'hover:bg-[var(--sc-surface-soft)]'
                       }`}
                     >
                       <div
@@ -639,7 +707,7 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
                       >
                         {chap.timeLabel}
                       </div>
-                      <div className="text-xs font-semibold text-foreground mt-0.5 truncate">
+                      <div className="font-display text-xs font-bold text-foreground mt-0.5 truncate">
                         {chap.title}
                       </div>
                     </button>
@@ -649,12 +717,12 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
             </div>
           </article>
         ) : (
-          /* Locked Full-Height All-6 Overview Grid */
+          /* Full-Bleed Ruled All-6 Storyboard Matrix with Genuine @lucasmarkes/hairline Figures */
           <div
             data-testid="about-storyboard-grid"
-            className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch"
+            className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[var(--sc-hairline)] border-b border-[var(--sc-hairline)] overflow-y-auto"
           >
-            {ABOUT_SLIDES.map((slide) => (
+            {ABOUT_SLIDES.map((slide, idx) => (
               <div
                 key={slide.id}
                 data-testid={`storyboard-card-${slide.number}`}
@@ -662,11 +730,14 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
                   setActiveSlideId(slide.id);
                   setShowAllGrid(false);
                 }}
-                className="sc-surface-card rounded-2xl p-6 flex flex-col justify-between h-full hover:ring-1 hover:ring-primary/40 transition-all cursor-pointer"
+                className="p-5 flex flex-col justify-between gap-4 border-b border-[var(--sc-hairline)] hover:bg-[var(--sc-surface-soft)]/50 transition-colors cursor-pointer"
               >
-                <div className="space-y-2.5">
-                  <div className="font-mono text-xs font-semibold text-primary">
-                    {slide.number} · {slide.categoryLabel}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between font-mono text-xs font-bold text-primary">
+                    <span>
+                      {slide.number} // {slide.categoryLabel}
+                    </span>
+                    <span>[FIG.0{idx + 1}]</span>
                   </div>
                   <h2 className="font-display text-lg font-bold text-foreground">
                     {slide.title}
@@ -676,8 +747,17 @@ export const AboutSlidesView: React.FC<AboutSlidesViewProps> = ({
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-[var(--sc-hairline)] flex items-center justify-between text-xs font-semibold text-foreground">
-                  <span>Open Step {slide.number}</span>
+                <div className="my-auto">
+                  {idx === 0 && <HairlineRouter popCode="IAD" />}
+                  {idx === 1 && <HairlinePatch />}
+                  {idx === 2 && <HairlineExploded activeLayer={1} />}
+                  {idx === 3 && <HairlineSieve />}
+                  {idx === 4 && <HairlineVault />}
+                  {idx === 5 && <HairlineTerminal />}
+                </div>
+
+                <div className="pt-3 border-t border-[var(--sc-hairline)] flex items-center justify-between text-xs font-bold text-foreground">
+                  <span>Open Chapter {slide.number}</span>
                   <ArrowRight className="h-3.5 w-3.5 text-primary" />
                 </div>
               </div>

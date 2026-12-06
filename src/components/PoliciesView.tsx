@@ -141,7 +141,7 @@ export const PoliciesView: React.FC<PoliciesViewProps> = ({
       <div className="shrink-0 flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35 px-4 py-2">
         <div className="flex flex-wrap items-center gap-2 min-w-0">
           <div className="relative w-52 sm:w-64">
-            <Search className="pointer-events-none absolute left-2.5 top-2.25 h-3.5 w-3.5 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
             <input
               type="text"
               value={searchQuery}
@@ -176,7 +176,7 @@ export const PoliciesView: React.FC<PoliciesViewProps> = ({
                   key={opt.id}
                   type="button"
                   onClick={() => setStatusFilter(opt.id)}
-                  className={`relative h-6.5 rounded-md px-2.5 font-medium cursor-pointer transition-colors ${
+                  className={`relative h-6 rounded-md px-2.5 font-medium cursor-pointer transition-colors ${
                     active
                       ? 'text-primary-foreground'
                       : 'text-muted-foreground hover:text-foreground'

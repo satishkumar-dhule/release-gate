@@ -128,7 +128,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
       <div className="border-b border-[var(--sc-hairline)] px-3 pt-2.5 pb-0 space-y-2 shrink-0">
         <div className="flex items-center gap-1.5">
           <div className="relative flex-1 min-w-0">
-            <Search className="pointer-events-none absolute left-2.5 top-2.25 h-3.5 w-3.5 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
             <input
               type="text"
               value={searchQuery}
@@ -142,7 +142,7 @@ export const CheckListPane: React.FC<CheckListPaneProps> = ({
                 type="button"
                 onClick={() => onChangeSearchQuery('')}
                 aria-label="Clear check filter"
-                className="absolute right-2 top-2.25 text-muted-foreground hover:text-foreground cursor-pointer"
+                className="absolute right-2 top-2.5 text-muted-foreground hover:text-foreground cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
               </button>

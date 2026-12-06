@@ -48,6 +48,18 @@ All screens (`1. Sites`, `2. Compare`, `3. Configure`, `4. Automate`, `5. About`
 3. **Zero-Pill Discipline & Unified Compare Controls**: Buttons, badges, and segmented controls use `rounded-lg` / `rounded-md` studio geometry (`.sc-btn`, `.sc-btn-sm`, `.sc-segmented`, `.sc-segmented-btn`, `.sc-badge`). Every `Compare` navigation button across `1. Sites`, `3. Configure` (`1. Checks`, `2. Environments`, `3. Ignored Changes`), and header toolbars uses `GitCompareArrows` + `Compare` + `ArrowRight` (`sc-btn-accent`).
 4. **Uniform Step Numerals & Tabular Numerals**: Step headings and navigation tiles consistently use `1`–`5` / `1.`–`5.` and `tabular-nums` on every counter, latency, and credit figure.
 
+### 2.2 Astryx × Hallmark (`Cobalt`) × `@lucasmarkes/hairline` × 21st.dev × Unslop Craft Constitution
+1. **Hallmark `Cobalt` Technical Drafting Theme (`index.html`, `src/index.css`, `src/components/ui/CobaltAsciiField.tsx`)**:
+   - **Typography Trio**: `Familjen Grotesk` (`-0.028em` tracking, tabular figures) for architectural display headings (`--font-display`), `IBM Plex Sans` for dense operational body (`--font-sans`), and `JetBrains Mono` (`--font-mono`) for receipts, hashes, Edge IPs, and `curl --resolve` blocks.
+   - **Paper & Ink Ramp**: Light mode uses warm technical drafting paper (`#F2F4F8` base, `#FAFBFD` card, `#E7EBF2` sunken, `#1858E8` cobalt accent, `#0B6B58` teal secondary); Dark mode uses Unslop/Astryx graphite (`#0A0A0A` base, `#121212` card, `#1A1A1A` elevated, `#4F8BFF` cobalt accent, `#2DD4BF` teal secondary).
+   - **Live 30fps `8×16` ASCII Traffic Field `<canvas>` (`CobaltAsciiField.tsx`)**: Renders a generated ASCII packet field (`· : + * # @` + telemetry fragments) behind the Landing Gate with a pointer-reactive lens, `IntersectionObserver` pause, and `prefers-reduced-motion` single-still fallback.
+   - **Physical 2px-Edge Keycaps & Diagonal Cut-Corner Panels**: `.sc-btn`, `.sc-btn-primary`, `.sc-btn-secondary`, and `.sc-kbd` render with a `2px` physical bottom edge (`box-shadow: 0 2px 0 ...`) that depresses by `1px` on `:active`; callout frames use `.sc-cut-panel` (`clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%)`).
+2. **Genuine `@lucasmarkes/hairline` Interactive Isometric Library (`src/components/ui/HairlineFigures.tsx`)**:
+   - Imports real pointer-reactive 5:4 isometric figures directly from `@lucasmarkes/hairline/react` (`Router`, `Exploded`, `Sieve`, `Relay`, `Terminal`, `Terrain`, `Vault`, `Patch`, `Branches`, `Cabinet`, `Dish`, `Hub`, `Stack`, `Rebuild`, `Slow`, `Phosphor`) styled via the 6 official `--hairline-*` CSS custom properties (`--hairline-plate`, `--hairline-hi`, `--hairline-edge`, `--hairline-mid`, `--hairline-lo`, `--hairline-ink`) and live `onRead` telemetry captions across the Landing Gate and `5. About`.
+3. **Astryx Full-Bleed Page Architecture & Unslop Anti-Slop Cleanliness**:
+   - All views (`1. Sites`, `2. Compare`, `3. Configure`, `4. Automate`, `5. About`, and the docked `Capacity & Workspace` pane at `md:left-14`) share the exact full-bleed 2-row architectural header (`.sc-toolbar` + `.sc-subtoolbar` with bottom-underlined tabs) and edge-to-edge 1px ruled ledger grids without floating `rounded-2xl` card-in-card cages or candy pill badges.
+   - Enforced permanently by automated unit tests in `src/engine/designSystemAudit.ts` & `src/engine/designSystemAudit.test.ts`.
+
 ---
 
 ## 3. Three-Dimensional Release Gate & Visual AI Judge
@@ -141,6 +153,65 @@ Users can trigger runs from any specific global Edge Point of Presence (PoP) acr
 2. **Built-In Prometheus TSDB Collector & PromQL v1 API (`src/engine/builtinPrometheusEngine.ts` & `src/engine/metricsExporterEngine.ts`)**:
    - Exposes OpenMetrics/Prometheus endpoints (`/metrics`, `/metrics/:workspaceId`), a standalone metrics exporter (`scripts/metrics-exporter.ts` on `:9464`), and built-in Prometheus HTTP API v1 routes (`/prometheus/api/v1/query`, `query_range`, `series`, `labels`, `targets`, `status/tsdb`) for direct Grafana datasource attachment.
    - **Zero UI Visualization Boundary**: Prometheus/Grafana timeseries charts are **never** rendered inside the app UI — Grafana is the sole timeseries visualization layer, while the app UI exposes canonical namespace URN & `/metrics/:workspaceId` text references in `Workspace & Team`.
+
+---
+
+## 10. Fully Managed Multi-Tenant SaaS Architecture
+
+1. **Zero Customer Infrastructure Setup**:
+   - The platform runs as a **100% fully managed SaaS** control plane and global edge synthetic fleet (`Managed Edge Runners` + `Managed SaaS Runner`) with zero customer Kubernetes manifests (`K8s YAML`) or self-managed infrastructure downloads.
+2. **Streamlined Authentication Landing & Home Workspace**:
+   - The public landing gate (`SaaSLoginGateView`) exposes strictly **`1. Overview`** (live Edge PoP selector + account provisioning) and **`2. Plans`** — without About/walkthrough links or static example fixtures.
+   - `1. Sites` exposes workspace operational monitoring cleanly without duplicate About links.
+3. **Production-Only Live Probes & Consumption Ledger**:
+   - Capacity and consumption tracking reflect genuine live runs, checks, and AI visual evaluations (with zero simulation buttons or HTTP status overrides).
+
+---
+
+## 11. Dedicated Super-Admin Control Plane (`/super-admin`) & Multi-Tenant Allocation Invariants
+
+1. **Dedicated Super-Admin URL & Secret-Backed Auth Gate (`src/engine/superAdminEngine.ts` & `src/components/SuperAdminControlPlaneView.tsx`)**:
+   - Accessible exclusively at `/super-admin` (and `/admin`), completely invisible to customer-facing `/` sessions.
+   - Authenticates against `process.env.SAAS_ADMIN_USERNAME` and `process.env.SAAS_ADMIN_PASSWORD` via `crypto.scryptSync` + `crypto.timingSafeEqual` (or first-run scrypt claim persisted to `.data/super-admin-claim.json` when environment secrets contain only template placeholders), issuing an in-memory HMAC-SHA256 Bearer token.
+2. **Strict Separation of User-Created vs. Super-Admin-Created Organizations (`src/engine/saasTenantEngine.ts`)**:
+   - **User Self-Service Org Creation (`POST /api/v1/saas/orgs`)**: When a signed-in SaaS user creates an organization, that user becomes `OWNER` of the new organization.
+   - **Super-Admin Org Creation (`POST /api/v1/superadmin/orgs`)**: Defaults to `ownerUserId: 'unassigned'` (`ownerId: 'unassigned'`, `memberships[orgId]: {}`). **Zero existing users** automatically inherit or see an unallocated Super-Admin organization, and no user's `defaultOrgId` is overwritten unless Super-Admin explicitly allocates them.
+   - **Zero Silent Fallback Impersonation**: Tenant mutations (`createOrganization`, `inviteOrAddMember`, `updateMemberRole`, `removeMember`, `updateOrgProperties`, `createOrgApiKey`, `revokeOrgApiKey`) never fall back to `usr-01-principal` when an actor is unknown. New Google OAuth users and orphaned users receive isolated personal workspaces instead of being auto-added to `org-global-edge`.
+3. **Super-Admin Organization Allocation, Deallocation, Ownership Transfer & Deep Cloning (`server.ts` & `src/engine/orgNamespaceEngine.ts`)**:
+   - **Allocate User (`POST /api/v1/superadmin/orgs/:orgId/allocate`)**: Assigns any existing user (or auto-provisions by email) to an organization as `OWNER`, `ADMIN`, `RELEASE_ENGINEER`, or `VIEWER`. Allocating the first user to an `unassigned` org promotes them to `OWNER`.
+   - **Deallocate User (`DELETE /api/v1/superadmin/orgs/:orgId/members/:userId`)**: Removes a user from an organization, reconciles `defaultOrgId` and active sessions, and returns `org.ownerId` to `'unassigned'` when 0 members remain.
+   - **Transfer Ownership (`POST /api/v1/superadmin/orgs/:orgId/transfer`)**: Transfers `ownerId` to another user or returns the org to the `'unassigned'` Super-Admin holding pool, with configurable previous-owner disposition (`DEMOTE_TO_ADMIN` or `REMOVE_ACCESS`).
+   - **Deep Clone Organization (`POST /api/v1/superadmin/orgs/:orgId/clone`)**: Clones organization quotas, properties, Catchpoint test suites, folders, and gate waiver rules (`cloneOrgNamespaceByAdmin`) with selectable allocation mode (`UNASSIGNED`, `SAME_MEMBERS`, or `SPECIFIC_USER`).
+4. **Super-Admin God Mode in Usual SaaS UI (`/`)**:
+   - The Super-Admin can sign directly into the standard SaaS UI (`/`) using their Super-Admin username & password (`POST /api/v1/saas/auth/login` verifies `defaultSuperAdminManager.authenticate` first) OR launch `/` in God Mode via **"Open Usual UI (God Mode)"** from `/super-admin` (`POST /api/v1/superadmin/auth/god-mode-session`).
+   - In God Mode (`context.isSuperAdminGodMode === true`), the Super-Admin sees **all** organizations across the entire platform (including `unassigned` 0-member organizations), can switch into any organization without membership restrictions, and holds `superadmin:god_mode`, `superadmin:reset_quotas`, and `superadmin:change_plan_tier` permissions.
+5. **Super-Admin-Only Quota Reset & Plan Tier Override RBAC**:
+   - Regular SaaS users (`!context.isSuperAdminGodMode`, even with organization `OWNER` role) are strictly prohibited from resetting quota counters, overriding plan tiers, posting manual synthetic ledger adjustments, or quick-switching accounts without passwords.
+   - `SaaSUsageConsumptionView.tsx` hides `Reset Usage`, `consumption-tier-switcher`, and manual ledger injection controls for regular users (rendering a read-only plan badge instead), and `server.ts` enforces `403 Forbidden` on `POST /api/v1/saas/orgs/:orgId/capacity/configure`, `POST /api/v1/saas/orgs/:orgId/consumption/record`, and `POST /api/v1/saas/auth/quick-switch` unless the caller is authenticated in Super-Admin God Mode.
+
+---
+
+## 12. Enterprise Toast & In-App Notification Center Architecture
+
+Implemented in `src/engine/notificationEngine.ts`, `src/components/NotificationCenterDrawer.tsx`, and `src/components/TopBar.tsx`:
+
+1. **Two-Tier Notification Pipeline (Transient Sonner Toasts + Persistent In-App Center)**:
+   - Rather than relying solely on ephemeral 3-to-5-second toasts that disappear from view, every platform notification is dispatched concurrently through a **two-tier pipeline**:
+     1. **Modern Sonner Toast**: Positioned at `bottom-right` with `closeButton`, `richColors`, explicit semantic text contrast (> 7:1 WCAG AAA in `src/index.css`), and direct inline action buttons.
+     2. **Persistent In-App Notification Center**: Preserved in memory and synced to `localStorage` (`srg_notifications_v1`), allowing operators to review alerts across sessions, filter by severity or category, mark as read/unread, and copy incident trace IDs.
+2. **Standardized Taxonomy & Categories**:
+   - `GATE_RUN`: Synthetic canary completions, 3-dim release gate verdicts, and diff regressions.
+   - `QUOTA_CAPACITY`: Daily run limits (75% warning, 100% capacity block), monthly AI evaluation limits, and burst throttles.
+   - `TENANT_RBAC`: Multi-org tenant switches, user allocations, role updates, and ownership transfers.
+   - `SECURITY_AUDIT`: Zero-secret reproduction stripping, HMAC Bearer token authentications, and API key revocations.
+   - `SYSTEM_PROBE`: Edge PoP latencies, Prometheus collector heartbeats, and WebSocket telemetry sync.
+3. **Web Audio Synthesizer Chime**:
+   - Built with native Web Audio API oscillators (`playNotificationChime`), emitting pleasant harmonic sine-wave tones for successes (523Hz → 659Hz) and gentle minor alerts for warnings/errors (440Hz → 311Hz).
+   - Audio is toggleable via the Notification Center toolbar (`Volume2` / `VolumeX`) with preference persisted to `localStorage` (`srg_notifications_audio_enabled`), muted safely if audio context is restricted.
+4. **Accessible In-App Drawer & Navigation Rail Integration**:
+   - **Top Navigation Bell Tile (`TopBar.tsx`)**: Displays a dedicated `Bell` icon tile (`data-testid="topbar-open-notifications"`) in the utility cluster, equipped with a live unread badge counter (`data-testid="topbar-notif-unread-badge"`) displaying unread alert counts (`1`..`9+`).
+   - **Keyboard Shortcuts**: Pressing `N` (when outside form inputs) or selecting `Notification Center` in the Quick Command Palette (`⌘K`) immediately opens the drawer; `Escape` closes it.
+   - **Actionable Deep-Links**: Every notification can supply an `actionLabel` and `actionViewMode` (e.g. `1. Sites`, `2. Compare`, `Usage & Limits`), navigating the workspace immediately upon click.
 
 
 

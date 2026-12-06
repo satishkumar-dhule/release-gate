@@ -18,6 +18,23 @@ import type {
   ScheduleTimeRange,
 } from './scheduledRunsEngine';
 import type { InspectorDimensionTab, WorkbenchViewMode } from './workbenchModel';
+import {
+  SOFTWARE_FACTORY_SKILLS,
+  evaluateSoftwareFactorySwarmAudit,
+  generateReusableImprovementPlanMarkdown,
+  getSoftwareFactorySkillById,
+  getSoftwareFactorySkillsByProvider,
+  matchSoftwareFactorySkillsForPurpose,
+} from './softwareFactorySkills';
+
+export {
+  SOFTWARE_FACTORY_SKILLS,
+  evaluateSoftwareFactorySwarmAudit,
+  generateReusableImprovementPlanMarkdown,
+  getSoftwareFactorySkillById,
+  getSoftwareFactorySkillsByProvider,
+  matchSoftwareFactorySkillsForPurpose,
+};
 
 export type AgentSkillCategory =
   | 'execution'
@@ -840,10 +857,15 @@ export function buildAgentSystemInstruction(
     )
     .join('\n');
 
+  const factorySkillSummary = SOFTWARE_FACTORY_SKILLS.map(
+    (s) => `- [${s.provider}] ${s.name} (${s.id}): ${s.agentPromptDirective}`
+  ).join('\n');
+
   return [
     `You are the built-in AI Portal Agent for the Salesforce Akamai Synthetic Release Gate.`,
     `You have live tool functions that execute EVERYTHING the portal offers (running Live Gates, re-running checks, running AI Visual Judge, triggering scheduled runs, updating schedule intervals/cron & SLA graphs, creating/editing properties, environments, Catchpoint checks & Playwright scripts, accepting header/cookie/visual diffs, auditing Fleet Matrix, and switching views).`,
     `Active Skills enabled for this request:\n${skillSummary}`,
+    `Multi-Provider Software Factory Skills Active (Google, Anthropic, OpenAI, Vercel & 21st.dev, Cursor & Windsurf, Microsoft & Playwright):\n${factorySkillSummary}`,
     `Live Portal Snapshot:`,
     `- Active Property: ${ctx.activeAppId || 'www'} (${ctx.activeAppName || 'www'})`,
     `- Active View: ${ctx.viewMode || 'workbench'} · Compare Mode: ${ctx.compareMode || 'compare'}`,

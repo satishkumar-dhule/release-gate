@@ -40,7 +40,9 @@ pnpm run build
 
 ---
 
-## Available AI Skills in `/skills/`
+## Available AI Skills in `/skills/` & Software Factory Registry
+- `/skills/software-factory/SKILL.md` — Multi-provider Software Factory skills from Google (Antigravity, SRE DORA, Gemini Cost-Gated Multimodal, Unslop Cobalt Design), Anthropic (Claude Code SWE Loop, MCP 2025-03-26 Governance), OpenAI (Codex Eval Flywheel, Structured Verdict Contracts), Vercel & 21st.dev (Hairline 1px UI Craft), Cursor & Windsurf (Invariant Guard), and Microsoft & Playwright (Hermetic Browser Swarm).
+- `/SWARM_IMPROVEMENT_PLAN.md` — Reusable single-file 8-Subagent Swarm Audit & Continuous Verification Playbook (`npm test && npm run lint && npm run ruflo:audit`).
 - `/skills/adapt-organization/SKILL.md` — Rebrand and configure edge networks, domains, and properties in one pass.
 - `/skills/add-property-and-suite/SKILL.md` — Add new Akamai properties, environment `hostMap` rules, and synthetic checks.
 - `/skills/create-gate-plugin/SKILL.md` — Create a new Release Gate Evaluator Plugin with unit test coverage.

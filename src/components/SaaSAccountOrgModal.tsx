@@ -28,8 +28,8 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { toast } from 'sonner';
-import heroSculptureImg from '../assets/images/studio_horizon_wave_1796093793635.jpg';
 import {
+  DEFAULT_TEMPLATE_CONFIG,
   GLOBAL_EXECUTION_POPS,
   resolveExecutionPopOption,
 } from '../config/template.config';
@@ -57,6 +57,8 @@ import {
   type WorkspaceConsumptionReport,
 } from '../engine/consumptionTrackerEngine';
 import { SaaSUsageConsumptionView } from './SaaSUsageConsumptionView';
+import { CobaltAsciiField } from './ui/CobaltAsciiField';
+import { HairlineRouter } from './ui/HairlineFigures';
 
 export type SaaSConsoleTab = 'orgs' | 'members' | 'apikeys' | 'capacity' | 'audit';
 
@@ -454,6 +456,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
       toast.success(
         `Switched active organization to ${data.context.activeOrg.name} (${data.context.activeOrg.planTier})`
       );
+      onClose();
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to switch organization');
     }
@@ -487,6 +490,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
       setNewOrgName('');
       setNewOrgSlug('');
       toast.success(`Created organization ${data.organization.name}`);
+      onClose();
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Organization creation failed');
     } finally {
@@ -685,42 +689,50 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
   return (
     <div
       data-testid="saas-account-org-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 sm:p-5 backdrop-blur-md"
+      className="fixed inset-0 top-12 md:top-0 md:left-14 z-40 flex flex-col bg-background"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <motion.div
-        initial={{ opacity: 0, scale: 0.985, y: 8 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+        initial={{ opacity: 0, y: 4 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
         data-testid="saas-account-org-modal-frame"
-        className={`studio-glass flex flex-col overflow-hidden rounded-2xl text-card-foreground transition-all ${
-          modalExpanded
-            ? 'h-[96vh] max-h-[96vh] w-full max-w-[97vw]'
-            : 'h-[90vh] min-h-[560px] max-h-[920px] w-full max-w-6xl'
-        }`}
+        className="flex flex-1 flex-col overflow-hidden bg-background text-foreground w-full h-full"
       >
         {/* Unified Row 1 Toolbar matching 1. Sites, 2. Compare, 3. Configure, 4. Automate */}
         <div className="sc-toolbar shrink-0">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
-            <h2 className="font-display text-sm font-bold tracking-tight text-foreground truncate">
+            <h2 className="font-display text-sm font-semibold tracking-tight text-foreground truncate">
               {context.activeOrg.name}
             </h2>
-            <span
-              className={`sc-badge ${tierBadgeStyle(
-                context.activeOrg.planTier
-              )}`}
-            >
+            <span className="text-[var(--sc-hairline-strong)]" aria-hidden="true">
+              ·
+            </span>
+            <span className="font-mono text-xs font-semibold text-primary">
               {context.activeOrg.planTier}
             </span>
-            <span
-              className={`sc-badge ${roleBadgeStyle(
-                context.activeRole
-              )}`}
-            >
+            <span className="text-[var(--sc-hairline-strong)]" aria-hidden="true">
+              ·
+            </span>
+            <span className="font-mono text-xs text-muted-foreground">
               {context.activeRole}
             </span>
+            {context.isSuperAdminGodMode && (
+              <>
+                <span className="text-[var(--sc-hairline-strong)]" aria-hidden="true">
+                  ·
+                </span>
+                <span
+                  data-testid="saas-god-mode-badge"
+                  className="inline-flex items-center gap-1 rounded border border-amber-500/45 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-600 dark:text-amber-300"
+                >
+                  <ShieldCheck className="h-3 w-3" />
+                  GOD MODE · ALL ORGS ({context.organizations.length})
+                </span>
+              </>
+            )}
             <span className="hidden sm:inline text-[var(--sc-hairline-strong)]" aria-hidden="true">
               ·
             </span>
@@ -739,6 +751,16 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+            {context.isSuperAdminGodMode && (
+              <a
+                href="/super-admin"
+                data-testid="saas-open-superadmin-console-btn"
+                className="sc-btn sc-btn-sm sc-btn-accent"
+              >
+                <Shield className="h-3 w-3" />
+                <span>Super-Admin Console</span>
+              </a>
+            )}
             <button
               type="button"
               data-testid="saas-toggle-login-form"
@@ -1149,16 +1171,24 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                 <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
                   <div className="shrink-0 flex items-center justify-between px-4 py-2.5 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35">
                     <h3 className="font-display text-xs font-semibold text-foreground">
-                      1. Your Workspaces ({context.organizations.length})
+                      {context.isSuperAdminGodMode
+                        ? `1. All Platform Workspaces — God Mode (${context.organizations.length})`
+                        : `1. Your Workspaces (${context.organizations.length})`}
                     </h3>
                     <span className="text-[11px] text-muted-foreground">
-                      Absolute isolated namespaces per team
+                      {context.isSuperAdminGodMode
+                        ? 'Super-Admin omniscient visibility across allocated & unassigned orgs'
+                        : 'Absolute isolated namespaces per team'}
                     </span>
                   </div>
                   <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-[var(--sc-hairline)]">
                     {context.organizations.map((org, idx) => {
                       const isActive = org.orgId === context.activeOrg.orgId;
                       const namespaceUrn = `urn:release-gate:workspace:${org.slug}:${org.orgId}`;
+                      const isUnassignedOrg =
+                        !org.ownerId ||
+                        org.ownerId === 'unassigned' ||
+                        Boolean((org as { isUnassigned?: boolean }).isUnassigned);
                       return (
                         <div
                           key={`${org.orgId}-${idx}`}
@@ -1181,6 +1211,14 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                               >
                                 {org.planTier}
                               </span>
+                              {isUnassignedOrg && (
+                                <span
+                                  data-testid={`saas-org-unassigned-badge-${org.orgId}`}
+                                  className="sc-badge border-amber-500/40 bg-amber-500/12 text-amber-600 dark:text-amber-300"
+                                >
+                                  UNASSIGNED · 0 MEMBERS
+                                </span>
+                              )}
                             </div>
                             <div
                               data-testid={`saas-org-urn-${org.orgId}`}
@@ -1195,6 +1233,10 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                               <span className="opacity-40">·</span>
                               <span>
                                 Today&apos;s Runs: {org.quotas.runsUsedToday} / {org.quotas.maxDailyRuns}
+                              </span>
+                              <span className="opacity-40">·</span>
+                              <span>
+                                Owner: {isUnassignedOrg ? 'unassigned' : org.ownerId}
                               </span>
                             </div>
                           </div>
@@ -1507,7 +1549,7 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                                   )
                                 }
                                 data-testid={`saas-member-role-${m.userId}`}
-                                className="studio-input h-7.5 rounded-lg px-2 text-xs text-foreground"
+                                className="studio-input h-8 rounded-lg px-2 text-xs text-foreground"
                               >
                                 <option value="OWNER">OWNER</option>
                                 <option value="ADMIN">ADMIN</option>
@@ -1691,48 +1733,8 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
               orgLedger={orgLedger}
               allProperties={allProperties}
               ledgerLoading={ledgerLoading}
-              onSimulateLimitReached={async () => {
-                const lim =
-                  orgLedger?.limits.maxDailyRuns || context.activeOrg.quotas.maxDailyRuns;
-                await fetch(
-                  `/api/v1/saas/orgs/${encodeURIComponent(
-                    context.activeOrg.orgId
-                  )}/capacity/configure`,
-                  {
-                    method: 'POST',
-                    headers: authHeaders,
-                    body: JSON.stringify({
-                      customUsage: { runsUsedToday: lim },
-                    }),
-                  }
-                );
-                const trackResp = await fetch(
-                  `/api/v1/saas/orgs/${encodeURIComponent(
-                    context.activeOrg.orgId
-                  )}/activity/track`,
-                  {
-                    method: 'POST',
-                    headers: authHeaders,
-                    body: JSON.stringify({
-                      category: 'SYNTHETIC_RUN',
-                      action: 'TRIGGER_SYNTHETIC_GATE_RUN',
-                      target: 'www.prod.staging',
-                    }),
-                  }
-                );
-                const trackData = await trackResp.json().catch(() => ({}));
-                if (trackData?.context) {
-                  onContextUpdated(trackData.context, sessionToken);
-                }
-                await refreshOrgLedger();
-                if (trackResp.status === 429 || trackData.blockedByCapacity) {
-                  toast.error(
-                    trackData.verdict?.reason || 'Action paused: plan limit reached'
-                  );
-                }
-              }}
               onResetCounters={async () => {
-                await fetch(
+                const resp = await fetch(
                   `/api/v1/saas/orgs/${encodeURIComponent(
                     context.activeOrg.orgId
                   )}/capacity/configure`,
@@ -1744,6 +1746,16 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                     }),
                   }
                 );
+                const data = await resp.json().catch(() => ({}));
+                if (!resp.ok) {
+                  toast.error(
+                    data?.error || 'Only Super-Admin can reset organization quota counters.'
+                  );
+                  return;
+                }
+                if (data?.context) {
+                  onContextUpdated(data.context, sessionToken);
+                }
                 await refreshOrgLedger();
                 toast.success(`Reset usage counters for ${context.activeOrg.name}`);
               }}
@@ -1760,12 +1772,20 @@ export const SaaSAccountOrgModal: React.FC<SaaSAccountOrgModalProps> = ({
                     }),
                   }
                 );
-                if (resp.ok) {
-                  await refreshOrgLedger();
-                  toast.success(
-                    `Switched ${context.activeOrg.name} consumption tier to ${nextTier}`
+                const data = await resp.json().catch(() => ({}));
+                if (!resp.ok) {
+                  toast.error(
+                    data?.error || 'Only Super-Admin can change organization plan tiers.'
                   );
+                  return;
                 }
+                if (data?.context) {
+                  onContextUpdated(data.context, sessionToken);
+                }
+                await refreshOrgLedger();
+                toast.success(
+                  `Switched ${context.activeOrg.name} consumption tier to ${nextTier}`
+                );
               }}
               onRecordMeteredEvent={async (mode) => {
                 const resp = await fetch(
@@ -1863,158 +1883,17 @@ export interface SaaSLoginGateViewProps {
   onAuthenticated: (nextContext: SaaSSessionContext, token: string | null) => void;
 }
 
-interface CutoverStageSnapshot {
-  id: 'headers' | 'cookies' | 'visual';
-  rangeStart: number;
-  rangeEnd: number;
-  kicker: string;
-  title: string;
-  verdictBadge: 'ALIGNED' | 'DRIFT DETECTED' | 'COST-GATED AI';
-  summary: string;
-  candidateLabel: string;
-  baselineLabel: string;
-  rows: Array<{
-    field: string;
-    candidate: string;
-    baseline: string;
-    status: 'MATCH' | 'NORMALIZED' | 'BLOCKER' | 'COST_GATE';
-  }>;
-}
-
-const CUTOVER_STAGE_SNAPSHOTS: CutoverStageSnapshot[] = [
-  {
-    id: 'headers',
-    rangeStart: 0,
-    rangeEnd: 34,
-    kicker: 'CHECK 1 · PAGE HEADERS & REDIRECTS',
-    title: 'Verify Page Status, Caching & Redirects',
-    verdictBadge: 'ALIGNED',
-    summary:
-      'Checks that page status codes, caching times, and redirects match your live website.',
-    candidateLabel: 'New Preview',
-    baselineLabel: 'Live Website',
-    rows: [
-      {
-        field: 'Page Status',
-        candidate: '200 OK · Fast Load',
-        baseline: '200 OK · Fast Load',
-        status: 'MATCH',
-      },
-      {
-        field: 'Browser Cache',
-        candidate: 'Cached for 1 hour',
-        baseline: 'Cached for 1 hour',
-        status: 'MATCH',
-      },
-      {
-        field: 'Redirect Link',
-        candidate: 'preview.example.com/en-us',
-        baseline: 'www.example.com/en-us',
-        status: 'NORMALIZED',
-      },
-      {
-        field: 'HTTPS Security',
-        candidate: 'Enabled (Strict HTTPS)',
-        baseline: 'Enabled (Strict HTTPS)',
-        status: 'MATCH',
-      },
-    ],
-  },
-  {
-    id: 'cookies',
-    rangeStart: 35,
-    rangeEnd: 67,
-    kicker: 'CHECK 2 · LOGIN & SESSION COOKIES',
-    title: 'Keep User Logins Safe & Working',
-    verdictBadge: 'DRIFT DETECTED',
-    summary:
-      'Spots missing security flags on login cookies before users get signed out.',
-    candidateLabel: 'New Preview Cookies',
-    baselineLabel: 'Live Website Cookies',
-    rows: [
-      {
-        field: 'Bot Protection',
-        candidate: 'Secure · Protected',
-        baseline: 'Secure · Protected',
-        status: 'MATCH',
-      },
-      {
-        field: 'Login Session',
-        candidate: 'Missing Secure Flag',
-        baseline: 'Secure · Strict Mode',
-        status: 'BLOCKER',
-      },
-      {
-        field: 'Region Cookie',
-        candidate: 'Domain=.example.com',
-        baseline: 'Domain=.example.com',
-        status: 'MATCH',
-      },
-      {
-        field: 'Safe Share Link',
-        candidate: 'Passwords hidden automatically',
-        baseline: 'Safe to share in Slack',
-        status: 'NORMALIZED',
-      },
-    ],
-  },
-  {
-    id: 'visual',
-    rangeStart: 68,
-    rangeEnd: 100,
-    kicker: 'CHECK 3 · VISUAL PAGE COMPARISON',
-    title: 'Spot Layout Shifts & Broken Buttons',
-    verdictBadge: 'COST-GATED AI',
-    summary:
-      'Takes a real browser screenshot and highlights only the parts of the page that moved.',
-    candidateLabel: 'New Preview Screen',
-    baselineLabel: 'Live Website Screen',
-    rows: [
-      {
-        field: 'Page Screenshot',
-        candidate: '1280×760 Desktop View',
-        baseline: '1280×760 Desktop View',
-        status: 'MATCH',
-      },
-      {
-        field: 'Quick Pixel Check',
-        candidate: 'Skips AI when identical',
-        baseline: '$0 cost for matching pages',
-        status: 'COST_GATE',
-      },
-      {
-        field: 'Smart Layout Check',
-        candidate: 'Highlights moved sections',
-        baseline: 'Flags broken text or buttons',
-        status: 'NORMALIZED',
-      },
-      {
-        field: 'One-Click Approve',
-        candidate: 'Click Accept on planned updates',
-        baseline: 'Marks release Ready',
-        status: 'MATCH',
-      },
-    ],
-  },
-];
-
 export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
   onAuthenticated,
 }) => {
   const [mode, setMode] = useState<'login' | 'register'>('register');
-  const [stageTab, setStageTab] = useState<'architecture' | 'interactive' | 'workflow' | 'plans'>(
-    'architecture'
-  );
+  const [stageTab, setStageTab] = useState<'architecture' | 'plans'>('architecture');
   const authCardRef = useRef<HTMLDivElement>(null);
   const heroStageRef = useRef<HTMLElement>(null);
-  const scrubVideoRef = useRef<HTMLVideoElement>(null);
 
   // Scrollcraft scroll progress (--sc-p) & fine-pointer depth tracking (--sc-mx, --sc-my)
   const [scrollProgress, setScrollProgress] = useState(0);
   const [pointerOffset, setPointerOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-
-  // Interactive 3-Dimension Edge Cutover Scrubbing Stage State (Engineered Peak)
-  const [scrubPercent, setScrubPercent] = useState<number>(74);
   const [selectedPopId, setSelectedPopId] = useState<string>('nrt-tokyo');
 
   // Login Form State (zero hardcoded credentials or pre-filled orgs)
@@ -2051,6 +1930,13 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
 
   const [busy, setBusy] = useState(false);
 
+  const primaryManagedHost = useMemo(() => {
+    const firstProp = DEFAULT_TEMPLATE_CONFIG.properties[0];
+    const firstEnv = firstProp?.envs?.[0];
+    const mappedHost = firstEnv?.hostMap ? Object.keys(firstEnv.hostMap)[0] : undefined;
+    return mappedHost || `www.${DEFAULT_TEMPLATE_CONFIG.branding.defaultDomain}`;
+  }, []);
+
   const selectedPop = useMemo(
     () =>
       resolveExecutionPopOption(selectedPopId) ||
@@ -2065,22 +1951,6 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
       },
     [selectedPopId]
   );
-
-  const activeStageSnapshot = useMemo<CutoverStageSnapshot>(() => {
-    if (scrubPercent <= 34) return CUTOVER_STAGE_SNAPSHOTS[0];
-    if (scrubPercent <= 67) return CUTOVER_STAGE_SNAPSHOTS[1];
-    return CUTOVER_STAGE_SNAPSHOTS[2];
-  }, [scrubPercent]);
-
-  // Synchronize video playhead when user drags the Cutover Scrubbing Stage slider
-  useEffect(() => {
-    const vid = scrubVideoRef.current;
-    if (!vid || !Number.isFinite(vid.duration) || vid.duration <= 0) return;
-    const targetTime = (scrubPercent / 100) * vid.duration;
-    if (Math.abs(vid.currentTime - targetTime) > 0.15) {
-      vid.currentTime = targetTime;
-    }
-  }, [scrubPercent]);
 
   // Scrollcraft 60fps scroll progress tracker (writes only transform-driving state via rAF)
   useEffect(() => {
@@ -2277,40 +2147,37 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
         } as React.CSSProperties
       }
     >
-      {/* Atmospheric Editorial Ribbon Backdrop (Subtle Obsidian Blend) */}
+      {/* Hallmark Cobalt Generated 8x16 Cell ASCII Traffic Field + 1px Ruled Grid */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <img
-          src={heroSculptureImg}
-          alt=""
-          className="h-full w-full object-cover opacity-35 mix-blend-screen scale-105"
-          style={{
-            transform:
-              'translate3d(calc(var(--sc-mx, 0) * -10px), calc(var(--sc-my, 0) * -6px), 0) scale(1.06)',
-            transition: 'transform 220ms cubic-bezier(0.23, 1, 0.32, 1)',
-            maskImage:
-              'radial-gradient(ellipse 80% 75% at 32% 48%, rgba(0,0,0,0.95) 15%, rgba(0,0,0,0.28) 65%, transparent 100%)',
-            WebkitMaskImage:
-              'radial-gradient(ellipse 80% 75% at 32% 48%, rgba(0,0,0,0.95) 15%, rgba(0,0,0,0.28) 65%, transparent 100%)',
-          }}
+        <CobaltAsciiField
+          pointerX={pointerOffset.x}
+          pointerY={pointerOffset.y}
+          popCode={selectedPop.popCode}
+          className="h-full w-full opacity-95"
         />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(880px circle at 18% 20%, rgba(56, 189, 248, 0.08), transparent 68%)',
-          }}
-        />
+        <div className="absolute inset-0 sc-hairline-grid opacity-30" />
       </div>
 
-      {/* Top Bar: Borderless Floating Header with Motion Sliding Tab Indicator */}
-      <header className="shrink-0 relative z-30 border-b border-white/[0.1] bg-[var(--sc-canvas)]/92 backdrop-blur-xl">
+      {/* Top Bar: Strict 3-Zone Contract with Hallmark Cobalt Keycap Action */}
+      <header className="shrink-0 relative z-30 border-b border-[var(--sc-hairline)] bg-[var(--sc-canvas)]/95 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-8 px-5 sm:px-8">
           <button
             type="button"
             onClick={() => setStageTab('architecture')}
-            className="flex items-center gap-2.5 font-display text-base font-bold tracking-tight text-[var(--sc-ink)] cursor-pointer whitespace-nowrap shrink-0"
+            className="flex items-center gap-2 font-display text-base font-semibold tracking-tight text-[var(--sc-ink)] cursor-pointer whitespace-nowrap shrink-0"
           >
-            <span className="h-2 w-2 rounded-full bg-[var(--sc-accent)] shadow-[0_0_12px_var(--sc-accent)]" />
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+              className="text-[var(--sc-accent)] shrink-0"
+            >
+              <path d="M4 5H10V19H4V5Z" stroke="currentColor" strokeWidth="2.2" />
+              <path d="M14 5H20V19H14V5Z" stroke="currentColor" strokeWidth="2.2" />
+              <path d="M10 12H14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="square" />
+            </svg>
             <span>Release Gate</span>
           </button>
 
@@ -2320,9 +2187,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
           >
             {[
               { id: 'architecture', label: '1. Overview' },
-              { id: 'interactive', label: '2. Live Example' },
-              { id: 'workflow', label: '3. How It Works' },
-              { id: 'plans', label: '4. Plans' },
+              { id: 'plans', label: '2. Plans' },
             ].map((tab) => {
               const active = stageTab === tab.id;
               return (
@@ -2331,7 +2196,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                   type="button"
                   data-testid={`landing-stage-tab-${tab.id}`}
                   onClick={() =>
-                    setStageTab(tab.id as 'architecture' | 'interactive' | 'workflow' | 'plans')
+                    setStageTab(tab.id as 'architecture' | 'plans')
                   }
                   className={`relative h-14 px-1 text-xs transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center ${
                     active
@@ -2344,7 +2209,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                     <motion.div
                       layoutId="landing-nav-underline"
                       transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                      className="absolute inset-x-0 bottom-0 h-0.5 rounded-sm bg-[var(--sc-accent)]"
+                      className="absolute inset-x-0 bottom-0 h-0.5 bg-[var(--sc-accent)]"
                     />
                   )}
                 </button>
@@ -2359,7 +2224,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                 setMode((prev) => (prev === 'register' ? 'login' : 'register'));
               }}
               data-testid="saas-nav-signin-btn"
-              className="inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-[var(--sc-accent)] px-3.5 text-xs font-semibold text-[var(--sc-accent-ink)] hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap shrink-0 shadow-[0_4px_18px_-4px_rgba(56,189,248,0.45)]"
+              className="sc-btn sc-btn-primary h-9 px-4"
             >
               <span>{mode === 'register' ? 'Sign In' : 'Create Account'}</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -2368,7 +2233,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
         </div>
       </header>
 
-      {/* Open Asymmetric Split Stage: Architectural Left Canvas + Floating Studio Glass Auth Sheet */}
+      {/* Hallmark Cobalt Ruled Architectural Drafting Ledger: 1px Ruled Split Stage */}
       <section
         id="product-overview"
         ref={heroStageRef}
@@ -2382,52 +2247,39 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
             y: Number(ny.toFixed(3)),
           });
         }}
-        className="relative flex-1 min-h-0 overflow-y-auto lg:overflow-hidden px-5 sm:px-8 py-4 lg:py-5 flex flex-col"
+        className="relative flex-1 min-h-0 overflow-y-auto lg:overflow-hidden px-4 sm:px-8 py-3 lg:py-4 flex flex-col"
       >
-        <div className="relative mx-auto grid flex-1 min-h-0 w-full max-w-7xl grid-cols-1 gap-8 lg:grid-cols-12 items-stretch">
-          {/* Left 7 Columns: Open Unboxed Product Tour Canvas (Zero Outer Box) */}
+        <div className="relative mx-auto grid flex-1 min-h-0 w-full max-w-7xl grid-cols-1 lg:grid-cols-12 items-stretch border border-[var(--sc-hairline-strong)] bg-[var(--sc-surface)]/92 backdrop-blur-md">
+          {/* Left 7 Columns: Ruled Architectural Engineering Ledger */}
           <div
             data-testid="landing-left-stage-frame"
-            className="lg:col-span-7 flex flex-col justify-between h-full min-h-[640px] lg:min-h-0 py-1 pr-0 lg:pr-4"
+            className="lg:col-span-7 flex flex-col justify-between h-full min-h-[640px] lg:min-h-0 border-b lg:border-b-0 lg:border-r border-[var(--sc-hairline-strong)]"
           >
-            {/* Zone A: Persistent Editorial Headline Anchor */}
-            <div className="shrink-0 space-y-2.5 pb-4 border-b border-white/[0.08]">
-              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tracking-wider text-[var(--sc-ink-soft)]">
-                <div>
-                  <span className="text-[var(--sc-accent)] font-semibold">
-                    WEBSITE RELEASE CHECKER
-                  </span>
-                  <span className="mx-2 opacity-40">·</span>
-                  <span>PRIVATE WORKSPACES</span>
-                  <span className="mx-2 opacity-40">·</span>
-                  <span>VISUAL COMPARISON</span>
-                </div>
-                <span className="text-[var(--sc-ink)] font-semibold tabular-nums">
-                  {selectedPop.city}
+            {/* Zone A: Ruled Editorial Headline Band */}
+            <div className="shrink-0 space-y-2 px-5 py-4 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-elevated)]/60">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[var(--sc-ink-soft)]">
+                <span>Synthetic Release Gate · Edge Regression Verifier</span>
+                <span className="text-[var(--sc-accent)] font-semibold tabular-nums">
+                  PoP {selectedPop.popCode} · {selectedPop.city} · {selectedPop.stagingEdgeIp}
                 </span>
               </div>
-
-              <div className="space-y-1.5">
-                <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--sc-ink)] leading-[1.08] text-balance">
-                  Catch Website Issues Before Your Users Do.
-                </h1>
-                <p className="text-xs sm:text-[13px] text-[var(--sc-ink-soft)] leading-relaxed max-w-2xl">
-                  Compare your <strong className="text-[var(--sc-ink)] font-medium">New Preview vs. Live Website</strong>{' '}
-                  in one click — checking page links, login cookies, and visual layout automatically.
-                </p>
-              </div>
+              <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--sc-ink)] leading-[1.04] text-balance">
+                Catch Website Issues Before Your Users Do
+              </h1>
+              <p className="text-xs sm:text-[13px] text-[var(--sc-ink-soft)] leading-relaxed max-w-2xl">
+                Compare your <strong className="text-[var(--sc-ink)] font-medium">New Preview vs. Live Website</strong>{' '}
+                across global edge PoPs — verifying HTTP headers, login cookies, and cost-gated visual diffs.
+              </p>
 
               {/* Mobile-only Stage Switcher */}
               <div
-                className="flex md:hidden items-center gap-1 rounded-lg bg-white/[0.06] p-1 border border-white/[0.08]"
+                className="flex md:hidden items-center gap-1 pt-1"
                 role="tablist"
                 aria-label="Inspection stage views"
               >
                 {[
                   { id: 'architecture', short: '1. Overview' },
-                  { id: 'interactive', short: '2. Example' },
-                  { id: 'workflow', short: '3. Steps' },
-                  { id: 'plans', short: '4. Plans' },
+                  { id: 'plans', short: '2. Plans' },
                 ].map((tab) => {
                   const active = stageTab === tab.id;
                   return (
@@ -2437,14 +2289,12 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                       role="tab"
                       aria-selected={active}
                       onClick={() =>
-                        setStageTab(
-                          tab.id as 'architecture' | 'interactive' | 'workflow' | 'plans'
-                        )
+                        setStageTab(tab.id as 'architecture' | 'plans')
                       }
-                      className={`flex-1 rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`flex-1 h-7 rounded px-2 text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
                         active
                           ? 'bg-[var(--sc-accent)] text-[var(--sc-accent-ink)] font-semibold'
-                          : 'text-[var(--sc-ink-soft)] hover:text-[var(--sc-ink)]'
+                          : 'bg-[var(--sc-surface-soft)] text-[var(--sc-ink-soft)] hover:text-[var(--sc-ink)]'
                       }`}
                     >
                       {tab.short}
@@ -2454,403 +2304,206 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
               </div>
             </div>
 
-            {/* Zone B: Animated Unboxed Content Viewport */}
-            <div className="flex-1 min-h-0 flex flex-col py-4">
+            {/* Zone B: Ruled Content Viewport with Real @lucasmarkes/hairline Figures */}
+            <div className="flex-1 min-h-0 flex flex-col">
               <AnimatePresence mode="wait">
                 {stageTab === 'architecture' && (
                   <motion.div
                     key="architecture"
-                    initial={{ opacity: 0, y: 6 }}
+                    initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
-                    className="flex-1 flex flex-col justify-between gap-4"
+                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                    className="flex-1 flex flex-col justify-between"
                     data-testid="stage-panel-architecture"
                   >
-                    {/* Sub-block 1: Floating Test Location Pills */}
-                    <div className="space-y-2">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <div className="text-xs font-semibold text-[var(--sc-ink)]">
-                            1. Pick a Test Location
+                    {/* Upper Ruled Split: 6 Edge PoP Keycaps + Zero-Secret curl vs Real @lucasmarkes/hairline Figure */}
+                    <div className="grid grid-cols-1 sm:grid-cols-12 border-b border-[var(--sc-hairline)]">
+                      <div className="sm:col-span-7 p-4 flex flex-col justify-between gap-3 border-b sm:border-b-0 sm:border-r border-[var(--sc-hairline)]">
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-display text-xs font-semibold text-[var(--sc-ink)]">
+                              1. Select Global Edge PoP
+                            </span>
+                            <span className="font-mono text-[11px] text-[var(--sc-ink-soft)] tabular-nums">
+                              {selectedPop.stagingEdgeIp} → {selectedPop.prodEdgeIp}
+                            </span>
                           </div>
-                          <div className="text-xs text-[var(--sc-ink-soft)]">
-                            Check how your site loads for visitors around the world.
+
+                          <div
+                            className="grid grid-cols-3 gap-1.5"
+                            role="group"
+                            aria-label="Select Test Location"
+                          >
+                            {GLOBAL_EXECUTION_POPS.slice(0, 6).map((pop) => {
+                              const active = pop.id === selectedPop.id;
+                              return (
+                                <button
+                                  key={pop.id}
+                                  type="button"
+                                  onClick={() => setSelectedPopId(pop.id)}
+                                  data-testid={`hero-pop-pill-${pop.popCode}`}
+                                  className={`relative flex flex-col items-start justify-between px-2.5 py-1.5 font-mono text-left transition-all cursor-pointer ${
+                                    active
+                                      ? 'sc-cut-panel bg-[var(--sc-accent)]/15 border-[var(--sc-accent)] text-[var(--sc-ink)] shadow-[0_2px_0_0_var(--sc-accent-edge)]'
+                                      : 'sc-cut-panel bg-[var(--sc-surface-soft)] text-[var(--sc-ink-soft)] hover:text-[var(--sc-ink)] hover:border-[var(--sc-hairline-strong)]'
+                                  }`}
+                                >
+                                  <div className="flex items-center justify-between w-full">
+                                    <span
+                                      className={`text-xs font-semibold ${
+                                        active ? 'text-[var(--sc-accent)]' : 'text-[var(--sc-ink)]'
+                                      }`}
+                                    >
+                                      {pop.popCode}
+                                    </span>
+                                    <span className="text-[10px] text-[var(--sc-ink-soft)] tabular-nums">
+                                      {pop.awsRegion}
+                                    </span>
+                                  </div>
+                                  <span className="text-[10px] truncate w-full mt-0.5">
+                                    {pop.city}
+                                  </span>
+                                </button>
+                              );
+                            })}
                           </div>
                         </div>
-                        <span className="font-mono text-xs text-[var(--sc-accent)] font-semibold tabular-nums">
-                          {selectedPop.popCode} · {selectedPop.city}
-                        </span>
-                      </div>
 
-                      <div
-                        className="grid grid-cols-3 sm:grid-cols-6 gap-2"
-                        role="group"
-                        aria-label="Select Test Location"
-                      >
-                        {GLOBAL_EXECUTION_POPS.slice(0, 6).map((pop) => {
-                          const active = pop.id === selectedPop.id;
-                          return (
+                        {/* Cut-Corner Command Chip with Working Copy Keycap */}
+                        <div className="sc-cut-panel bg-[var(--sc-canvas)] px-3 py-2 font-mono text-xs space-y-1">
+                          <div className="flex items-center justify-between gap-2 text-[10px] text-[var(--sc-ink-soft)]">
+                            <span>Zero-secret curl --resolve probe</span>
                             <button
-                              key={pop.id}
                               type="button"
-                              onClick={() => setSelectedPopId(pop.id)}
-                              data-testid={`hero-pop-pill-${pop.popCode}`}
-                              className={`relative flex flex-col items-start justify-between rounded-xl px-3 py-2 font-mono text-left transition-colors cursor-pointer ${
-                                active
-                                  ? 'bg-[var(--sc-accent)]/18 text-[var(--sc-accent)] ring-1 ring-[var(--sc-accent)]/50'
-                                  : 'bg-white/[0.06] text-[var(--sc-ink-soft)] hover:bg-white/[0.11] hover:text-[var(--sc-ink)]'
-                              }`}
+                              onClick={() => {
+                                const cmd = `curl -sS -D - -o /dev/null --resolve "${primaryManagedHost}:443:${selectedPop.stagingEdgeIp}" "https://${primaryManagedHost}/"`;
+                                navigator.clipboard?.writeText(cmd).catch(() => undefined);
+                                toast.success(`Copied ${selectedPop.popCode} zero-secret curl command`);
+                              }}
+                              className="inline-flex items-center gap-1 text-[var(--sc-accent)] hover:underline cursor-pointer"
                             >
-                              <div className="flex items-center justify-between w-full">
-                                <span className={`text-xs font-bold ${active ? 'text-[var(--sc-accent)]' : 'text-[var(--sc-ink)]'}`}>
-                                  {pop.popCode}
-                                </span>
-                                <Globe className="h-3 w-3 shrink-0" />
-                              </div>
-                              <span className="text-[11px] truncate w-full mt-0.5">
-                                {pop.city}
-                              </span>
+                              <Copy className="h-2.5 w-2.5" />
+                              <span>Copy cmd</span>
                             </button>
-                          );
-                        })}
+                          </div>
+                          <code className="block overflow-x-auto text-[11px] text-[var(--sc-ink)] whitespace-nowrap py-0.5">
+                            curl -sS -D - -o /dev/null --resolve &quot;{primaryManagedHost}:443:
+                            {selectedPop.stagingEdgeIp}&quot; &quot;https://{primaryManagedHost}/&quot;
+                          </code>
+                        </div>
+                      </div>
+
+                      {/* Real @lucasmarkes/hairline/react Interactive Router Plinth */}
+                      <div className="sm:col-span-5 p-3 flex flex-col justify-center bg-[var(--hairline-plate)]">
+                        <HairlineRouter
+                          popCode={selectedPop.popCode}
+                          edgeIp={selectedPop.stagingEdgeIp}
+                          intensity={0.78}
+                          play
+                          theme="dark"
+                          className="w-full h-full border-0"
+                        />
                       </div>
                     </div>
 
-                    {/* Sub-block 2: Borderless Translucent Command Ribbon */}
-                    <div className="rounded-xl bg-white/[0.045] px-4 py-3 font-mono text-xs space-y-1.5 backdrop-blur-md">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--sc-ink-soft)]">
-                        <span>Shareable test command (passwords hidden automatically)</span>
-                        <span className="tabular-nums text-[var(--sc-ink)]">
-                          Preview: {selectedPop.stagingEdgeIp} · Live: {selectedPop.prodEdgeIp}
-                        </span>
-                      </div>
-                      <code className="block overflow-x-auto text-xs text-[var(--sc-accent)] whitespace-nowrap py-0.5">
-                        curl -sS -D - -o /dev/null --resolve &quot;www.example.com:443:
-                        {selectedPop.stagingEdgeIp}&quot; &quot;https://www.example.com/&quot;
-                      </code>
-                    </div>
-
-                    {/* Sub-block 3: Open 3-Column Editorial Check Matrix (Hairline Dividers Only, Zero Outer Box) */}
-                    <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08]">
-                      <div className="py-2 sm:pr-4 flex flex-col justify-between">
+                    {/* Lower Ruled 3-Column Gate Specification Ledger */}
+                    <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--sc-hairline)]">
+                      <div className="p-4 flex flex-col justify-between">
                         <div className="space-y-1">
-                          <div className="font-display text-lg font-bold text-[var(--sc-accent)]">
-                            01
+                          <div className="flex items-baseline justify-between">
+                            <span className="font-display text-xl font-semibold text-[var(--sc-ink)] tabular-nums">
+                              200 OK
+                            </span>
+                            <span className="font-mono text-[11px] text-[var(--sc-accent)] font-semibold">
+                              01 · Headers
+                            </span>
                           </div>
                           <div className="text-xs font-semibold text-[var(--sc-ink)]">
-                            Redirects &amp; Speed
+                            Redirects &amp; Edge Headers
                           </div>
                           <p className="text-[11px] text-[var(--sc-ink-soft)] leading-relaxed">
-                            Makes sure pages load fast and redirect to the right place.
+                            Normalizes hostMap redirects and verifies cache-control, HSTS, and status parity.
                           </p>
                         </div>
-                        <div className="flex-1 flex flex-col justify-evenly divide-y divide-white/[0.06] my-2 font-mono text-[11px]">
+                        <div className="divide-y divide-[var(--sc-hairline)] my-2 font-mono text-[11px]">
                           <div className="flex items-center justify-between py-1.5">
-                            <span className="text-[var(--sc-ink-soft)]">Page Status</span>
-                            <span className="text-[var(--sc-ink)]">200 OK</span>
+                            <span className="text-[var(--sc-ink-soft)]">Status &amp; Hops</span>
+                            <span className="text-[var(--sc-ink)]">Exact Match</span>
                           </div>
                           <div className="flex items-center justify-between py-1.5">
-                            <span className="text-[var(--sc-ink-soft)]">Redirects</span>
-                            <span className="text-[var(--sc-ink)]">Auto-Matched</span>
-                          </div>
-                          <div className="flex items-center justify-between py-1.5">
-                            <span className="text-[var(--sc-ink-soft)]">HTTPS</span>
-                            <span className="text-[var(--sc-ink)]">Verified</span>
+                            <span className="text-[var(--sc-ink-soft)]">Location Host</span>
+                            <span className="text-[var(--sc-ink)]">Normalized</span>
                           </div>
                         </div>
                         <div className="font-mono text-[10px] text-emerald-400">
-                          ✓ Checked Automatically
+                          ✓ Checked automatically
                         </div>
                       </div>
 
-                      <div className="py-2 sm:px-4 flex flex-col justify-between">
+                      <div className="p-4 flex flex-col justify-between">
                         <div className="space-y-1">
-                          <div className="font-display text-lg font-bold text-[var(--sc-accent)]">
-                            02
+                          <div className="flex items-baseline justify-between">
+                            <span className="font-display text-xl font-semibold text-[var(--sc-ink)] tabular-nums">
+                              0 Leaks
+                            </span>
+                            <span className="font-mono text-[11px] text-[var(--sc-accent)] font-semibold">
+                              02 · Cookies
+                            </span>
                           </div>
                           <div className="text-xs font-semibold text-[var(--sc-ink)]">
-                            Cookie Safety
+                            Set-Cookie Session Parity
                           </div>
                           <p className="text-[11px] text-[var(--sc-ink-soft)] leading-relaxed">
-                            Protects user sign-in sessions and shopping carts from breaking.
+                            Audits Secure, HttpOnly, SameSite, and domain attributes across preview and live edges.
                           </p>
                         </div>
-                        <div className="flex-1 flex flex-col justify-evenly divide-y divide-white/[0.06] my-2 font-mono text-[11px]">
+                        <div className="divide-y divide-[var(--sc-hairline)] my-2 font-mono text-[11px]">
                           <div className="flex items-center justify-between py-1.5">
-                            <span className="text-[var(--sc-ink-soft)]">Login Cookie</span>
-                            <span className="text-[var(--sc-ink)]">Protected</span>
+                            <span className="text-[var(--sc-ink-soft)]">Auth Flags</span>
+                            <span className="text-[var(--sc-ink)]">Secure · HttpOnly</span>
                           </div>
                           <div className="flex items-center justify-between py-1.5">
-                            <span className="text-[var(--sc-ink-soft)]">HTTPS Lock</span>
-                            <span className="text-[var(--sc-ink)]">Enforced</span>
-                          </div>
-                          <div className="flex items-center justify-between py-1.5">
-                            <span className="text-[var(--sc-ink-soft)]">Share Links</span>
-                            <span className="text-[var(--sc-ink)]">Secrets Hidden</span>
+                            <span className="text-[var(--sc-ink-soft)]">Reproduction</span>
+                            <span className="text-[var(--sc-ink)]">Secrets Stripped</span>
                           </div>
                         </div>
                         <div className="font-mono text-[10px] text-emerald-400">
-                          ✓ Zero Broken Sessions
+                          ✓ Zero broken sessions
                         </div>
                       </div>
 
-                      <div className="py-2 sm:pl-4 flex flex-col justify-between">
+                      <div className="p-4 flex flex-col justify-between">
                         <div className="space-y-1">
-                          <div className="font-display text-lg font-bold text-[var(--sc-accent)]">
-                            03
+                          <div className="flex items-baseline justify-between">
+                            <span className="font-display text-xl font-semibold text-[var(--sc-ink)] tabular-nums">
+                              $0 Gate
+                            </span>
+                            <span className="font-mono text-[11px] text-[var(--sc-accent)] font-semibold">
+                              03 · Visual AI
+                            </span>
                           </div>
                           <div className="text-xs font-semibold text-[var(--sc-ink)]">
-                            Visual Screenshot Diff
+                            0.1% Cost-Gated Visual Diff
                           </div>
                           <p className="text-[11px] text-[var(--sc-ink-soft)] leading-relaxed">
-                            Compares screenshots side-by-side and highlights what moved.
+                            Identical screens (&lt;0.1% pixel diff) pass at $0 without invoking Bedrock Nova Lite.
                           </p>
                         </div>
-                        <div className="flex-1 flex flex-col justify-evenly divide-y divide-white/[0.06] my-2 font-mono text-[11px]">
+                        <div className="divide-y divide-[var(--sc-hairline)] my-2 font-mono text-[11px]">
                           <div className="flex items-center justify-between py-1.5">
-                            <span className="text-[var(--sc-ink-soft)]">Screen Size</span>
+                            <span className="text-[var(--sc-ink-soft)]">Viewport</span>
                             <span className="text-[var(--sc-ink)]">1280×760 HD</span>
                           </div>
                           <div className="flex items-center justify-between py-1.5">
-                            <span className="text-[var(--sc-ink-soft)]">Same Screen</span>
-                            <span className="text-[var(--sc-ink)]">$0 Cost</span>
-                          </div>
-                          <div className="flex items-center justify-between py-1.5">
-                            <span className="text-[var(--sc-ink-soft)]">Approval</span>
-                            <span className="text-[var(--sc-ink)]">1-Click Accept</span>
+                            <span className="text-[var(--sc-ink-soft)]">&lt;0.1% Diff</span>
+                            <span className="text-[var(--sc-ink)]">$0 Auto-Waived</span>
                           </div>
                         </div>
                         <div className="font-mono text-[10px] text-[var(--sc-accent)]">
-                          ✦ Instant Highlights
+                          → 1-click baseline accept
                         </div>
                       </div>
-                    </div>
-                  </motion.div>
-                )}
-
-                {stageTab === 'interactive' && (
-                  <motion.div
-                    key="interactive"
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
-                    id="cutover-scrub-stage"
-                    data-testid="scrollcraft-ground-inversion-peak"
-                    className="flex-1 flex flex-col justify-between gap-4"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <div className="text-xs font-semibold text-[var(--sc-ink)]">
-                          2. Interactive Comparison Example
-                        </div>
-                        <div className="text-xs text-[var(--sc-ink-soft)]">
-                          Click a check below or drag the slider to see a sample report.
-                        </div>
-                      </div>
-                      <div className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] bg-white/[0.05] p-1">
-                        {CUTOVER_STAGE_SNAPSHOTS.map((snap) => {
-                          const isCurrent = activeStageSnapshot.id === snap.id;
-                          const midPoint = Math.round((snap.rangeStart + snap.rangeEnd) / 2);
-                          return (
-                            <button
-                              key={snap.id}
-                              type="button"
-                              onClick={() => setScrubPercent(midPoint)}
-                              data-testid={`scrub-stage-btn-${snap.id}`}
-                              className={`relative h-7 rounded-md px-3 font-mono text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                                isCurrent
-                                  ? 'text-[var(--sc-accent-ink)] font-semibold'
-                                  : 'text-[var(--sc-ink-soft)] hover:text-[var(--sc-ink)]'
-                              }`}
-                            >
-                              {isCurrent && (
-                                <motion.span
-                                  layoutId="scrub-stage-pill"
-                                  transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                                  className="absolute inset-0 rounded-md bg-[var(--sc-accent)] -z-0"
-                                />
-                              )}
-                              <span className="relative z-10">
-                                {snap.id === 'headers'
-                                  ? '1. Headers'
-                                  : snap.id === 'cookies'
-                                  ? '2. Cookies'
-                                  : '3. Visuals'}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    <div className="rounded-xl bg-white/[0.045] px-4 py-3 space-y-2 backdrop-blur-md">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                        <span className="font-medium text-[var(--sc-ink)]">
-                          {activeStageSnapshot.kicker}
-                        </span>
-                        <span className="text-[var(--sc-accent)] font-semibold tabular-nums">
-                          Step: {scrubPercent}% · Result: {activeStageSnapshot.verdictBadge}
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min={0}
-                        max={100}
-                        value={scrubPercent}
-                        aria-label="Scrub cutover verification timeline"
-                        data-testid="cutover-scrub-slider"
-                        onChange={(e) => setScrubPercent(Number(e.target.value))}
-                        className="w-full accent-[var(--sc-accent)] cursor-pointer"
-                      />
-                    </div>
-
-                    <div className="flex-1 overflow-x-auto flex flex-col justify-between">
-                      <table className="w-full text-left text-xs">
-                        <thead className="border-b border-white/[0.12] bg-white/[0.04] font-mono text-[11px] uppercase tracking-wider text-[var(--sc-ink-soft)]">
-                          <tr>
-                            <th className="px-3 py-2.5">What We Checked</th>
-                            <th className="px-3 py-2.5">{activeStageSnapshot.candidateLabel}</th>
-                            <th className="px-3 py-2.5">{activeStageSnapshot.baselineLabel}</th>
-                            <th className="px-3 py-2.5 text-right">Status</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-white/[0.07] font-mono text-xs">
-                          {activeStageSnapshot.rows.map((row) => (
-                            <tr key={row.field}>
-                              <td className="px-3 py-3 font-medium text-[var(--sc-ink)]">
-                                {row.field}
-                              </td>
-                              <td className="px-3 py-3 text-[var(--sc-ink-soft)]">
-                                {row.candidate}
-                              </td>
-                              <td className="px-3 py-3 text-[var(--sc-ink-soft)]">
-                                {row.baseline}
-                              </td>
-                              <td className="px-3 py-3 text-right font-semibold">
-                                <span
-                                  className={
-                                    row.status === 'BLOCKER'
-                                      ? 'text-rose-400'
-                                      : row.status === 'COST_GATE'
-                                      ? 'text-[var(--sc-accent)]'
-                                      : 'text-emerald-400'
-                                  }
-                                >
-                                  {row.status}
-                                </span>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                      <div className="border-t border-white/[0.08] pt-2.5 px-3 flex items-center justify-between gap-4 text-xs">
-                        <span className="text-[var(--sc-ink-soft)] truncate">
-                          {activeStageSnapshot.summary}
-                        </span>
-                        <span className="font-mono text-[11px] text-[var(--sc-ink)] shrink-0 tabular-nums">
-                          4 of 4 checks complete
-                        </span>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-
-                {stageTab === 'workflow' && (
-                  <motion.div
-                    key="workflow"
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
-                    id="how-it-works"
-                    className="flex-1 flex flex-col justify-between gap-4"
-                    data-testid="stage-panel-workflow"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <div className="text-xs font-semibold text-[var(--sc-ink)]">
-                          3. Four Simple Steps to Safe Releases
-                        </div>
-                        <div className="text-xs text-[var(--sc-ink-soft)]">
-                          From picking your website to approving changes in seconds.
-                        </div>
-                      </div>
-                      <span className="font-mono text-xs text-[var(--sc-accent)] font-semibold">
-                        Ready in 60 Seconds
-                      </span>
-                    </div>
-
-                    {/* Open Cross-Hairline 2x2 Architectural Grid (Zero Card Boxes) */}
-                    <div className="flex-1 grid grid-cols-1 sm:grid-cols-2">
-                      {[
-                        {
-                          num: '01',
-                          phase: 'PICK YOUR SITE',
-                          title: 'Choose Website & Location',
-                          desc: 'Select the website you want to test and pick a visitor location.',
-                          contract: '9 Global Test Locations',
-                          icon: Globe,
-                          cellBorder: 'sm:border-r sm:border-b border-white/[0.08]',
-                        },
-                        {
-                          num: '02',
-                          phase: 'RUN LIVE CHECK',
-                          title: 'Compare Preview vs. Live',
-                          desc: 'We open both versions in a real browser and capture pages & cookies.',
-                          contract: 'One-Click Browser Test',
-                          icon: Play,
-                          cellBorder: 'sm:border-b border-white/[0.08]',
-                        },
-                        {
-                          num: '03',
-                          phase: 'REVIEW CHANGES',
-                          title: 'Spot Differences Instantly',
-                          desc: 'See side-by-side highlights of any changed headers, cookies, or layouts.',
-                          contract: 'Clear Visual Highlights',
-                          icon: SlidersHorizontal,
-                          cellBorder: 'sm:border-r border-white/[0.08]',
-                        },
-                        {
-                          num: '04',
-                          phase: 'APPROVE & SHIP',
-                          title: 'Accept Planned Updates',
-                          desc: 'Click Accept on intentional changes to mark your release Ready to Go.',
-                          contract: 'Private Team Workspace',
-                          icon: Terminal,
-                          cellBorder: '',
-                        },
-                      ].map((item) => {
-                        const Icon = item.icon;
-                        return (
-                          <div
-                            key={item.phase}
-                            className={`p-5 flex flex-col justify-between space-y-2.5 border-b sm:border-b-0 ${item.cellBorder}`}
-                          >
-                            <div className="space-y-1.5">
-                              <div className="flex items-center justify-between">
-                                <span className="font-display text-lg font-bold text-[var(--sc-accent)]">
-                                  {item.num}{' '}
-                                  <span className="font-mono text-[10px] font-semibold tracking-wider text-[var(--sc-ink-soft)] ml-1">
-                                    {item.phase}
-                                  </span>
-                                </span>
-                                <Icon className="h-3.5 w-3.5 text-[var(--sc-ink-soft)]" />
-                              </div>
-                              <h3 className="text-sm font-semibold text-[var(--sc-ink)]">
-                                {item.title}
-                              </h3>
-                              <p className="text-xs text-[var(--sc-ink-soft)] leading-relaxed">
-                                {item.desc}
-                              </p>
-                            </div>
-                            <div className="font-mono text-[11px] text-[var(--sc-ink)] truncate">
-                              → {item.contract}
-                            </div>
-                          </div>
-                        );
-                      })}
                     </div>
                   </motion.div>
                 )}
@@ -2858,21 +2511,21 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                 {stageTab === 'plans' && (
                   <motion.div
                     key="plans"
-                    initial={{ opacity: 0, y: 6 }}
+                    initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                     id="pricing-tiers"
-                    className="flex-1 flex flex-col justify-between gap-4"
+                    className="flex-1 flex flex-col justify-between"
                     data-testid="stage-panel-plans"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--sc-hairline)]">
                       <div>
                         <div className="text-xs font-semibold text-[var(--sc-ink)]">
-                          4. 3 Affordable Workspace Plans
+                          2. Managed SaaS Workspace Plans
                         </div>
                         <div className="text-xs text-[var(--sc-ink-soft)]">
-                          Simple, predictable lower limits with private workspaces and $0 cost-gated identical visual diffs.
+                          Private team namespaces, SHA-256 double-entry statement ledger, and $0 cost-gated identical screens.
                         </div>
                       </div>
                       <span className="font-mono text-xs text-[var(--sc-accent)] font-semibold">
@@ -2880,7 +2533,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                       </span>
                     </div>
 
-                    <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08]">
+                    <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--sc-hairline)]">
                       {[
                         {
                           tier: 'FREE' as SaaSPlanTier,
@@ -2929,8 +2582,8 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                         return (
                           <div
                             key={plan.tier}
-                            className={`px-4 py-3 flex flex-col justify-between gap-3 rounded-xl transition-colors ${
-                              isSelected ? 'bg-[var(--sc-accent)]/10' : ''
+                            className={`p-4 flex flex-col justify-between gap-3 transition-colors ${
+                              isSelected ? 'bg-[var(--sc-accent)]/[0.08]' : ''
                             }`}
                           >
                             <div className="space-y-1">
@@ -2938,7 +2591,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                                 <span className="font-mono text-xs font-bold text-[var(--sc-accent)]">
                                   {plan.tier}
                                 </span>
-                                <span className="font-mono text-xs font-bold text-[var(--sc-ink)] tabular-nums">
+                                <span className="font-display text-base font-semibold text-[var(--sc-ink)] tabular-nums">
                                   {plan.price}
                                 </span>
                               </div>
@@ -2947,7 +2600,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                               </h3>
                             </div>
 
-                            <div className="flex-1 flex flex-col justify-center divide-y divide-white/[0.06] py-1 font-mono text-[11px]">
+                            <div className="flex-1 flex flex-col justify-center divide-y divide-[var(--sc-hairline)] py-1 font-mono text-[11px]">
                               {plan.specs.map((spec) => (
                                 <div
                                   key={spec.label}
@@ -2968,10 +2621,8 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                                 setMode('register');
                               }}
                               data-testid={`select-plan-tier-${plan.tier}`}
-                              className={`inline-flex h-8.5 w-full items-center justify-center gap-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                                isSelected
-                                  ? 'bg-[var(--sc-accent)] text-[var(--sc-accent-ink)]'
-                                  : 'bg-white/[0.06] text-[var(--sc-ink)] hover:bg-white/[0.12]'
+                              className={`sc-btn h-9 w-full ${
+                                isSelected ? 'sc-btn-primary' : 'sc-btn-secondary'
                               }`}
                             >
                               <span>Choose {plan.tier}</span>
@@ -2986,105 +2637,91 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
               </AnimatePresence>
             </div>
 
-            {/* Zone C: Open Hairline Bottom Summary Strip */}
-            <div className="shrink-0 border-t border-white/[0.1] pt-3 grid grid-cols-2 sm:grid-cols-4 gap-4 font-mono text-[11px]">
-              <div>
+            {/* Zone C: Ruled 4-Cell Telemetry Footer Strip */}
+            <div className="shrink-0 border-t border-[var(--sc-hairline)] bg-[var(--sc-surface-elevated)]/60 grid grid-cols-2 sm:grid-cols-4 divide-x divide-[var(--sc-hairline)] font-mono text-[11px]">
+              <div className="px-4 py-2.5">
                 <div className="text-[var(--sc-ink)] font-semibold tabular-nums">
-                  9 Global Locations
+                  9 Global PoPs
                 </div>
-                <div className="text-[var(--sc-ink-soft)] text-[11px]">
-                  Test From Anywhere
+                <div className="text-[var(--sc-ink-soft)] text-[10px]">
+                  Direct Edge IP Routing
                 </div>
               </div>
-              <div>
+              <div className="px-4 py-2.5">
                 <div className="text-[var(--sc-ink)] font-semibold tabular-nums">
-                  Smart Cost Saver
+                  &lt; 0.1% = $0
                 </div>
-                <div className="text-[var(--sc-ink-soft)] text-[11px]">
-                  $0 When Pages Match
+                <div className="text-[var(--sc-ink-soft)] text-[10px]">
+                  Cost-Gated Visual AI
                 </div>
               </div>
-              <div>
+              <div className="px-4 py-2.5">
                 <div className="text-[var(--sc-ink)] font-semibold tabular-nums">
-                  Always-On Backup
+                  Fully Managed SaaS
                 </div>
-                <div className="text-[var(--sc-ink-soft)] text-[11px]">
-                  Built-In Visual AI
+                <div className="text-[var(--sc-ink-soft)] text-[10px]">
+                  Zero Infra Setup
                 </div>
               </div>
-              <div>
+              <div className="px-4 py-2.5">
                 <div className="text-[var(--sc-ink)] font-semibold tabular-nums">
-                  Private Workspaces
+                  SHA-256 Ledger
                 </div>
-                <div className="text-[var(--sc-ink-soft)] text-[11px]">
-                  Clear Usage Limits
+                <div className="text-[var(--sc-ink-soft)] text-[10px]">
+                  Private Team Quotas
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Right 5 Columns: Single Floating Studio-Glass Auth Sheet (Zero Inner Box Cages) */}
+          {/* Right 5 Columns: Flush Ruled Architectural Keycap Auth Sheet */}
           <div
             ref={authCardRef}
             data-testid="saas-home-auth-card"
-            className="lg:col-span-5 studio-glass rounded-2xl p-6 sm:p-7 flex flex-col justify-between h-full min-h-[640px] lg:min-h-0"
+            className="lg:col-span-5 bg-[var(--sc-surface-elevated)]/85 p-5 sm:p-6 flex flex-col justify-between h-full min-h-[640px] lg:min-h-0"
           >
-            {/* Auth Studio Top Header + Animated Pill Switcher */}
-            <div className="shrink-0 space-y-3.5">
-              <div className="flex items-center justify-between pb-2">
+            {/* Auth Header + Sunken Keycap Switcher */}
+            <div className="shrink-0 space-y-3">
+              <div className="flex items-center justify-between border-b border-[var(--sc-hairline)] pb-2.5">
                 <div>
-                  <h2 className="font-display text-lg font-bold text-[var(--sc-ink)]">
+                  <h2 className="font-display text-lg font-semibold text-[var(--sc-ink)]">
                     {mode === 'register'
                       ? 'Create Your Free Account'
                       : 'Sign In to Your Workspace'}
                   </h2>
                   <p className="text-xs text-[var(--sc-ink-soft)] mt-0.5">
                     {mode === 'register'
-                      ? 'Set up your personal account and private team workspace.'
+                      ? 'Provision your personal account and isolated team namespace.'
                       : 'Enter your username or work email to open your workspace.'}
                   </p>
                 </div>
                 <Lock className="h-4 w-4 text-[var(--sc-accent)] shrink-0" />
               </div>
 
-              <div className="relative grid grid-cols-2 gap-1 rounded-lg bg-white/[0.08] p-1 border border-white/[0.1]">
+              <div className="grid grid-cols-2 gap-1.5 rounded-md bg-[var(--sc-canvas)] p-1 border border-[var(--sc-hairline)]">
                 <button
                   type="button"
                   onClick={() => setMode('register')}
                   data-testid="saas-gate-mode-register"
-                  className={`relative rounded-md py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`h-8 rounded text-xs font-display font-semibold transition-all cursor-pointer whitespace-nowrap ${
                     mode === 'register'
-                      ? 'text-[var(--sc-accent-ink)]'
+                      ? 'bg-[var(--sc-accent)] text-[var(--sc-accent-ink)] shadow-[0_2px_0_0_var(--sc-accent-edge)]'
                       : 'text-[var(--sc-ink-soft)] hover:text-[var(--sc-ink)]'
                   }`}
                 >
-                  {mode === 'register' && (
-                    <motion.span
-                      layoutId="auth-mode-pill"
-                      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                      className="absolute inset-0 rounded-md bg-[var(--sc-accent)]"
-                    />
-                  )}
-                  <span className="relative z-10">New Account</span>
+                  New Account
                 </button>
                 <button
                   type="button"
                   onClick={() => setMode('login')}
                   data-testid="saas-gate-mode-login"
-                  className={`relative rounded-md py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`h-8 rounded text-xs font-display font-semibold transition-all cursor-pointer whitespace-nowrap ${
                     mode === 'login'
-                      ? 'text-[var(--sc-accent-ink)]'
+                      ? 'bg-[var(--sc-accent)] text-[var(--sc-accent-ink)] shadow-[0_2px_0_0_var(--sc-accent-edge)]'
                       : 'text-[var(--sc-ink-soft)] hover:text-[var(--sc-ink)]'
                   }`}
                 >
-                  {mode === 'login' && (
-                    <motion.span
-                      layoutId="auth-mode-pill"
-                      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                      className="absolute inset-0 rounded-md bg-[var(--sc-accent)]"
-                    />
-                  )}
-                  <span className="relative z-10">Sign In</span>
+                  Sign In
                 </button>
               </div>
             </div>
@@ -3264,9 +2901,9 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                         data-testid="saas-reg-plan-select"
                         className="studio-input h-9 w-full rounded-xl px-2.5 text-xs font-mono text-[var(--sc-ink)]"
                       >
-                        <option value="FREE">FREE ($0 · 2 sites)</option>
-                        <option value="PRO">PRO ($19 · 5 sites)</option>
-                        <option value="ENTERPRISE">ENTERPRISE ($49 · 15 sites)</option>
+                        <option value="FREE">FREE · $0/mo</option>
+                        <option value="PRO">PRO · $19/mo</option>
+                        <option value="ENTERPRISE">ENT · $49/mo</option>
                       </select>
                     </div>
                   </div>
@@ -3487,7 +3124,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                   type="submit"
                   disabled={busy}
                   data-testid="saas-reg-submit-btn"
-                  className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--sc-accent)] px-5 text-xs font-semibold text-[var(--sc-accent-ink)] hover:opacity-90 disabled:opacity-50 cursor-pointer shrink-0 shadow-[0_6px_22px_-6px_rgba(56,189,248,0.5)]"
+                  className="sc-btn sc-btn-primary h-10 w-full text-xs shrink-0"
                 >
                   <span>
                     {busy ? 'Setting Up Workspace…' : 'Create Account & Start'}
@@ -3522,7 +3159,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                       onBlur={() => setLoginTouched((prev) => ({ ...prev, identifier: true }))}
                       placeholder="Enter your username or email"
                       data-testid="saas-gate-identifier-input"
-                      className={`studio-input h-9.5 w-full rounded-xl px-3 text-xs font-mono text-[var(--sc-ink)] ${
+                      className={`studio-input h-9 w-full px-3 text-xs font-mono text-[var(--sc-ink)] ${
                         (loginTouched.identifier && liveLoginValidation.fieldErrors.identifier) ||
                         loginServerErrors.identifier
                           ? 'ring-1 ring-rose-500'
@@ -3562,7 +3199,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                       onBlur={() => setLoginTouched((prev) => ({ ...prev, password: true }))}
                       placeholder="Enter your password"
                       data-testid="saas-gate-password-input"
-                      className={`studio-input h-9.5 w-full rounded-xl px-3 text-xs font-mono text-[var(--sc-ink)] ${
+                      className={`studio-input h-9 w-full px-3 text-xs font-mono text-[var(--sc-ink)] ${
                         (loginTouched.password && liveLoginValidation.fieldErrors.password) ||
                         loginServerErrors.password
                           ? 'ring-1 ring-rose-500'
@@ -3585,7 +3222,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                 </div>
 
                 {/* Open Hairline Inside-Workspace Feature List (Zero Inner Card Cage) */}
-                <div className="flex-1 flex flex-col justify-between border-t border-white/[0.08] pt-4">
+                <div className="flex-1 flex flex-col justify-between border-t border-[var(--sc-hairline)] pt-4">
                   <div className="flex items-center justify-between pb-2">
                     <span className="text-xs font-semibold text-[var(--sc-ink)]">
                       What’s Inside Your Workspace
@@ -3594,7 +3231,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                       Private &amp; Secure
                     </span>
                   </div>
-                  <div className="flex-1 flex flex-col justify-evenly divide-y divide-white/[0.07] font-mono text-[11px] my-1">
+                  <div className="flex-1 flex flex-col justify-evenly divide-y divide-[var(--sc-hairline)] font-mono text-[11px] my-1">
                     <div className="flex items-center justify-between py-2">
                       <span className="text-[var(--sc-ink-soft)]">1. Private Sites</span>
                       <span className="text-[var(--sc-ink)]">Your team’s websites only</span>
@@ -3616,7 +3253,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                       <span className="text-emerald-400">Invite teammates anytime</span>
                     </div>
                   </div>
-                  <div className="pt-2.5 border-t border-white/[0.07] flex items-center justify-between text-[11px]">
+                  <div className="pt-2.5 border-t border-[var(--sc-hairline)] flex items-center justify-between text-[11px]">
                     <span className="text-[var(--sc-ink-soft)]">
                       New to Release Gate?
                     </span>
@@ -3634,7 +3271,7 @@ export const SaaSLoginGateView: React.FC<SaaSLoginGateViewProps> = ({
                   type="submit"
                   disabled={busy}
                   data-testid="saas-gate-submit-btn"
-                  className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--sc-accent)] px-5 text-xs font-semibold text-[var(--sc-accent-ink)] hover:opacity-90 disabled:opacity-50 cursor-pointer shrink-0 shadow-[0_6px_22px_-6px_rgba(56,189,248,0.5)]"
+                  className="sc-btn sc-btn-primary h-10 w-full text-xs shrink-0"
                 >
                   <span>{busy ? 'Signing In…' : 'Sign In to Workspace'}</span>
                   <ArrowRight className="h-3.5 w-3.5" />

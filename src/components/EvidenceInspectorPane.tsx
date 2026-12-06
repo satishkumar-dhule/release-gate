@@ -699,7 +699,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
   if (!item || !cand) {
     return (
       <section className="flex flex-1 items-center justify-center p-6 sm:p-10">
-        <div className="sc-surface-card w-full max-w-xl rounded-2xl p-6 sm:p-8 space-y-5">
+        <div className="sc-surface-card w-full max-w-xl rounded-lg p-6 sm:p-8 space-y-5">
           <div className="space-y-2">
             <div className="sc-badge bg-primary/10 px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
               Awaiting Live Comparison Run
@@ -713,7 +713,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
           </div>
 
           {configuredSuites && configuredSuites.length > 0 && (
-            <div className="rounded-2xl bg-[var(--sc-surface-soft)] p-4 space-y-2">
+            <div className="rounded-lg bg-[var(--sc-surface-soft)] p-4 space-y-2">
               <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground">
                 <span className="font-semibold uppercase tracking-wider text-foreground">
                   Configured Suite Checks ({configuredSuites.length})
@@ -1207,7 +1207,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
             {assertions.length > 0 && (
               <div
                 data-testid="inspector-assertions-panel"
-                className="sc-surface-card rounded-2xl overflow-hidden"
+                className="sc-surface-card rounded-lg overflow-hidden"
               >
                 <div className="flex items-center justify-between border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   <span>Catchpoint Assertions &amp; SLA Gates ({assertions.length})</span>
@@ -1258,7 +1258,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
               cand.requestBodySent) && (
               <div
                 data-testid="inspector-request-payload"
-                className="sc-surface-card rounded-2xl p-4 space-y-2 text-xs"
+                className="sc-surface-card rounded-lg p-4 space-y-2 text-xs"
               >
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Outbound Request Config ({cand.httpMethod || 'GET'})
@@ -1284,7 +1284,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
 
             {compareMode === 'compare' &&
               item.functionalDiffs.some((d) => d.kind === 'status' || d.kind === 'assertions') && (
-              <div className="rounded-2xl bg-rose-500/[0.08] px-4 py-3 text-xs">
+              <div className="rounded-lg bg-rose-500/[0.08] px-4 py-3 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-semibold text-rose-700 dark:text-rose-400">
                     Critical Contract Drift Detected
@@ -1322,7 +1322,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
               </div>
             )}
 
-            <div className="sc-surface-card overflow-x-auto rounded-2xl">
+            <div className="sc-surface-card overflow-x-auto rounded-lg">
               <table className="w-full table-fixed border-collapse text-left text-xs">
                 <thead>
                   <tr className="sc-table-head">
@@ -1469,7 +1469,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
         {activeTab === 'cookies' && (
           <div className="space-y-3">
 
-            <div className="sc-surface-card overflow-x-auto rounded-2xl">
+            <div className="sc-surface-card overflow-x-auto rounded-lg">
               <table className="w-full table-fixed border-collapse text-left text-xs">
                 <thead>
                   <tr className="sc-table-head">
@@ -1615,7 +1615,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
 
         {activeTab === 'image' && compareMode === 'single' && (
           <div data-testid="single-run-visual-view" className="space-y-3.5">
-            <div className="sc-surface-card flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3">
+            <div className="sc-surface-card flex flex-wrap items-center justify-between gap-2 rounded-lg px-4 py-3">
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="sc-badge bg-primary/12 border border-primary/25 uppercase text-primary">
                   Single Run DOM Capture
@@ -1653,7 +1653,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="sc-surface-card rounded-2xl px-3.5 py-2.5">
+              <div className="sc-surface-card rounded-lg px-3.5 py-2.5">
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                   HTTP Status
                 </div>
@@ -1661,7 +1661,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                   HTTP {cand.actualStatus} (Expected {testDef?.expectedStatus || cand.expectedStatus || 200})
                 </div>
               </div>
-              <div className="sc-surface-card rounded-2xl px-3.5 py-2.5">
+              <div className="sc-surface-card rounded-lg px-3.5 py-2.5">
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Edge Response Time
                 </div>
@@ -1669,7 +1669,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                   {candMs}ms ({cand.redirectChain?.length || 1} hop)
                 </div>
               </div>
-              <div className="sc-surface-card rounded-2xl px-3.5 py-2.5">
+              <div className="sc-surface-card rounded-lg px-3.5 py-2.5">
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Headers &amp; Cookies
                 </div>
@@ -1677,7 +1677,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                   {headerKeys.length} headers · {cookieKeys.length} cookies
                 </div>
               </div>
-              <div className="sc-surface-card rounded-2xl px-3.5 py-2.5">
+              <div className="sc-surface-card rounded-lg px-3.5 py-2.5">
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                   SLA Assertions
                 </div>
@@ -1687,7 +1687,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
               </div>
             </div>
 
-            <div className="sc-surface-card rounded-2xl p-3">
+            <div className="sc-surface-card rounded-lg p-3">
               {isSideAUnavailable ? (
                 <div
                   data-testid="screenshot-retry-card-A"
@@ -1735,7 +1735,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
         {activeTab === 'image' && compareMode === 'compare' && (
           <div className="space-y-3.5">
             {/* Compact Single-Line Visual Toolbar + Persistent 1-Click Diff Region Accept Chips */}
-            <div className="sc-surface-card rounded-2xl px-4 py-2.5 space-y-2">
+            <div className="sc-surface-card rounded-lg px-4 py-2.5 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2.5 min-w-0 flex-1">
                   <div className="sc-segmented-sm">
@@ -1921,7 +1921,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
             {vlmComparisonReport && (
               <div
                 data-testid="vlm-diff-report-card"
-                className="sc-surface-card rounded-2xl p-4 space-y-2.5"
+                className="sc-surface-card rounded-lg p-4 space-y-2.5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--sc-hairline)] pb-2.5">
                   <div className="flex items-center gap-2">
@@ -2086,7 +2086,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                         >
                           <div
                             data-testid={`diff-hover-caption-${side}-${idx + 1}`}
-                            className="studio-glass rounded-2xl p-3 text-left text-xs text-popover-foreground"
+                            className="studio-glass rounded-lg p-3 text-left text-xs text-popover-foreground"
                           >
                             <div className="flex items-center justify-between gap-2 border-b border-[var(--sc-hairline)] pb-1.5">
                               <div className="font-semibold text-foreground truncate">
@@ -2189,7 +2189,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
               return (
                 <>
                   {visualMode === 'wipe' && (
-                    <div className="sc-surface-card rounded-2xl p-3.5 space-y-2.5">
+                    <div className="sc-surface-card rounded-lg p-3.5 space-y-2.5">
                       <div className="flex items-center justify-between text-xs font-mono text-muted-foreground">
                         <span>Env A ({candidateProfile?.label || candidateLabel})</span>
                         <span>Split: {wipePercent}%</span>
@@ -2369,7 +2369,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
 
                   {visualMode === 'side' && (
                     <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-                      <div className="sc-surface-card rounded-2xl p-3">
+                      <div className="sc-surface-card rounded-lg p-3">
                         <div className="mb-2 flex items-center justify-between text-xs font-mono text-muted-foreground">
                           <span className="truncate font-semibold text-foreground/85">
                             {candidateProfile
@@ -2438,7 +2438,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                         )}
                       </div>
 
-                      <div className="sc-surface-card rounded-2xl p-3">
+                      <div className="sc-surface-card rounded-lg p-3">
                         <div className="mb-2 flex items-center justify-between text-xs font-mono text-muted-foreground">
                           <span className="truncate font-semibold text-foreground/85">
                             {baselineProfile
@@ -2510,7 +2510,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                   )}
 
                   {visualMode === 'heatmap' && (
-                    <div className="sc-surface-card rounded-2xl p-3.5">
+                    <div className="sc-surface-card rounded-lg p-3.5">
                       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-muted-foreground">
                         <div className="flex items-center gap-2.5">
                           <span>RGBA Pixel Diff &amp; Multi-Zone Hover Captions</span>
@@ -2618,7 +2618,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
             {stepResults.length > 0 && (
               <div
                 data-testid="inspector-tx-steps"
-                className="sc-surface-card rounded-2xl overflow-hidden"
+                className="sc-surface-card rounded-lg overflow-hidden"
               >
                 <div className="flex items-center justify-between border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   <span>Multi-Step Transaction Waterfall ({stepResults.length} steps)</span>
@@ -2665,7 +2665,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
             {(cand.scriptResult || testDef?.customScript?.trim()) && (
               <div
                 data-testid="inspector-script-panel"
-                className="sc-surface-card rounded-2xl p-4 text-xs space-y-2.5"
+                className="sc-surface-card rounded-lg p-4 text-xs space-y-2.5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -2760,7 +2760,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
             {cand.sslResult && (
               <div
                 data-testid="inspector-ssl-panel"
-                className="sc-surface-card rounded-2xl p-4 text-xs space-y-2.5"
+                className="sc-surface-card rounded-lg p-4 text-xs space-y-2.5"
               >
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   X.509 SSL / TLS Handshake Inspection
@@ -2795,7 +2795,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
             {cand.dnsResult && (
               <div
                 data-testid="inspector-dns-panel"
-                className="sc-surface-card rounded-2xl p-4 text-xs space-y-2.5"
+                className="sc-surface-card rounded-lg p-4 text-xs space-y-2.5"
               >
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   DNS &amp; DNSSEC Query Telemetry
@@ -2829,7 +2829,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
             {cand.networkResult && (
               <div
                 data-testid="inspector-network-panel"
-                className="sc-surface-card rounded-2xl p-4 text-xs space-y-2.5"
+                className="sc-surface-card rounded-lg p-4 text-xs space-y-2.5"
               >
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Network Socket &amp; BGP Telemetry
@@ -2878,7 +2878,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
               ].map((side) => (
                 <div
                   key={side.label}
-                  className="sc-surface-card rounded-2xl p-4 text-xs"
+                  className="sc-surface-card rounded-lg p-4 text-xs"
                 >
                   <div className="font-semibold text-foreground">{side.label}</div>
                   <div className="mt-1.5 font-mono text-[11px] text-muted-foreground space-y-0.5 tabular-nums">
@@ -2961,7 +2961,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
               ))}
             </div>
 
-            <div className="sc-surface-card rounded-2xl p-4">
+            <div className="sc-surface-card rounded-lg p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="text-xs font-semibold text-foreground">
@@ -2990,7 +2990,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
             </div>
 
             {cand.responseBodySnippet && (
-              <details className="sc-surface-card rounded-2xl p-4 text-xs">
+              <details className="sc-surface-card rounded-lg p-4 text-xs">
                 <summary className="cursor-pointer font-semibold text-foreground">
                   Live Captured Response Body Snippet ({cand.responseBodySnippet.length} chars)
                 </summary>
@@ -3009,7 +3009,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
           onClick={() => setLightboxOpen(false)}
         >
           <div
-            className="studio-glass w-full max-w-6xl rounded-2xl p-5"
+            className="studio-glass w-full max-w-6xl rounded-lg p-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3.5 flex items-center justify-between">
@@ -3031,7 +3031,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                   Staging ({candidateLabel})
                 </div>
                 {isSideAUnavailable ? (
-                  <div className="flex aspect-[16/9.5] w-full flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--sc-hairline-strong)] bg-[var(--sc-surface-soft)] p-6 text-center">
+                  <div className="flex aspect-[16/9.5] w-full flex-col items-center justify-center rounded-lg border border-dashed border-[var(--sc-hairline-strong)] bg-[var(--sc-surface-soft)] p-6 text-center">
                     <AlertTriangle className="mb-2 h-6 w-6 text-amber-600 dark:text-amber-400" />
                     <div className="text-xs font-semibold text-foreground">
                       Staging Live Screenshot Unavailable
@@ -3056,7 +3056,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                     crossOrigin={sideAConsentImg.startsWith('data:') ? undefined : 'anonymous'}
                     decoding="sync"
                     onError={handleImgErrorA}
-                    className="w-full rounded-2xl border border-[var(--sc-hairline)]"
+                    className="w-full rounded-lg border border-[var(--sc-hairline)]"
                   />
                 )}
               </div>
@@ -3065,7 +3065,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                   Production ({baselineLabel})
                 </div>
                 {isSideBUnavailable ? (
-                  <div className="flex aspect-[16/9.5] w-full flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--sc-hairline-strong)] bg-[var(--sc-surface-soft)] p-6 text-center">
+                  <div className="flex aspect-[16/9.5] w-full flex-col items-center justify-center rounded-lg border border-dashed border-[var(--sc-hairline-strong)] bg-[var(--sc-surface-soft)] p-6 text-center">
                     <AlertTriangle className="mb-2 h-6 w-6 text-amber-600 dark:text-amber-400" />
                     <div className="text-xs font-semibold text-foreground">
                       Production Live Screenshot Unavailable
@@ -3090,7 +3090,7 @@ export const EvidenceInspectorPane: React.FC<EvidenceInspectorPaneProps> = ({
                     crossOrigin={sideBConsentImg.startsWith('data:') ? undefined : 'anonymous'}
                     decoding="sync"
                     onError={handleImgErrorB}
-                    className="w-full rounded-2xl border border-[var(--sc-hairline)]"
+                    className="w-full rounded-lg border border-[var(--sc-hairline)]"
                   />
                 )}
               </div>

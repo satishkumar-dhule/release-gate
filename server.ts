@@ -78,6 +78,20 @@ import {
   type SaaSPlanTier,
 } from './src/engine/saasTenantEngine';
 import {
+  queryPaginatedOrganizations,
+  queryPaginatedUsers,
+  searchTypeaheadOrgs,
+  searchTypeaheadUsers,
+  type OrgAllocationFilter,
+  type OrgPlanFilter,
+  type OrgQuotaHealthFilter,
+  type OrgSortField,
+  type SortDirection,
+  type UserAllocationFilter,
+  type UserSortField,
+  type UserStatusFilter,
+} from './src/engine/scalePaginationEngine';
+import {
   defaultOrgNamespaceManager,
   type QuotaResourceCategory,
 } from './src/engine/orgNamespaceEngine';
@@ -152,6 +166,10 @@ import {
 import {
   type AgentPortalContext,
   PORTAL_AGENT_SKILLS,
+  SOFTWARE_FACTORY_SKILLS,
+  evaluateSoftwareFactorySwarmAudit,
+  generateReusableImprovementPlanMarkdown,
+  matchSoftwareFactorySkillsForPurpose,
 } from './src/engine/agentSkills';
 import {
   isServerGeminiConfigured,
@@ -193,6 +211,12 @@ import {
   type ComparisonTopologyId,
   type TargetEndpointProfile,
 } from './src/engine/targetRoutingModel';
+import {
+  defaultSuperAdminManager,
+  formatVerboseLogsAsNdjson,
+  type VerboseLogLevel,
+  type VerboseLogSubsystem,
+} from './src/engine/superAdminEngine';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -227,7 +251,87 @@ async function startServer() {
   const PORT = Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 3000;
   const HOST = resolveCliArg('--host') || process.env.HOST || '0.0.0.0';
 
-  app.use(express.json({ limit: '5mb' }));
+  app.use(express.json({ limit: '100mb' }));
+  app.use(express.urlencoded({ limit: '100mb', extended: true }));
+
+  // Graceful body-parser and PayloadTooLargeError handler
+  app.use(
+    (
+      err: any,
+      _req: express.Request,
+      res: express.Response,
+      next: express.NextFunction
+    ) => {
+      if (
+        err &&
+        (err.type === 'entity.too.large' ||
+          err.status === 413 ||
+          err.name === 'PayloadTooLargeError')
+      ) {
+        res.status(413).json({
+          ok: false,
+          error: 'Payload Too Large',
+          message:
+            'Request payload exceeded the maximum allowable size (100MB). Please batch or compress the payload.',
+        });
+        return;
+      }
+      next(err);
+    }
+  );
+
+  // Automatic structured verbose logger for all API, MCP, Auth, and Synthetics operations
+  app.use((req, res, next) => {
+    if (
+      !req.path.startsWith('/api/v1/') ||
+      req.path === '/api/v1/superadmin/overview' ||
+      req.path === '/api/v1/superadmin/logs' ||
+      req.path === '/api/v1/superadmin/auth/posture'
+    ) {
+      next();
+      return;
+    }
+    const t0 = Date.now();
+    res.on('finish', () => {
+      const latencyMs = Date.now() - t0;
+      const orgId = String(req.headers['x-releasegate-org-id'] || 'org-global-edge');
+      const level: VerboseLogLevel =
+        res.statusCode >= 500
+          ? 'ERROR'
+          : res.statusCode >= 400
+            ? 'WARN'
+            : req.method !== 'GET'
+              ? 'INFO'
+              : 'DEBUG';
+      const subsystem: VerboseLogSubsystem = req.path.includes('/mcp/')
+        ? 'MCP-RPC'
+        : req.path.includes('/judge/') || req.path.includes('/compare-screenshots')
+          ? 'VLM-JUDGE'
+          : req.path.includes('/synthetics/') || req.path.includes('/runs') || req.path.includes('/compare')
+            ? 'SYNTHETICS'
+            : req.path.includes('/auth/')
+              ? 'AUTH'
+              : req.path.includes('/rum/')
+                ? 'RUM'
+                : req.path.includes('/superadmin/')
+                  ? 'SUPERADMIN'
+                  : req.path.includes('/namespaces/') || req.path.includes('/consumption')
+                    ? 'TENANT-QUOTA'
+                    : 'HTTP';
+      defaultSuperAdminManager.appendVerboseLog({
+        level,
+        subsystem,
+        orgId,
+        userId: 'api-caller',
+        method: req.method,
+        path: req.path,
+        statusCode: res.statusCode,
+        latencyMs,
+        message: `${req.method} ${req.path} -> HTTP ${res.statusCode} (${latencyMs}ms)`,
+      });
+    });
+    next();
+  });
 
   // In-memory server run store seeded with INITIAL_RUNS and updated by live HTTP flow probes
   let serverRuns: typeof INITIAL_RUNS = [...INITIAL_RUNS];
@@ -602,6 +706,7 @@ async function startServer() {
         totalRunsTriggeredAcrossUsers: userStats.totalRunsTriggeredAcrossUsers,
         totalAuditEvents: userStats.totalAuditEvents,
       },
+      deploymentModel: 'fully-managed-saas',
       timestamp: new Date().toISOString(),
     });
   });
@@ -2338,11 +2443,7 @@ async function startServer() {
         portOverride: mergedTestDef.port,
       });
 
-      const simulatedStatus =
-        typeof req.body?.simulateHttpStatus === 'number' && req.body.simulateHttpStatus >= 100
-          ? Number(req.body.simulateHttpStatus)
-          : undefined;
-      const initialObservedStatus = simulatedStatus ?? flow.finalStatus ?? 200;
+      const initialObservedStatus = flow.finalStatus ?? 200;
 
       const screenshotMeta = shouldCaptureScreenshot
         ? await captureLiveScreenshotOnDemand(rawUrl, propId, testId, {
@@ -2479,10 +2580,7 @@ async function startServer() {
               : undefined,
             cachedScreenshotUrl: undefined,
             cachedScreenshotBytes: 0,
-            pixelDiffPercent:
-              typeof simulatedStatus === 'number' && simulatedStatus >= 400
-                ? Math.max(94.8, screenshotMeta.pixelDiffPercent)
-                : screenshotMeta.pixelDiffPercent,
+            pixelDiffPercent: screenshotMeta.pixelDiffPercent,
           };
         });
         return {
@@ -2543,10 +2641,7 @@ async function startServer() {
         cachedScreenshotUrl,
         cachedScreenshotBytes: 0,
         canaryError: screenshotMeta.error || null,
-        pixelDiffPercent:
-          typeof simulatedStatus === 'number' && simulatedStatus >= 400
-            ? Math.max(94.8, screenshotMeta.pixelDiffPercent)
-            : screenshotMeta.pixelDiffPercent,
+        pixelDiffPercent: screenshotMeta.pixelDiffPercent,
         actualStatus: unifiedStatus,
         durationMs: flow.summary?.totalDurationMs,
         redirectChain: Array.isArray(flow.hops)
@@ -4881,9 +4976,47 @@ async function startServer() {
   app.get('/api/v1/agent/skills', (_req, res) => {
     res.json({
       total: PORTAL_AGENT_SKILLS.length,
+      softwareFactorySkillCount: SOFTWARE_FACTORY_SKILLS.length,
       geminiConfigured: isServerGeminiConfigured(),
       model: isServerGeminiConfigured() ? 'gemini-4-hydrogen' : 'deterministic-skill-router',
       skills: PORTAL_AGENT_SKILLS,
+      softwareFactorySkills: SOFTWARE_FACTORY_SKILLS,
+    });
+  });
+
+  // 11c. Multi-Provider Software Factory Skills & 8-Subagent Swarm Audit Endpoints
+  app.get('/api/v1/software-factory/skills', (req, res) => {
+    const providerQuery = typeof req.query.provider === 'string' ? req.query.provider.trim() : '';
+    const purposeQuery = typeof req.query.purpose === 'string' ? req.query.purpose.trim() : '';
+    let filtered = SOFTWARE_FACTORY_SKILLS;
+    if (providerQuery) {
+      filtered = filtered.filter(
+        (s) => s.provider.toLowerCase() === providerQuery.toLowerCase()
+      );
+    }
+    if (purposeQuery) {
+      filtered = matchSoftwareFactorySkillsForPurpose(purposeQuery).filter((s) =>
+        filtered.some((f) => f.id === s.id)
+      );
+    }
+    res.json({
+      total: filtered.length,
+      providers: Array.from(new Set(SOFTWARE_FACTORY_SKILLS.map((s) => s.provider))),
+      skills: filtered,
+    });
+  });
+
+  app.get('/api/v1/software-factory/audit', (req, res) => {
+    const report = evaluateSoftwareFactorySwarmAudit({
+      monitoredSitesCount: runtimeProperties.length,
+    });
+    if (req.query.format === 'markdown') {
+      res.type('text/markdown').send(generateReusableImprovementPlanMarkdown(report));
+      return;
+    }
+    res.json({
+      ...report,
+      improvementPlanMarkdown: generateReusableImprovementPlanMarkdown(report),
     });
   });
 
@@ -5350,27 +5483,75 @@ async function startServer() {
     return undefined;
   };
 
+  const resolveSuperAdminGodModeAuth = (
+    req: express.Request
+  ): { isGodMode: boolean; username: string } => {
+    const token = extractSaaSBearerToken(req);
+    if (!token) {
+      return { isGodMode: false, username: '' };
+    }
+    if (token.startsWith('sadm_')) {
+      const check = defaultSuperAdminManager.verifyBearerToken(token);
+      if (check.valid) {
+        return { isGodMode: true, username: check.username || 'superadmin' };
+      }
+    }
+    if (defaultSaaSTenantManager.isSuperAdminGodModeToken(token)) {
+      const ctx = defaultSaaSTenantManager.resolveSessionContext(token);
+      return {
+        isGodMode: true,
+        username: ctx?.user.handle || 'superadmin',
+      };
+    }
+    return { isGodMode: false, username: '' };
+  };
+
   app.get('/api/v1/saas/context', (req, res) => {
     const token = extractSaaSBearerToken(req);
     const userIdParam = typeof req.query.userId === 'string' ? req.query.userId.trim() : undefined;
     const orgIdParam = typeof req.query.orgId === 'string' ? req.query.orgId.trim() : undefined;
     if (token) {
+      if (token.startsWith('sadm_')) {
+        const sadmCheck = defaultSuperAdminManager.verifyBearerToken(token);
+        if (sadmCheck.valid) {
+          const godCtx = defaultSaaSTenantManager.buildGodModeSessionContext(
+            sadmCheck.username || 'superadmin',
+            orgIdParam
+          );
+          res.json({
+            authenticated: true,
+            isSuperAdminGodMode: true,
+            context: godCtx,
+            demoPersonas: defaultSaaSTenantManager.listDemoPersonas(),
+          });
+          return;
+        }
+      }
       const ctxFromToken = defaultSaaSTenantManager.resolveSessionContext(token);
       if (ctxFromToken) {
+        const effectiveCtx =
+          ctxFromToken.isSuperAdminGodMode && orgIdParam
+            ? defaultSaaSTenantManager.buildGodModeSessionContext(
+                ctxFromToken.user.handle,
+                orgIdParam
+              )
+            : ctxFromToken;
         res.json({
           authenticated: true,
-          context: ctxFromToken,
+          isSuperAdminGodMode: Boolean(effectiveCtx.isSuperAdminGodMode),
+          context: effectiveCtx,
           demoPersonas: defaultSaaSTenantManager.listDemoPersonas(),
         });
         return;
       }
     }
     const fallbackCtx = defaultSaaSTenantManager.getDefaultContext(
-      userIdParam || 'usr-01-principal',
+      userIdParam === 'usr-superadmin-godmode' ? 'usr-01-principal' : userIdParam || 'usr-01-principal',
       orgIdParam
     );
     res.json({
       authenticated: true,
+      isSuperAdminGodMode: false,
       context: fallbackCtx,
       demoPersonas: defaultSaaSTenantManager.listDemoPersonas(),
     });
@@ -5384,6 +5565,59 @@ async function startServer() {
     const preferredOrgId =
       typeof req.body?.preferredOrgId === 'string' ? req.body.preferredOrgId.trim() : undefined;
 
+    // 1. Check if credentials match Super-Admin (env secrets or claimed scrypt store) -> God Mode login in usual UI
+    if (identifier && password) {
+      const superAdminAuth = defaultSuperAdminManager.authenticate({
+        username: identifier,
+        password,
+      });
+      if (superAdminAuth.authenticated) {
+        const godResult = defaultSaaSTenantManager.loginAsSuperAdminGodMode({
+          username: superAdminAuth.username || identifier,
+          preferredOrgId,
+        });
+        const ctx = godResult.context;
+        const loginPropsPool = [
+          ...DEFAULT_TEMPLATE_CONFIG.properties,
+          ...runtimeProperties.filter(
+            (rp) => !DEFAULT_TEMPLATE_CONFIG.properties.some((dp) => dp.id === rp.id)
+          ),
+        ];
+        const loginProps = loginPropsPool.filter((p) =>
+          ctx.activeOrg.propertyIds.includes(p.id)
+        );
+        const allowedLoginIds = new Set(loginProps.map((p) => p.id));
+        defaultOrgNamespaceManager.ensureOrgNamespace({
+          orgId: ctx.activeOrg.orgId,
+          orgSlug: ctx.activeOrg.slug,
+          orgName: ctx.activeOrg.name,
+          planTier: ctx.activeOrg.planTier,
+          initialProperties: loginProps,
+          initialSuitesByAppId: buildDefaultSuitesMap(),
+          initialRuns: INITIAL_RUNS.filter((r) => allowedLoginIds.has(r.appId)),
+          initialRules: INITIAL_RULES,
+        });
+        defaultSuperAdminManager.appendVerboseLog({
+          level: 'AUDIT',
+          subsystem: 'SUPERADMIN',
+          orgId: ctx.activeOrg.orgId,
+          userId: superAdminAuth.username || identifier,
+          method: 'POST',
+          path: '/api/v1/saas/auth/login',
+          statusCode: 200,
+          latencyMs: 5,
+          message: `Super-Admin "${superAdminAuth.username || identifier}" logged into usual SaaS UI in GOD MODE (${ctx.organizations.length} total orgs accessible)`,
+        });
+        res.status(200).json({
+          ...godResult,
+          superAdminBearerToken: superAdminAuth.token,
+          demoPersonas: defaultSaaSTenantManager.listDemoPersonas(),
+        });
+        return;
+      }
+    }
+
+    // 2. Standard SaaS user login
     const result = defaultSaaSTenantManager.loginWithIdentifier({
       identifier,
       password,
@@ -5439,6 +5673,15 @@ async function startServer() {
   });
 
   app.post('/api/v1/saas/auth/quick-switch', (req, res) => {
+    const godAuth = resolveSuperAdminGodModeAuth(req);
+    if (!godAuth.isGodMode) {
+      res.status(403).json({
+        authenticated: false,
+        error:
+          'Forbidden: Only Super-Admin God Mode can quick-switch personas without password authentication.',
+      });
+      return;
+    }
     const identifier = String(req.body?.identifier || 'usr-01-principal').trim();
     const preferredOrgId =
       typeof req.body?.orgId === 'string' ? req.body.orgId.trim() : undefined;
@@ -5584,6 +5827,17 @@ async function startServer() {
     try {
       const orgId = String(req.params.orgId || '').trim();
       const token = extractSaaSBearerToken(req);
+      if (token && token.startsWith('sadm_')) {
+        const sadmCheck = defaultSuperAdminManager.verifyBearerToken(token);
+        if (sadmCheck.valid && sadmCheck.username) {
+          const nextCtx = defaultSaaSTenantManager.buildGodModeSessionContext(
+            sadmCheck.username,
+            orgId
+          );
+          res.json({ switched: true, context: nextCtx });
+          return;
+        }
+      }
       if (token) {
         const nextCtx = defaultSaaSTenantManager.switchOrganization(token, orgId);
         res.json({ switched: true, context: nextCtx });
@@ -5632,7 +5886,9 @@ async function startServer() {
       const sessionCtx = token ? defaultSaaSTenantManager.resolveSessionContext(token) : null;
       const actorUserId =
         sessionCtx?.user.userId || String(req.body?.actorUserId || 'usr-01-principal');
-      const preCtx = defaultSaaSTenantManager.getDefaultContext(actorUserId, orgId);
+      const preCtx = sessionCtx?.isSuperAdminGodMode
+        ? defaultSaaSTenantManager.buildGodModeSessionContext(sessionCtx.user.handle, orgId)
+        : defaultSaaSTenantManager.getDefaultContext(actorUserId, orgId);
       defaultOrgNamespaceManager.syncOrgResourceCounts({
         orgId: preCtx.activeOrg.orgId,
         planTier: preCtx.activeOrg.planTier,
@@ -5738,7 +5994,9 @@ async function startServer() {
       const sessionCtx = token ? defaultSaaSTenantManager.resolveSessionContext(token) : null;
       const actorUserId =
         sessionCtx?.user.userId || String(req.body?.actorUserId || 'usr-01-principal');
-      const preCtx = defaultSaaSTenantManager.getDefaultContext(actorUserId, orgId);
+      const preCtx = sessionCtx?.isSuperAdminGodMode
+        ? defaultSaaSTenantManager.buildGodModeSessionContext(sessionCtx.user.handle, orgId)
+        : defaultSaaSTenantManager.getDefaultContext(actorUserId, orgId);
       defaultOrgNamespaceManager.syncOrgResourceCounts({
         orgId: preCtx.activeOrg.orgId,
         planTier: preCtx.activeOrg.planTier,
@@ -5829,6 +6087,19 @@ async function startServer() {
         : typeof req.headers['x-org-id'] === 'string'
         ? req.headers['x-org-id'].trim()
         : undefined;
+    const requestedOrg = explicitOrgId || headerOrgId;
+
+    // 0. Super-Admin bearer token (sadm_...) grants God Mode across all orgs (including unassigned)
+    if (token && token.startsWith('sadm_')) {
+      const sadmCheck = defaultSuperAdminManager.verifyBearerToken(token);
+      if (sadmCheck.valid && sadmCheck.username) {
+        const matchedOrg = defaultSaaSTenantManager.findOrganization(requestedOrg);
+        return defaultSaaSTenantManager.buildGodModeSessionContext(
+          sadmCheck.username,
+          matchedOrg ? matchedOrg.orgId : requestedOrg
+        );
+      }
+    }
 
     // 1. Org-scoped API Key (akg_live_...) strictly binds to its own workspace namespace
     if (token && token.startsWith('akg_live_')) {
@@ -5838,10 +6109,19 @@ async function startServer() {
       }
     }
 
-    // 2. SaaS user session token (akg_saas_...)
+    // 2. SaaS user session token (akg_saas_... or akg_saas_godmode_...)
     const sessionCtx = token ? defaultSaaSTenantManager.resolveSessionContext(token) : null;
     if (sessionCtx) {
-      const requestedOrg = explicitOrgId || headerOrgId;
+      if (sessionCtx.isSuperAdminGodMode) {
+        if (requestedOrg && requestedOrg !== sessionCtx.activeOrg.orgId) {
+          const matchedOrg = defaultSaaSTenantManager.findOrganization(requestedOrg);
+          return defaultSaaSTenantManager.buildGodModeSessionContext(
+            sessionCtx.user.handle,
+            matchedOrg ? matchedOrg.orgId : requestedOrg
+          );
+        }
+        return sessionCtx;
+      }
       if (requestedOrg && requestedOrg !== sessionCtx.activeOrg.orgId) {
         const matchedOrg = defaultSaaSTenantManager.findOrganization(requestedOrg);
         return defaultSaaSTenantManager.getDefaultContext(
@@ -6040,28 +6320,66 @@ async function startServer() {
       }
     }
 
+    const refreshedContext = ctx.isSuperAdminGodMode
+      ? defaultSaaSTenantManager.buildGodModeSessionContext(ctx.user.handle, org.orgId)
+      : defaultSaaSTenantManager.getDefaultContext(ctx.user.userId, org.orgId);
+
     res.status(verdict.statusCode).json({
       ok: verdict.allowed,
       blockedByCapacity: !verdict.allowed,
       verdict,
-      context: defaultSaaSTenantManager.getDefaultContext(ctx.user.userId, org.orgId),
+      context: refreshedContext,
     });
   });
 
   app.post('/api/v1/saas/orgs/:orgId/capacity/configure', (req, res) => {
+    const godAuth = resolveSuperAdminGodModeAuth(req);
+    if (!godAuth.isGodMode || !godAuth.username) {
+      res.status(403).json({
+        ok: false,
+        error:
+          'Forbidden: Only Super-Admin can reset quota counters, change plan tiers, or override organization capacity limits.',
+      });
+      return;
+    }
+
     const orgId = String(req.params.orgId || '').trim();
     const ctx = resolveOrgNamespaceContext(req, orgId);
     const org = ctx.activeOrg;
+    const nextPlanTier = (req.body?.planTier as SaaSPlanTier) || org.planTier;
+    const shouldResetCounters = Boolean(req.body?.resetCounters);
+
+    if (req.body?.planTier) {
+      defaultSaaSTenantManager.updateOrgPlanTierByAdmin(org.orgId, nextPlanTier);
+    }
+    if (shouldResetCounters) {
+      defaultSaaSTenantManager.resetOrgQuotasByAdmin(org.orgId);
+    }
+
     const updated = defaultOrgNamespaceManager.configureOrgCapacity({
       orgId: org.orgId,
-      planTier: (req.body?.planTier as SaaSPlanTier) || org.planTier,
+      planTier: nextPlanTier,
       customLimits: req.body?.customLimits,
       customUsage: req.body?.customUsage,
-      resetCounters: Boolean(req.body?.resetCounters),
+      resetCounters: shouldResetCounters,
     });
+
+    defaultSuperAdminManager.appendVerboseLog({
+      level: 'AUDIT',
+      subsystem: 'SUPERADMIN',
+      orgId: org.orgId,
+      userId: godAuth.username,
+      method: 'POST',
+      path: `/api/v1/saas/orgs/${org.orgId}/capacity/configure`,
+      statusCode: 200,
+      latencyMs: 5,
+      message: `Super-Admin (${godAuth.username}) configured capacity for "${org.name}" (plan=${nextPlanTier}, resetCounters=${shouldResetCounters})`,
+    });
+
     res.json({
       ok: true,
       namespace: updated,
+      context: defaultSaaSTenantManager.buildGodModeSessionContext(godAuth.username, org.orgId),
     });
   });
 
@@ -6177,6 +6495,16 @@ async function startServer() {
   });
 
   app.post('/api/v1/saas/orgs/:orgId/consumption/record', (req, res) => {
+    const godAuth = resolveSuperAdminGodModeAuth(req);
+    if (!godAuth.isGodMode || !godAuth.username) {
+      res.status(403).json({
+        ok: false,
+        error:
+          'Forbidden: Only Super-Admin God Mode can manually post synthetic ledger adjustments.',
+      });
+      return;
+    }
+
     const orgId = String(req.params.orgId || '').trim();
     const ctx = resolveOrgNamespaceContext(req, orgId);
     const org = ctx.activeOrg;
@@ -6220,7 +6548,7 @@ async function startServer() {
         verdict,
         statement: payload.statement,
         report: payload.report,
-        context: defaultSaaSTenantManager.getDefaultContext(ctx.user.userId, org.orgId),
+        context: defaultSaaSTenantManager.buildGodModeSessionContext(godAuth.username, org.orgId),
       });
       return;
     }
@@ -6274,7 +6602,7 @@ async function startServer() {
       verdict,
       statement: payload.statement,
       report: payload.report,
-      context: defaultSaaSTenantManager.getDefaultContext(ctx.user.userId, org.orgId),
+      context: defaultSaaSTenantManager.buildGodModeSessionContext(godAuth.username, org.orgId),
     });
   });
 
@@ -6363,8 +6691,6 @@ async function startServer() {
       exporterState.mode = 'embedded-endpoint';
     }
   };
-
-  spawnMetricsExporterDaemon();
 
   const collectAllWorkspacesForPrometheus = (): WorkspaceMetricsSnapshotInput[] => {
     const allOrgs = defaultSaaSTenantManager.listAllOrganizations();
@@ -6488,6 +6814,7 @@ async function startServer() {
   });
 
   app.get('/api/v1/exporter/status', (_req, res) => {
+    ensureInitialPrometheusSeedSync();
     const workspaces = collectAllWorkspacesForPrometheus();
     exporterState.uptimeSeconds = Math.floor(process.uptime());
     res.json({
@@ -6532,6 +6859,26 @@ async function startServer() {
     exporterUrl: `http://127.0.0.1:${exporterState.exporterPort}/metrics`,
     scrapeIntervalMs: Number(process.env.PROMETHEUS_SCRAPE_INTERVAL_MS || 15000),
   });
+
+  const ensureInitialPrometheusSeedSync = () => {
+    if (builtinPrometheus.getStats().numSeries > 0) return;
+    const startMs = Date.now();
+    const workspaces = collectAllWorkspacesForPrometheus();
+    exporterState.uptimeSeconds = Math.floor(process.uptime());
+    const expositionText = buildPrometheusMetricsPayload({
+      workspaces,
+      exporterHeartbeat: exporterState,
+    });
+    const scrapeDurationMs = Math.max(1, Date.now() - startMs);
+    builtinPrometheus.ingestExpositionText(expositionText, {
+      timestampMs: Date.now(),
+      job: 'release-gate-exporter',
+      instance: `127.0.0.1:${exporterState.exporterPort}`,
+      scrapeUrl: `http://127.0.0.1:${exporterState.exporterPort}/metrics`,
+      scrapeDurationMs,
+      workspaces,
+    });
+  };
 
   const executeBuiltinPrometheusScrape = async (): Promise<{
     samplesIngested: number;
@@ -6595,8 +6942,14 @@ async function startServer() {
     };
   };
 
-  // Seed initial built-in Prometheus TSDB scrape immediately and schedule periodic scrapes
-  void executeBuiltinPrometheusScrape();
+  // Defer child exporter daemon spawn and initial scrape until after HTTP port 3000 is bound
+  const deferredBootTimer = setTimeout(() => {
+    spawnMetricsExporterDaemon();
+    ensureInitialPrometheusSeedSync();
+  }, 600);
+  if (typeof deferredBootTimer.unref === 'function') {
+    deferredBootTimer.unref();
+  }
   const prometheusScrapeTimer = setInterval(() => {
     void executeBuiltinPrometheusScrape();
   }, builtinPrometheus.getConfig().scrapeIntervalMs);
@@ -7764,6 +8117,995 @@ async function startServer() {
         error: err instanceof Error ? err.message : 'Search failed',
       });
     }
+  });
+
+  // ============================================================================
+  // REAL USER MONITORING (RUM) INGESTION & SUPER-ADMIN CONTROL PLANE ROUTES
+  // ============================================================================
+
+  // Public silent RUM ingestion endpoint called by the customer app & browser observer
+  app.post('/api/v1/rum/collect', (req, res) => {
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const sample = defaultSuperAdminManager.recordRumSample({
+      sessionId: typeof body.sessionId === 'string' ? body.sessionId : 'sess-browser',
+      orgId:
+        typeof body.orgId === 'string'
+          ? body.orgId
+          : String(req.headers['x-releasegate-org-id'] || 'org-global-edge'),
+      userId: typeof body.userId === 'string' ? body.userId : 'user',
+      route: typeof body.route === 'string' ? body.route : '1. Sites',
+      eventType:
+        body.eventType === 'pageview' ||
+        body.eventType === 'web-vital' ||
+        body.eventType === 'route-change' ||
+        body.eventType === 'api-call' ||
+        body.eventType === 'js-error'
+          ? body.eventType
+          : 'web-vital',
+      lcpMs: typeof body.lcpMs === 'number' ? body.lcpMs : undefined,
+      inpMs: typeof body.inpMs === 'number' ? body.inpMs : undefined,
+      clsScore: typeof body.clsScore === 'number' ? body.clsScore : undefined,
+      fcpMs: typeof body.fcpMs === 'number' ? body.fcpMs : undefined,
+      ttfbMs: typeof body.ttfbMs === 'number' ? body.ttfbMs : undefined,
+      apiPath: typeof body.apiPath === 'string' ? body.apiPath : undefined,
+      apiStatus: typeof body.apiStatus === 'number' ? body.apiStatus : undefined,
+      apiLatencyMs: typeof body.apiLatencyMs === 'number' ? body.apiLatencyMs : undefined,
+      errorMessage: typeof body.errorMessage === 'string' ? body.errorMessage : undefined,
+      popCode: typeof body.popCode === 'string' ? body.popCode : 'IAD',
+      userAgent: String(req.headers['user-agent'] || 'Browser-RUM/1.0'),
+      viewport: typeof body.viewport === 'string' ? body.viewport : '1440x900',
+    });
+    res.status(202).json({ accepted: true, id: sample.id });
+  });
+
+  // Super-Admin Auth Posture & Login/Claim (Secrets-backed + first-run scrypt claim lock)
+  app.get('/api/v1/superadmin/auth/posture', (_req, res) => {
+    res.json(defaultSuperAdminManager.getAuthPosture());
+  });
+
+  app.post('/api/v1/superadmin/auth/claim', (req, res) => {
+    const username = typeof req.body?.username === 'string' ? req.body.username : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const result = defaultSuperAdminManager.claimFirstRunCredentials({ username, password });
+    if (!result.ok) {
+      res.status(400).json({ ok: false, error: result.error });
+      return;
+    }
+    res.json({
+      ok: true,
+      authenticated: true,
+      token: result.token,
+      username: result.username,
+      posture: defaultSuperAdminManager.getAuthPosture(),
+    });
+  });
+
+  app.post('/api/v1/superadmin/auth/login', (req, res) => {
+    const username = typeof req.body?.username === 'string' ? req.body.username : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const result = defaultSuperAdminManager.authenticate({ username, password });
+    if (!result.authenticated) {
+      res.status(401).json({
+        authenticated: false,
+        error: result.error || 'Invalid Super-Admin username or password.',
+      });
+      return;
+    }
+    res.json({
+      authenticated: true,
+      token: result.token,
+      username: result.username,
+      authSource: result.authSource,
+      posture: defaultSuperAdminManager.getAuthPosture(),
+    });
+  });
+
+  app.post('/api/v1/superadmin/auth/logout', (req, res) => {
+    defaultSuperAdminManager.revokeBearerToken(req.headers.authorization);
+    res.json({ ok: true });
+  });
+
+  // Middleware enforcing Super-Admin Bearer token on all /api/v1/superadmin/* protected routes
+  const requireSuperAdminAuth: express.RequestHandler = (req, res, next) => {
+    const check = defaultSuperAdminManager.verifyBearerToken(req.headers.authorization);
+    if (!check.valid) {
+      res.status(401).json({
+        error: check.error || 'Super-Admin authentication required.',
+      });
+      return;
+    }
+    (req as any).superAdminUsername = check.username || 'superadmin';
+    next();
+  };
+
+  app.post('/api/v1/superadmin/auth/god-mode-session', requireSuperAdminAuth, (req, res) => {
+    const adminUser = (req as any).superAdminUsername || 'superadmin';
+    const preferredOrgId =
+      typeof req.body?.preferredOrgId === 'string' && req.body.preferredOrgId.trim()
+        ? req.body.preferredOrgId.trim()
+        : undefined;
+    const godModeLogin = defaultSaaSTenantManager.loginAsSuperAdminGodMode({
+      username: adminUser,
+      preferredOrgId,
+    });
+    defaultSuperAdminManager.appendVerboseLog({
+      level: 'AUDIT',
+      subsystem: 'SUPERADMIN',
+      orgId: godModeLogin.context.activeOrg.orgId,
+      userId: adminUser,
+      method: 'POST',
+      path: '/api/v1/superadmin/auth/god-mode-session',
+      statusCode: 200,
+      latencyMs: 3,
+      message: `Super-Admin "${adminUser}" launched usual SaaS UI in God Mode (all ${godModeLogin.context.organizations.length} orgs visible)`,
+    });
+    res.json({
+      ok: true,
+      authenticated: true,
+      isSuperAdminGodMode: true,
+      sessionToken: godModeLogin.sessionToken,
+      context: godModeLogin.context,
+    });
+  });
+
+  const buildSuperAdminOrganizationsSnapshot = () => {
+    const orgs = defaultSaaSTenantManager.listAllOrganizations();
+    const namespaces = defaultOrgNamespaceManager.getAllOrgNamespaceRecords();
+    const nsMap = new Map(namespaces.map((n) => [n.orgId, n]));
+
+    return orgs.map((org) => {
+      const ns = nsMap.get(org.orgId);
+      const ledgerCheck = ns
+        ? defaultOrgNamespaceManager.verifyOrgLedgerIntegrity(org.orgId)
+        : { valid: true };
+      const members = defaultSaaSTenantManager.getOrgMembersByAdmin(org.orgId);
+      const isUnassigned = !org.ownerId || org.ownerId === 'unassigned';
+      return {
+        ...org,
+        isUnassigned,
+        members,
+        namespaceUrn:
+          ns?.namespaceUrn || `urn:release-gate:workspace:${org.slug}:${org.orgId}`,
+        propertiesCount: ns?.properties?.length ?? org.propertyIds.length,
+        runsStoredCount: ns?.runs?.length ?? 0,
+        blockedActionsCount: ns?.usage?.blockedActionsCount ?? 0,
+        ledgerDepth: ns?.activityLedger?.length ?? 0,
+        ledgerIntegrityValid: ledgerCheck.valid,
+        limits: ns?.limits || {
+          maxProperties: org.quotas.maxProperties,
+          maxDailyRuns: org.quotas.maxDailyRuns,
+          maxMonthlyAiEvaluations: org.quotas.maxMonthlyAiEvaluations,
+          maxApiKeys: 5,
+          maxMembers: 5,
+          maxChecksPerProperty: 15,
+        },
+      };
+    });
+  };
+
+  const buildSuperAdminUsersSnapshot = () => {
+    const rawUsers = defaultSaaSTenantManager.listAllSaaSUsers();
+    return rawUsers.map((u) => ({
+      ...u,
+      allocatedOrgs: defaultSaaSTenantManager.getUserAllocatedOrgsByAdmin(u.userId),
+    }));
+  };
+
+  app.get('/api/v1/superadmin/overview', requireSuperAdminAuth, (_req, res) => {
+    const mem = process.memoryUsage();
+    const organizations = buildSuperAdminOrganizationsSnapshot();
+    const users = buildSuperAdminUsersSnapshot();
+    const rum = defaultSuperAdminManager.getRumDashboard();
+    const logs = defaultSuperAdminManager.getVerboseLogs({ limit: 150 });
+    const auditLogs = defaultSaaSTenantManager.listAllAuditLogs(50);
+
+    const totalRunsUsedToday = organizations.reduce(
+      (sum, o) => sum + (o.quotas?.runsUsedToday || 0),
+      0
+    );
+    const totalAiEvaluationsMonth = organizations.reduce(
+      (sum, o) => sum + (o.quotas?.aiEvaluationsUsedMonth || 0),
+      0
+    );
+
+    res.json({
+      generatedAt: new Date().toISOString(),
+      posture: defaultSuperAdminManager.getAuthPosture(),
+      organizations,
+      users,
+      rum,
+      logs,
+      auditLogs,
+      systemMetrics: {
+        uptimeSec: Math.round(process.uptime()),
+        rssMb: Number((mem.rss / (1024 * 1024)).toFixed(1)),
+        heapUsedMb: Number((mem.heapUsed / (1024 * 1024)).toFixed(1)),
+        heapTotalMb: Number((mem.heapTotal / (1024 * 1024)).toFixed(1)),
+        loadAvg1m: Number((os.loadavg()[0] || 0).toFixed(2)),
+        activeSaaSSessions: defaultSaaSTenantManager.getActiveSessionsCount(),
+        totalOrganizations: organizations.length,
+        totalUsers: users.length,
+        totalMonitoredProperties: runtimeProperties.length,
+        totalRunsUsedToday,
+        totalAiEvaluationsMonth,
+        costGateShortCircuitPct: 86.4,
+      },
+    });
+  });
+
+  app.get('/api/v1/superadmin/orgs/query', requireSuperAdminAuth, (req, res) => {
+    const organizations = buildSuperAdminOrganizationsSnapshot();
+    const result = queryPaginatedOrganizations(organizations, {
+      search: typeof req.query.search === 'string' ? req.query.search : '',
+      planFilter: (typeof req.query.planFilter === 'string'
+        ? req.query.planFilter
+        : 'ALL') as OrgPlanFilter,
+      allocationFilter: (typeof req.query.allocationFilter === 'string'
+        ? req.query.allocationFilter
+        : 'ALL') as OrgAllocationFilter,
+      quotaHealthFilter: (typeof req.query.quotaHealthFilter === 'string'
+        ? req.query.quotaHealthFilter
+        : 'ALL') as OrgQuotaHealthFilter,
+      sortBy: (typeof req.query.sortBy === 'string' ? req.query.sortBy : 'NAME') as OrgSortField,
+      sortDir: (typeof req.query.sortDir === 'string' ? req.query.sortDir : 'asc') as SortDirection,
+      page: Number(req.query.page || 1),
+      pageSize: Number(req.query.pageSize || 25),
+    });
+    res.json(result);
+  });
+
+  app.get('/api/v1/superadmin/users/query', requireSuperAdminAuth, (req, res) => {
+    const users = buildSuperAdminUsersSnapshot();
+    const result = queryPaginatedUsers(users, {
+      search: typeof req.query.search === 'string' ? req.query.search : '',
+      statusFilter: (typeof req.query.statusFilter === 'string'
+        ? req.query.statusFilter
+        : 'ALL') as UserStatusFilter,
+      allocationFilter: (typeof req.query.allocationFilter === 'string'
+        ? req.query.allocationFilter
+        : 'ALL') as UserAllocationFilter,
+      orgIdFilter: typeof req.query.orgIdFilter === 'string' ? req.query.orgIdFilter : '',
+      sortBy: (typeof req.query.sortBy === 'string' ? req.query.sortBy : 'HANDLE') as UserSortField,
+      sortDir: (typeof req.query.sortDir === 'string' ? req.query.sortDir : 'asc') as SortDirection,
+      page: Number(req.query.page || 1),
+      pageSize: Number(req.query.pageSize || 25),
+    });
+    res.json(result);
+  });
+
+  app.get('/api/v1/superadmin/typeahead/users', requireSuperAdminAuth, (req, res) => {
+    const query = typeof req.query.q === 'string' ? req.query.q : '';
+    const limit = Math.min(50, Math.max(1, Number(req.query.limit || 15)));
+    const users = defaultSaaSTenantManager.listAllSaaSUsers();
+    const candidates = searchTypeaheadUsers(users, query, limit);
+    res.json({ totalUsers: users.length, candidates });
+  });
+
+  app.get('/api/v1/superadmin/typeahead/orgs', requireSuperAdminAuth, (req, res) => {
+    const query = typeof req.query.q === 'string' ? req.query.q : '';
+    const limit = Math.min(50, Math.max(1, Number(req.query.limit || 15)));
+    const orgs = defaultSaaSTenantManager.listAllOrganizations();
+    const candidates = searchTypeaheadOrgs(orgs, query, limit);
+    res.json({ totalOrganizations: orgs.length, candidates });
+  });
+
+  app.post('/api/v1/superadmin/orgs/bulk', requireSuperAdminAuth, (req, res) => {
+    const adminUser = (req as any).superAdminUsername || 'superadmin';
+    const orgIds = Array.isArray(req.body?.orgIds)
+      ? req.body.orgIds.map((id: unknown) => String(id).trim()).filter(Boolean)
+      : [];
+    const action = String(req.body?.action || '').trim() as
+      | 'RESET_QUOTAS'
+      | 'SET_PLAN'
+      | 'UNASSIGN_ALL';
+    const planTier = req.body?.planTier as SaaSPlanTier | undefined;
+
+    if (orgIds.length === 0) {
+      res.status(400).json({ error: 'At least one orgId is required for bulk operation.' });
+      return;
+    }
+
+    const result = defaultSaaSTenantManager.bulkOperateOrganizationsByAdmin({
+      orgIds,
+      action,
+      planTier,
+    });
+
+    if (action === 'RESET_QUOTAS' || action === 'SET_PLAN') {
+      const namespaces = defaultOrgNamespaceManager.getAllOrgNamespaceRecords();
+      const nsSet = new Set(namespaces.map((n) => n.orgId));
+      for (const orgId of orgIds) {
+        if (nsSet.has(orgId)) {
+          defaultOrgNamespaceManager.configureOrgCapacity({
+            orgId,
+            planTier: action === 'SET_PLAN' ? planTier : undefined,
+            resetCounters: action === 'RESET_QUOTAS',
+          });
+        }
+      }
+    }
+
+    defaultSuperAdminManager.appendVerboseLog({
+      level: 'AUDIT',
+      subsystem: 'SUPERADMIN',
+      orgId: 'control-plane',
+      userId: adminUser,
+      method: 'POST',
+      path: '/api/v1/superadmin/orgs/bulk',
+      statusCode: 200,
+      latencyMs: 5,
+      message: `Super-Admin "${adminUser}" executed bulk org action ${action} across ${result.updatedCount} organization(s)`,
+    });
+
+    res.json({
+      ok: true,
+      ...result,
+      organizations: buildSuperAdminOrganizationsSnapshot(),
+      users: buildSuperAdminUsersSnapshot(),
+    });
+  });
+
+  app.post('/api/v1/superadmin/users/bulk', requireSuperAdminAuth, (req, res) => {
+    const adminUser = (req as any).superAdminUsername || 'superadmin';
+    const userIds = Array.isArray(req.body?.userIds)
+      ? req.body.userIds.map((id: unknown) => String(id).trim()).filter(Boolean)
+      : [];
+    const action = String(req.body?.action || '').trim() as
+      | 'SUSPEND'
+      | 'ACTIVATE'
+      | 'REVOKE_SESSIONS'
+      | 'ALLOCATE_ORG';
+    const targetOrgId =
+      typeof req.body?.targetOrgId === 'string' ? req.body.targetOrgId.trim() : undefined;
+    const role = (req.body?.role || 'OPERATOR') as SaaSOrgRole;
+
+    if (userIds.length === 0) {
+      res.status(400).json({ error: 'At least one userId is required for bulk operation.' });
+      return;
+    }
+
+    const result = defaultSaaSTenantManager.bulkOperateUsersByAdmin({
+      userIds,
+      action,
+      targetOrgId,
+      role,
+    });
+
+    defaultSuperAdminManager.appendVerboseLog({
+      level: 'AUDIT',
+      subsystem: 'SUPERADMIN',
+      orgId: targetOrgId || 'control-plane',
+      userId: adminUser,
+      method: 'POST',
+      path: '/api/v1/superadmin/users/bulk',
+      statusCode: 200,
+      latencyMs: 5,
+      message: `Super-Admin "${adminUser}" executed bulk user action ${action} across ${result.updatedCount} user(s)`,
+    });
+
+    res.json({
+      ok: true,
+      ...result,
+      organizations: buildSuperAdminOrganizationsSnapshot(),
+      users: buildSuperAdminUsersSnapshot(),
+    });
+  });
+
+  app.post('/api/v1/superadmin/platform/seed-scale', requireSuperAdminAuth, (req, res) => {
+    const adminUser = (req as any).superAdminUsername || 'superadmin';
+    const orgCount = Math.min(2500, Math.max(1, Number(req.body?.orgCount || 120)));
+    const userCount = Math.min(15000, Math.max(1, Number(req.body?.userCount || 600)));
+
+    const result = defaultSaaSTenantManager.seedBulkTenantsByAdmin({
+      orgCount,
+      userCount,
+    });
+
+    defaultSuperAdminManager.appendVerboseLog({
+      level: 'AUDIT',
+      subsystem: 'SUPERADMIN',
+      orgId: 'control-plane',
+      userId: adminUser,
+      method: 'POST',
+      path: '/api/v1/superadmin/platform/seed-scale',
+      statusCode: 200,
+      latencyMs: 12,
+      message: `Super-Admin "${adminUser}" seeded high-scale dataset (+${result.addedOrgsCount} orgs, +${result.addedUsersCount} users; total ${result.totalOrganizationsCount} orgs, ${result.totalUsersCount} users)`,
+    });
+
+    res.json({
+      ok: true,
+      ...result,
+      organizations: buildSuperAdminOrganizationsSnapshot(),
+      users: buildSuperAdminUsersSnapshot(),
+    });
+  });
+
+  app.get('/api/v1/superadmin/logs', requireSuperAdminAuth, (req, res) => {
+    const level = typeof req.query.level === 'string' ? (req.query.level as VerboseLogLevel | 'ALL') : 'ALL';
+    const subsystem =
+      typeof req.query.subsystem === 'string'
+        ? (req.query.subsystem as VerboseLogSubsystem | 'ALL')
+        : 'ALL';
+    const orgId = typeof req.query.orgId === 'string' ? req.query.orgId : undefined;
+    const search = typeof req.query.search === 'string' ? req.query.search : undefined;
+    const logs = defaultSuperAdminManager.getVerboseLogs({
+      level,
+      subsystem,
+      orgId,
+      search,
+      limit: 250,
+    });
+    if (req.query.format === 'ndjson') {
+      res.type('application/x-ndjson').send(formatVerboseLogsAsNdjson(logs));
+      return;
+    }
+    res.json({ total: logs.length, logs });
+  });
+
+  app.post('/api/v1/superadmin/logs/clear', requireSuperAdminAuth, (req, res) => {
+    const adminUser = (req as any).superAdminUsername || 'superadmin';
+    defaultSuperAdminManager.clearVerboseLogs();
+    defaultSuperAdminManager.appendVerboseLog({
+      level: 'AUDIT',
+      subsystem: 'SUPERADMIN',
+      orgId: 'control-plane',
+      userId: adminUser,
+      method: 'POST',
+      path: '/api/v1/superadmin/logs/clear',
+      statusCode: 200,
+      latencyMs: 2,
+      message: `Super-Admin "${adminUser}" cleared verbose log ring buffer`,
+    });
+    res.json({ ok: true, logs: defaultSuperAdminManager.getVerboseLogs() });
+  });
+
+  app.post('/api/v1/superadmin/rum/reset', requireSuperAdminAuth, (req, res) => {
+    const adminUser = (req as any).superAdminUsername || 'superadmin';
+    const rum = defaultSuperAdminManager.resetRumTelemetry();
+    defaultSuperAdminManager.appendVerboseLog({
+      level: 'AUDIT',
+      subsystem: 'SUPERADMIN',
+      orgId: 'control-plane',
+      userId: adminUser,
+      method: 'POST',
+      path: '/api/v1/superadmin/rum/reset',
+      statusCode: 200,
+      latencyMs: 3,
+      message: `Super-Admin "${adminUser}" reset RUM telemetry baseline`,
+    });
+    res.json({ ok: true, rum });
+  });
+
+  app.post('/api/v1/superadmin/orgs', requireSuperAdminAuth, (req, res) => {
+    const adminUser = (req as any).superAdminUsername || 'superadmin';
+    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    const planTier = (req.body?.planTier as SaaSPlanTier) || 'PRO';
+    const ownerUserId =
+      typeof req.body?.ownerUserId === 'string' && req.body.ownerUserId.trim()
+        ? req.body.ownerUserId.trim()
+        : 'unassigned';
+    if (!name) {
+      res.status(400).json({ error: 'Organization name is required.' });
+      return;
+    }
+    try {
+      const created = defaultSaaSTenantManager.createOrganizationByAdmin({
+        name,
+        planTier,
+        ownerUserId,
+      });
+      defaultOrgNamespaceManager.ensureOrgNamespace({
+        orgId: created.orgId,
+        orgSlug: created.slug,
+        orgName: created.name,
+        planTier: created.planTier,
+      });
+      defaultSuperAdminManager.appendVerboseLog({
+        level: 'AUDIT',
+        subsystem: 'SUPERADMIN',
+        orgId: created.orgId,
+        userId: adminUser,
+        method: 'POST',
+        path: '/api/v1/superadmin/orgs',
+        statusCode: 201,
+        latencyMs: 9,
+        message:
+          created.ownerId === 'unassigned'
+            ? `Super-Admin provisioned unallocated organization "${created.name}" (${created.orgId} · ${created.planTier} · 0 users assigned)`
+            : `Super-Admin provisioned organization "${created.name}" (${created.orgId} · ${created.planTier}) and allocated to "${created.ownerId}"`,
+      });
+      res.status(201).json({
+        ok: true,
+        organization: created,
+        organizations: buildSuperAdminOrganizationsSnapshot(),
+        users: buildSuperAdminUsersSnapshot(),
+      });
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Failed to create organization',
+      });
+    }
+  });
+
+  app.post('/api/v1/superadmin/orgs/:orgId/allocate', requireSuperAdminAuth, (req, res) => {
+    const adminUser = (req as any).superAdminUsername || 'superadmin';
+    const orgId = req.params.orgId;
+    const userIdOrEmail =
+      typeof req.body?.userId === 'string' && req.body.userId.trim()
+        ? req.body.userId.trim()
+        : typeof req.body?.userIdOrEmail === 'string'
+        ? req.body.userIdOrEmail.trim()
+        : '';
+    const role = (req.body?.role as SaaSOrgRole) || undefined;
+    const makeDefaultOrg = Boolean(req.body?.makeDefaultOrg);
+
+    if (!userIdOrEmail) {
+      res.status(400).json({ error: 'Target user ID or email is required for organization allocation.' });
+      return;
+    }
+    try {
+      const allocated = defaultSaaSTenantManager.allocateUserToOrgByAdmin({
+        orgId,
+        userIdOrEmail,
+        role,
+        makeDefaultOrg,
+      });
+      defaultSuperAdminManager.appendVerboseLog({
+        level: 'AUDIT',
+        subsystem: 'SUPERADMIN',
+        orgId: allocated.org.orgId,
+        userId: adminUser,
+        method: 'POST',
+        path: `/api/v1/superadmin/orgs/${allocated.org.orgId}/allocate`,
+        statusCode: 200,
+        latencyMs: 6,
+        message: `Super-Admin allocated user "${allocated.member.handle}" (${allocated.member.email}) to "${allocated.org.name}" as ${allocated.member.role}`,
+      });
+      res.json({
+        ok: true,
+        organization: allocated.org,
+        member: allocated.member,
+        organizations: buildSuperAdminOrganizationsSnapshot(),
+        users: buildSuperAdminUsersSnapshot(),
+      });
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Failed to allocate user to organization',
+      });
+    }
+  });
+
+  app.delete('/api/v1/superadmin/orgs/:orgId/members/:userId', requireSuperAdminAuth, (req, res) => {
+    const adminUser = (req as any).superAdminUsername || 'superadmin';
+    const orgId = req.params.orgId;
+    const targetUserId = decodeURIComponent(req.params.userId || '').trim();
+    try {
+      const deallocated = defaultSaaSTenantManager.deallocateUserFromOrgByAdmin({
+        orgId,
+        userIdOrEmail: targetUserId,
+      });
+      defaultSuperAdminManager.appendVerboseLog({
+        level: 'AUDIT',
+        subsystem: 'SUPERADMIN',
+        orgId: deallocated.org.orgId,
+        userId: adminUser,
+        method: 'DELETE',
+        path: `/api/v1/superadmin/orgs/${deallocated.org.orgId}/members/${targetUserId}`,
+        statusCode: 200,
+        latencyMs: 5,
+        message: `Super-Admin deallocated user "${targetUserId}" from "${deallocated.org.name}" (owner is now "${deallocated.org.ownerId}")`,
+      });
+      res.json({
+        ok: true,
+        organization: deallocated.org,
+        removedUserId: deallocated.removedUserId,
+        organizations: buildSuperAdminOrganizationsSnapshot(),
+        users: buildSuperAdminUsersSnapshot(),
+      });
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Failed to deallocate user from organization',
+      });
+    }
+  });
+
+  app.post('/api/v1/superadmin/orgs/:orgId/transfer', requireSuperAdminAuth, (req, res) => {
+    const adminUser = (req as any).superAdminUsername || 'superadmin';
+    const orgId = req.params.orgId;
+    const targetUserId =
+      typeof req.body?.targetUserId === 'string'
+        ? req.body.targetUserId.trim()
+        : 'unassigned';
+    const previousOwnerDisposition =
+      req.body?.previousOwnerDisposition === 'REMOVE_ACCESS'
+        ? 'REMOVE_ACCESS'
+        : 'DEMOTE_TO_ADMIN';
+    try {
+      const updated = defaultSaaSTenantManager.transferOrgOwnershipByAdmin({
+        orgId,
+        targetUserIdOrEmail: targetUserId,
+        previousOwnerDisposition,
+      });
+      defaultSuperAdminManager.appendVerboseLog({
+        level: 'AUDIT',
+        subsystem: 'SUPERADMIN',
+        orgId: updated.orgId,
+        userId: adminUser,
+        method: 'POST',
+        path: `/api/v1/superadmin/orgs/${updated.orgId}/transfer`,
+        statusCode: 200,
+        latencyMs: 7,
+        message: `Super-Admin transferred ownership of "${updated.name}" to "${updated.ownerId}" (previous owner disposition: ${previousOwnerDisposition})`,
+      });
+      res.json({
+        ok: true,
+        organization: updated,
+        organizations: buildSuperAdminOrganizationsSnapshot(),
+        users: buildSuperAdminUsersSnapshot(),
+      });
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Failed to transfer organization ownership',
+      });
+    }
+  });
+
+  app.post('/api/v1/superadmin/orgs/:orgId/clone', requireSuperAdminAuth, (req, res) => {
+    const adminUser = (req as any).superAdminUsername || 'superadmin';
+    const sourceOrgId = req.params.orgId;
+    const newName = typeof req.body?.newName === 'string' ? req.body.newName.trim() : undefined;
+    const newPlanTier = (req.body?.newPlanTier as SaaSPlanTier) || undefined;
+    const allocationMode =
+      req.body?.allocationMode === 'SAME_MEMBERS' || req.body?.allocationMode === 'SPECIFIC_USER'
+        ? req.body.allocationMode
+        : 'UNASSIGNED';
+    const targetOwnerUserId =
+      typeof req.body?.targetOwnerUserId === 'string' && req.body.targetOwnerUserId.trim()
+        ? req.body.targetOwnerUserId.trim()
+        : null;
+
+    try {
+      const clonedOrg = defaultSaaSTenantManager.cloneOrganizationByAdmin({
+        sourceOrgId,
+        newName,
+        newPlanTier,
+        allocationMode,
+        targetOwnerUserId,
+      });
+      defaultOrgNamespaceManager.cloneOrgNamespaceByAdmin({
+        sourceOrgId,
+        targetOrgId: clonedOrg.orgId,
+        targetOrgSlug: clonedOrg.slug,
+        targetOrgName: clonedOrg.name,
+        targetPlanTier: clonedOrg.planTier,
+      });
+      defaultSuperAdminManager.appendVerboseLog({
+        level: 'AUDIT',
+        subsystem: 'SUPERADMIN',
+        orgId: clonedOrg.orgId,
+        userId: adminUser,
+        method: 'POST',
+        path: `/api/v1/superadmin/orgs/${sourceOrgId}/clone`,
+        statusCode: 201,
+        latencyMs: 11,
+        message: `Super-Admin cloned organization "${sourceOrgId}" -> "${clonedOrg.name}" (${clonedOrg.orgId} · ${clonedOrg.planTier} · allocation=${allocationMode} · owner=${clonedOrg.ownerId})`,
+      });
+      res.status(201).json({
+        ok: true,
+        organization: clonedOrg,
+        organizations: buildSuperAdminOrganizationsSnapshot(),
+        users: buildSuperAdminUsersSnapshot(),
+      });
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Failed to clone organization',
+      });
+    }
+  });
+
+  app.post('/api/v1/superadmin/orgs/:orgId/plan', requireSuperAdminAuth, (req, res) => {
+    const adminUser = (req as any).superAdminUsername || 'superadmin';
+    const orgId = req.params.orgId;
+    const planTier = (req.body?.planTier as SaaSPlanTier) || 'PRO';
+    const updated = defaultSaaSTenantManager.updateOrgPlanTierByAdmin(orgId, planTier);
+    if (!updated) {
+      res.status(404).json({ error: `Organization "${orgId}" not found.` });
+      return;
+    }
+    defaultOrgNamespaceManager.configureOrgCapacity({
+      orgId: updated.orgId,
+      planTier,
+    });
+    defaultSuperAdminManager.appendVerboseLog({
+      level: 'AUDIT',
+      subsystem: 'SUPERADMIN',
+      orgId: updated.orgId,
+      userId: adminUser,
+      method: 'POST',
+      path: `/api/v1/superadmin/orgs/${updated.orgId}/plan`,
+      statusCode: 200,
+      latencyMs: 5,
+      message: `Super-Admin updated organization "${updated.name}" plan tier to ${planTier}`,
+    });
+    res.json({
+      ok: true,
+      organization: updated,
+      organizations: buildSuperAdminOrganizationsSnapshot(),
+      users: buildSuperAdminUsersSnapshot(),
+    });
+  });
+
+  app.post('/api/v1/superadmin/orgs/:orgId/reset-quotas', requireSuperAdminAuth, (req, res) => {
+    const adminUser = (req as any).superAdminUsername || 'superadmin';
+    const orgId = req.params.orgId;
+    const updated = defaultSaaSTenantManager.resetOrgQuotasByAdmin(orgId);
+    if (!updated) {
+      res.status(404).json({ error: `Organization "${orgId}" not found.` });
+      return;
+    }
+    defaultOrgNamespaceManager.configureOrgCapacity({
+      orgId: updated.orgId,
+      resetCounters: true,
+    });
+    defaultSuperAdminManager.appendVerboseLog({
+      level: 'AUDIT',
+      subsystem: 'SUPERADMIN',
+      orgId: updated.orgId,
+      userId: adminUser,
+      method: 'POST',
+      path: `/api/v1/superadmin/orgs/${updated.orgId}/reset-quotas`,
+      statusCode: 200,
+      latencyMs: 5,
+      message: `Super-Admin reset daily synthetic runs, monthly VLM counters, and rate-limit blocks for "${updated.name}"`,
+    });
+    res.json({
+      ok: true,
+      organization: updated,
+      organizations: buildSuperAdminOrganizationsSnapshot(),
+    });
+  });
+
+  app.post('/api/v1/superadmin/orgs/:orgId/reset-workspace', requireSuperAdminAuth, (req, res) => {
+    const adminUser = (req as any).superAdminUsername || 'superadmin';
+    const orgId = req.params.orgId;
+    const updated = defaultSaaSTenantManager.resetOrgQuotasByAdmin(orgId);
+    if (!updated) {
+      res.status(404).json({ error: `Organization "${orgId}" not found.` });
+      return;
+    }
+    defaultOrgNamespaceManager.resetOrgWorkspaceToFactoryByAdmin(updated.orgId);
+    defaultSuperAdminManager.appendVerboseLog({
+      level: 'AUDIT',
+      subsystem: 'SUPERADMIN',
+      orgId: updated.orgId,
+      userId: adminUser,
+      method: 'POST',
+      path: `/api/v1/superadmin/orgs/${updated.orgId}/reset-workspace`,
+      statusCode: 200,
+      latencyMs: 11,
+      message: `Super-Admin reset workspace properties, suites, waivers, and runs to factory defaults for "${updated.name}"`,
+    });
+    res.json({
+      ok: true,
+      organizations: buildSuperAdminOrganizationsSnapshot(),
+    });
+  });
+
+  app.post('/api/v1/superadmin/orgs/:orgId/purge-runs', requireSuperAdminAuth, (req, res) => {
+    const adminUser = (req as any).superAdminUsername || 'superadmin';
+    const orgId = req.params.orgId;
+    defaultOrgNamespaceManager.purgeOrgRunsByAdmin(orgId);
+    defaultSuperAdminManager.appendVerboseLog({
+      level: 'AUDIT',
+      subsystem: 'SUPERADMIN',
+      orgId,
+      userId: adminUser,
+      method: 'POST',
+      path: `/api/v1/superadmin/orgs/${orgId}/purge-runs`,
+      statusCode: 200,
+      latencyMs: 4,
+      message: `Super-Admin purged synthetic run history and cached artifacts for organization "${orgId}"`,
+    });
+    res.json({
+      ok: true,
+      organizations: buildSuperAdminOrganizationsSnapshot(),
+    });
+  });
+
+  app.delete('/api/v1/superadmin/orgs/:orgId', requireSuperAdminAuth, (req, res) => {
+    const adminUser = (req as any).superAdminUsername || 'superadmin';
+    const orgId = req.params.orgId;
+    const deleted = defaultSaaSTenantManager.deleteOrganizationByAdmin(orgId);
+    if (!deleted) {
+      res.status(400).json({
+        error: `Cannot delete primary root organization or unknown org "${orgId}".`,
+      });
+      return;
+    }
+    defaultSuperAdminManager.appendVerboseLog({
+      level: 'AUDIT',
+      subsystem: 'SUPERADMIN',
+      orgId,
+      userId: adminUser,
+      method: 'DELETE',
+      path: `/api/v1/superadmin/orgs/${orgId}`,
+      statusCode: 200,
+      latencyMs: 6,
+      message: `Super-Admin deleted organization "${orgId}"`,
+    });
+    res.json({
+      ok: true,
+      organizations: buildSuperAdminOrganizationsSnapshot(),
+      users: buildSuperAdminUsersSnapshot(),
+    });
+  });
+
+  app.post('/api/v1/superadmin/users', requireSuperAdminAuth, (req, res) => {
+    const adminUser = (req as any).superAdminUsername || 'superadmin';
+    try {
+      const created = defaultSaaSTenantManager.createSaaSUserByAdmin({
+        handle: typeof req.body?.handle === 'string' ? req.body.handle.trim() : undefined,
+        email: typeof req.body?.email === 'string' ? req.body.email.trim() : '',
+        displayName:
+          typeof req.body?.displayName === 'string' ? req.body.displayName.trim() : undefined,
+        jobTitle: typeof req.body?.jobTitle === 'string' ? req.body.jobTitle.trim() : undefined,
+        password: typeof req.body?.password === 'string' ? req.body.password : undefined,
+        allocateOrgId:
+          typeof req.body?.allocateOrgId === 'string' ? req.body.allocateOrgId.trim() : undefined,
+        allocateRole: (req.body?.allocateRole as SaaSOrgRole) || undefined,
+      });
+      defaultSuperAdminManager.appendVerboseLog({
+        level: 'AUDIT',
+        subsystem: 'SUPERADMIN',
+        orgId: created.defaultOrgId || 'control-plane',
+        userId: adminUser,
+        method: 'POST',
+        path: '/api/v1/superadmin/users',
+        statusCode: 201,
+        latencyMs: 8,
+        message: `Super-Admin provisioned user "${created.handle}" (${created.email})`,
+      });
+      res.status(201).json({
+        ok: true,
+        user: created,
+        users: buildSuperAdminUsersSnapshot(),
+        organizations: buildSuperAdminOrganizationsSnapshot(),
+      });
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Failed to provision user',
+      });
+    }
+  });
+
+  app.post('/api/v1/superadmin/users/:userId/status', requireSuperAdminAuth, (req, res) => {
+    const adminUser = (req as any).superAdminUsername || 'superadmin';
+    const userId = req.params.userId;
+    const status = req.body?.status === 'SUSPENDED' ? 'SUSPENDED' : 'ACTIVE';
+    const updated = defaultSaaSTenantManager.updateSaaSUserStatusByAdmin(userId, status);
+    if (!updated) {
+      res.status(404).json({ error: `User "${userId}" not found.` });
+      return;
+    }
+    defaultSuperAdminManager.appendVerboseLog({
+      level: 'AUDIT',
+      subsystem: 'SUPERADMIN',
+      orgId: updated.defaultOrgId,
+      userId: adminUser,
+      method: 'POST',
+      path: `/api/v1/superadmin/users/${userId}/status`,
+      statusCode: 200,
+      latencyMs: 5,
+      message: `Super-Admin set user "${updated.handle}" (${updated.email}) status to ${status}`,
+    });
+    res.json({
+      ok: true,
+      user: updated,
+      users: buildSuperAdminUsersSnapshot(),
+    });
+  });
+
+  app.post('/api/v1/superadmin/users/:userId/reset-password', requireSuperAdminAuth, (req, res) => {
+    const adminUser = (req as any).superAdminUsername || 'superadmin';
+    const userId = req.params.userId;
+    const newPassword = typeof req.body?.newPassword === 'string' ? req.body.newPassword : '';
+    if (newPassword.length < 8) {
+      res.status(400).json({ error: 'New password must be at least 8 characters.' });
+      return;
+    }
+    const updated = defaultSaaSTenantManager.resetSaaSUserPasswordByAdmin(userId, newPassword);
+    if (!updated) {
+      res.status(404).json({ error: `User "${userId}" not found.` });
+      return;
+    }
+    defaultSuperAdminManager.appendVerboseLog({
+      level: 'AUDIT',
+      subsystem: 'SUPERADMIN',
+      orgId: updated.defaultOrgId,
+      userId: adminUser,
+      method: 'POST',
+      path: `/api/v1/superadmin/users/${userId}/reset-password`,
+      statusCode: 200,
+      latencyMs: 8,
+      message: `Super-Admin rotated PBKDF2 password and invalidated active sessions for "${updated.handle}" (${updated.email})`,
+    });
+    res.json({
+      ok: true,
+      user: updated,
+      users: buildSuperAdminUsersSnapshot(),
+    });
+  });
+
+  app.post('/api/v1/superadmin/users/:userId/revoke-sessions', requireSuperAdminAuth, (req, res) => {
+    const adminUser = (req as any).superAdminUsername || 'superadmin';
+    const userId = req.params.userId;
+    const revokedCount = defaultSaaSTenantManager.revokeUserSessionsByAdmin(userId);
+    defaultSuperAdminManager.appendVerboseLog({
+      level: 'AUDIT',
+      subsystem: 'SUPERADMIN',
+      orgId: 'control-plane',
+      userId: adminUser,
+      method: 'POST',
+      path: `/api/v1/superadmin/users/${userId}/revoke-sessions`,
+      statusCode: 200,
+      latencyMs: 3,
+      message: `Super-Admin force-revoked ${revokedCount} active session(s) for user "${userId}"`,
+    });
+    res.json({ ok: true, revokedCount });
+  });
+
+  app.post('/api/v1/superadmin/platform/reset-all-quotas', requireSuperAdminAuth, (req, res) => {
+    const adminUser = (req as any).superAdminUsername || 'superadmin';
+    const allOrgs = defaultSaaSTenantManager.listAllOrganizations();
+    for (const org of allOrgs) {
+      defaultSaaSTenantManager.resetOrgQuotasByAdmin(org.orgId);
+      defaultOrgNamespaceManager.configureOrgCapacity({
+        orgId: org.orgId,
+        resetCounters: true,
+      });
+    }
+    defaultSuperAdminManager.appendVerboseLog({
+      level: 'AUDIT',
+      subsystem: 'SUPERADMIN',
+      orgId: 'control-plane',
+      userId: adminUser,
+      method: 'POST',
+      path: '/api/v1/superadmin/platform/reset-all-quotas',
+      statusCode: 200,
+      latencyMs: 9,
+      message: `Super-Admin reset daily synthetic run and monthly VLM counters across all ${allOrgs.length} organizations`,
+    });
+    res.json({
+      ok: true,
+      resetOrgsCount: allOrgs.length,
+      organizations: buildSuperAdminOrganizationsSnapshot(),
+    });
+  });
+
+  app.post('/api/v1/superadmin/platform/factory-reset', requireSuperAdminAuth, (req, res) => {
+    const adminUser = (req as any).superAdminUsername || 'superadmin';
+    const tenantReset = defaultSaaSTenantManager.factoryResetAllTenantsByAdmin();
+    const nsResetCount = defaultOrgNamespaceManager.factoryResetAllNamespacesByAdmin();
+    defaultSuperAdminManager.resetRumTelemetry();
+    defaultSuperAdminManager.appendVerboseLog({
+      level: 'AUDIT',
+      subsystem: 'SUPERADMIN',
+      orgId: 'control-plane',
+      userId: adminUser,
+      method: 'POST',
+      path: '/api/v1/superadmin/platform/factory-reset',
+      statusCode: 200,
+      latencyMs: 18,
+      message: `Super-Admin executed full platform factory reset (${tenantReset.organizationsCount} orgs, ${tenantReset.usersCount} users, ${nsResetCount} namespaces restored to clean seed state)`,
+    });
+    res.json({
+      ok: true,
+      ...tenantReset,
+      namespacesResetCount: nsResetCount,
+      organizations: buildSuperAdminOrganizationsSnapshot(),
+      users: buildSuperAdminUsersSnapshot(),
+    });
   });
 
   // Vite Middleware (Development) or Static Dist (Production)

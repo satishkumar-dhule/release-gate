@@ -11,10 +11,12 @@
 | **Terraform Stack** | `infra/terraform/*.tf` | 100% Config-as-Code provisioning for S3, SSM, DynamoDB, Synthetics Canaries, Bedrock Nova Lite IAM, Alarms, SNS, ECR, and App Runner. |
 | **Canary Runner** | `aws-synthetics/canary-har-runner.js` | Playwright/Puppeteer CloudWatch Synthetics handler reading env-injected `SUITE_CHECKS_JSON` and `HOST_MAP_JSON`. |
 | **Visual AI Judge** | `aws-synthetics/bedrock-nova-lite-judge.ts` | Amazon Bedrock Nova Lite (`amazon.nova-lite-v1:0`) multimodal visual diff evaluator via `ConverseCommand`. |
-| **Express + MCP API** | `server.ts` | REST API (`/api/v1/*`), OpenAPI 3.1 (`/api/v1/openapi.json`), and MCP JSON-RPC 2.0 server (`/api/v1/mcp/rpc`). |
+| **Express + MCP API** | `server.ts` | REST API (`/api/v1/*`), OpenAPI 3.1 (`/api/v1/openapi.json`), MCP JSON-RPC 2.0 server (`/api/v1/mcp/rpc`), and Software Factory API (`/api/v1/software-factory/*`). |
+| **Software Factory Skills** | `src/engine/softwareFactorySkills.ts` | 12 multi-provider Software Factory skills (Google, Anthropic, OpenAI, Vercel/21st.dev, Cursor/Windsurf, Microsoft/Playwright, Cloud-Native SaaS) & 8-Subagent Swarm Audit engine. |
+| **Swarm Audit Plan** | `SWARM_IMPROVEMENT_PLAN.md` | Reusable single-file multi-agent audit matrix, improvement backlog, and continuous verification playbook. |
 
 ## Core Invariants Never to Break
 1. **Single-Source-of-Truth Config**: Never hardcode hostnames or edge IPs inside React components or Canary scripts; always resolve through `src/config/template.config.ts` or Terraform-injected environment variables.
 2. **Zero-Secret Reproduction**: Never expose secrets (`Authorization`, `Cookie`, `x-api-key`) in generated `curl --resolve` commands or webhook payloads.
 3. **Cost-Gated AI Visual Judge**: Always keep AWS Bedrock Nova Lite (`amazon.nova-lite-v1:0`) behind the `0.1%` pixel-diff cost gate so identical screenshots cost `$0`.
-4. **TDD Verification**: Always run `pnpm exec tsx --test src/engine/rules.test.ts` and `pnpm run lint` after modifying any file.
+4. **TDD Verification**: Always run `npm test` and `npm run lint` after modifying any file.

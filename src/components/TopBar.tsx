@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
+  Bell,
   BookOpen,
   Building2,
   Check,
@@ -47,6 +48,7 @@ export interface TopBarProps {
   activeUserEmail?: string;
   activeOrgRole?: string;
   activeOrgPlanTier?: string;
+  isSuperAdminGodMode?: boolean;
   dailyRunsUsed?: number;
   dailyRunsLimit?: number;
   monthlyAiUsed?: number;
@@ -54,6 +56,8 @@ export interface TopBarProps {
   onOpenSaaSConsole?: () => void;
   onOpenConsumptionLayers?: () => void;
   onOpenRunHistory?: () => void;
+  unreadNotificationsCount?: number;
+  onOpenNotifications?: () => void;
 }
 
 const NAV_ICON_BY_ID: Record<WorkbenchViewMode, React.FC<{ className?: string }>> = {
@@ -113,6 +117,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   activeUserEmail,
   activeOrgRole,
   activeOrgPlanTier = 'PRO',
+  isSuperAdminGodMode = false,
   dailyRunsUsed = 0,
   dailyRunsLimit = 100,
   monthlyAiUsed = 0,
@@ -120,6 +125,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   onOpenSaaSConsole,
   onOpenConsumptionLayers,
   onOpenRunHistory,
+  unreadNotificationsCount = 0,
+  onOpenNotifications,
 }) => {
   const runUtilPct =
     dailyRunsLimit > 0 ? Math.min(100, Math.round((dailyRunsUsed / dailyRunsLimit) * 100)) : 0;
@@ -177,11 +184,12 @@ export const TopBar: React.FC<TopBarProps> = ({
   return (
     <aside
       aria-label="Application navigation rail"
-      className="sticky top-0 z-30 flex h-11 w-full shrink-0 items-center justify-between gap-0.5 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)]/92 backdrop-blur-xl px-1.5 md:h-screen md:w-14 md:flex-col md:border-b-0 md:border-r md:px-0 md:py-2.5"
+      data-testid="primary-nav-rail"
+      className="sticky top-0 z-30 flex h-12 w-full shrink-0 items-center justify-between gap-1 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)]/95 backdrop-blur-xl px-2 md:h-screen md:w-14 md:flex-col md:border-b-0 md:border-r md:px-0 md:py-2.5"
     >
       {/* Top Group: Brand Mark, Active Site Switcher Icon, and Icon-Only Numbered Primary Navigation (1..4) */}
       <div
-        className="flex items-center gap-0.5 md:flex-col md:gap-1.5 md:w-full md:items-center"
+        className="flex items-center gap-1 md:flex-col md:gap-1.5 md:w-full md:items-center"
         ref={containerRef}
       >
         <div className="relative group">
@@ -191,7 +199,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             data-testid="topbar-brand-home"
             aria-label="Synthetic Release Gate Home"
             title="Synthetic Release Gate"
-            className="inline-flex h-7.5 w-7.5 md:h-9 md:w-9 items-center justify-center rounded-lg text-primary hover:bg-[var(--sc-surface-soft)] transition-colors cursor-pointer"
+            className="inline-flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-lg text-primary hover:bg-[var(--sc-surface-soft)] transition-colors cursor-pointer"
           >
             <svg
               width="17"
@@ -229,7 +237,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               aria-expanded={isOpen}
               aria-label={`Active site ${activeAppId}. Click to switch site`}
               title={`Active site: ${activeAppId} (Press / to switch)`}
-              className={`relative inline-flex h-7.5 w-7.5 md:h-9 md:w-9 items-center justify-center rounded-lg transition-colors cursor-pointer border ${
+              className={`relative inline-flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-lg transition-colors cursor-pointer border ${
                 isOpen
                   ? 'bg-[var(--sc-accent)]/15 border-[var(--sc-accent)]/35 text-[var(--sc-accent)]'
                   : 'bg-[var(--sc-surface-soft)] border-[var(--sc-hairline)] text-foreground hover:bg-[var(--sc-surface-hover)]'
@@ -264,7 +272,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               >
                 <div className="border-b border-[var(--sc-hairline)] p-2.5">
                   <div className="relative">
-                    <Search className="pointer-events-none absolute left-2.5 top-2.25 h-3.5 w-3.5 text-muted-foreground" />
+                    <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
                     <input
                       ref={searchInputRef}
                       type="text"
@@ -394,7 +402,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                   aria-label={`${item.step}. ${item.label}`}
                   aria-current={active ? 'page' : undefined}
                   title={`${item.step}. ${item.label} — ${item.tooltip}`}
-                  className={`relative inline-flex h-7.5 w-7.5 md:h-9 md:w-9 items-center justify-center rounded-lg transition-colors cursor-pointer shrink-0 ${
+                  className={`relative inline-flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-lg transition-colors cursor-pointer shrink-0 ${
                     active
                       ? 'text-primary'
                       : 'text-muted-foreground hover:bg-[var(--sc-surface-soft)] hover:text-foreground'
@@ -432,10 +440,11 @@ export const TopBar: React.FC<TopBarProps> = ({
                 {!isTooltipSuppressed && (
                   <span
                     role="tooltip"
-                    className="pointer-events-none hidden md:block absolute left-full top-1/2 -translate-y-1/2 ml-2.5 rounded-lg studio-glass px-2.5 py-1.5 text-xs font-medium text-popover-foreground opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50"
+                    className="pointer-events-none hidden md:flex items-center gap-1.5 absolute left-full top-1/2 -translate-y-1/2 ml-2.5 rounded-lg studio-glass px-2.5 py-1.5 text-xs font-medium text-popover-foreground opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50 shadow-lg"
                   >
-                    <strong className="font-mono text-primary mr-1">{item.step}.</strong>
-                    {item.tooltip}
+                    <strong className="font-mono text-primary mr-0.5">{item.step}.</strong>
+                    <span>{item.tooltip}</span>
+                    <kbd className="sc-kbd">⌘{item.step}</kbd>
                   </span>
                 )}
               </div>
@@ -445,7 +454,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       </div>
 
       {/* Bottom Group: Icon-Only Utilities + Extreme-Last 5. About */}
-      <div className="flex items-center gap-0.5 md:flex-col md:gap-1.5 md:w-full md:items-center">
+      <div className="flex items-center gap-1 md:flex-col md:gap-1.5 md:w-full md:items-center">
         <div className="relative group">
           <button
             type="button"
@@ -464,7 +473,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 ? `${runningProgressText} — Click to view live Compare window`
                 : 'Run Check: Test Staging vs Production and open Compare window'
             }
-            className="inline-flex h-7.5 w-7.5 md:h-9 md:w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground hover:opacity-92 transition-opacity cursor-pointer shadow-[0_4px_12px_-2px_rgba(29,78,216,0.45)]"
+            className="inline-flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground hover:opacity-92 transition-opacity cursor-pointer shadow-xs ring-1 ring-inset ring-white/15"
           >
             {isRunningGate ? (
               <Loader2 className="h-3.5 w-3.5 md:h-4 md:w-4 animate-spin" />
@@ -490,7 +499,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               data-testid="topbar-open-run-history"
               aria-label="Open Previous Runs & Comparisons History"
               title="Previous Runs & Comparisons History"
-              className="inline-flex h-7.5 w-7.5 md:h-9 md:w-9 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-soft)] transition-colors cursor-pointer"
+              className="inline-flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-soft)] transition-colors cursor-pointer"
             >
               <History className="h-3.5 w-3.5 md:h-4 md:w-4" />
             </button>
@@ -503,6 +512,35 @@ export const TopBar: React.FC<TopBarProps> = ({
           </div>
         )}
 
+        {onOpenNotifications && (
+          <div className="relative group">
+            <button
+              type="button"
+              onClick={onOpenNotifications}
+              data-testid="topbar-open-notifications"
+              aria-label={`Open Notifications (${unreadNotificationsCount} unread)`}
+              title={`Notifications (${unreadNotificationsCount} unread)`}
+              className="relative inline-flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-soft)] transition-colors cursor-pointer"
+            >
+              <Bell className="h-3.5 w-3.5 md:h-4 md:w-4" />
+              {unreadNotificationsCount > 0 && (
+                <span
+                  data-testid="topbar-notif-unread-badge"
+                  className="pointer-events-none absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] flex items-center justify-center rounded-full bg-primary px-1 font-mono text-[9px] font-bold text-primary-foreground shadow-xs ring-1 ring-background"
+                >
+                  {unreadNotificationsCount > 9 ? '9+' : unreadNotificationsCount}
+                </span>
+              )}
+            </button>
+            <span
+              role="tooltip"
+              className="pointer-events-none hidden md:block absolute left-full top-1/2 -translate-y-1/2 ml-2.5 rounded-lg studio-glass px-2.5 py-1.5 text-xs font-medium text-popover-foreground opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50"
+            >
+              Notifications {unreadNotificationsCount > 0 ? `(${unreadNotificationsCount} unread)` : ''}
+            </span>
+          </div>
+        )}
+
         {onOpenCommandPalette && (
           <div className="relative group">
             <button
@@ -511,15 +549,16 @@ export const TopBar: React.FC<TopBarProps> = ({
               data-testid="topbar-command-palette"
               aria-label="Open command palette"
               title="Command Palette (⌘K)"
-              className="inline-flex h-7.5 w-7.5 md:h-9 md:w-9 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-soft)] transition-colors cursor-pointer"
+              className="inline-flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-soft)] transition-colors cursor-pointer"
             >
               <Command className="h-3.5 w-3.5 md:h-4 md:w-4" />
             </button>
             <span
               role="tooltip"
-              className="pointer-events-none hidden md:block absolute left-full top-1/2 -translate-y-1/2 ml-2.5 rounded-lg studio-glass px-2.5 py-1.5 text-xs font-medium text-popover-foreground opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50"
+              className="pointer-events-none hidden md:flex items-center gap-1.5 absolute left-full top-1/2 -translate-y-1/2 ml-2.5 rounded-lg studio-glass px-2.5 py-1.5 text-xs font-medium text-popover-foreground opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50"
             >
-              Quick Jump <kbd className="ml-1 font-mono text-[10px] text-muted-foreground">⌘K</kbd>
+              <span>Quick Jump</span>
+              <kbd className="sc-kbd">⌘K</kbd>
             </span>
           </div>
         )}
@@ -532,7 +571,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               data-testid="topbar-theme-toggle"
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
               title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme (T)`}
-              className="inline-flex h-7.5 w-7.5 md:h-9 md:w-9 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-soft)] transition-colors cursor-pointer"
+              className="inline-flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-soft)] transition-colors cursor-pointer"
             >
               {theme === 'dark' ? (
                 <Sun className="h-3.5 w-3.5 md:h-4 md:w-4" />
@@ -542,10 +581,10 @@ export const TopBar: React.FC<TopBarProps> = ({
             </button>
             <span
               role="tooltip"
-              className="pointer-events-none hidden md:block absolute left-full top-1/2 -translate-y-1/2 ml-2.5 rounded-lg studio-glass px-2.5 py-1.5 text-xs font-medium text-popover-foreground opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50"
+              className="pointer-events-none hidden md:flex items-center gap-1.5 absolute left-full top-1/2 -translate-y-1/2 ml-2.5 rounded-lg studio-glass px-2.5 py-1.5 text-xs font-medium text-popover-foreground opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50"
             >
-              {theme === 'dark' ? 'Light Theme' : 'Dark Theme'}{' '}
-              <kbd className="ml-1 font-mono text-[10px] text-muted-foreground">T</kbd>
+              <span>{theme === 'dark' ? 'Light Theme' : 'Dark Theme'}</span>
+              <kbd className="sc-kbd">T</kbd>
             </span>
           </div>
         )}
@@ -558,7 +597,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               data-testid="topbar-consumption-trigger"
               aria-label={`Workspace Usage & Consumption Layers (${peakUtilPct}% of ${activeOrgPlanTier} limit)`}
               title={`Usage & Consumption Layers · ${dailyRunsUsed}/${dailyRunsLimit} Daily Runs (${peakUtilPct}%)`}
-              className={`relative inline-flex h-7.5 w-7.5 md:h-9 md:w-9 items-center justify-center rounded-lg transition-colors cursor-pointer ${
+              className={`relative inline-flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-lg transition-colors cursor-pointer ${
                 peakUtilPct >= 100
                   ? 'bg-rose-500/15 text-rose-700 dark:text-rose-400'
                   : peakUtilPct >= 75
@@ -568,16 +607,14 @@ export const TopBar: React.FC<TopBarProps> = ({
             >
               <Activity className="h-3.5 w-3.5 md:h-4 md:w-4 shrink-0" />
               <span className="sr-only">{peakUtilPct}%</span>
-              <span
-                aria-hidden="true"
-                className={`absolute right-1 top-1 md:right-1.5 md:top-1.5 h-1.5 w-1.5 rounded-full ${
-                  peakUtilPct >= 100
-                    ? 'bg-rose-500'
-                    : peakUtilPct >= 75
-                    ? 'bg-amber-500'
-                    : 'bg-primary'
-                }`}
-              />
+              {peakUtilPct >= 75 && (
+                <span
+                  aria-hidden="true"
+                  className={`absolute right-1 top-1 md:right-1.5 md:top-1.5 h-1.5 w-1.5 rounded-full ${
+                    peakUtilPct >= 100 ? 'bg-rose-500' : 'bg-amber-500'
+                  }`}
+                />
+              )}
             </button>
             <span
               role="tooltip"
@@ -601,28 +638,42 @@ export const TopBar: React.FC<TopBarProps> = ({
               data-testid="topbar-saas-org-trigger"
               aria-label={`SaaS Organization ${activeOrgName || 'Global Edge'} and User ${
                 activeUserHandle || 'satish-admin'
-              }`}
+              }${isSuperAdminGodMode ? ' (Super-Admin God Mode)' : ''}`}
               title={`Org: ${activeOrgName || 'Global Edge'} · User: ${
                 activeUserHandle || 'satish-admin'
-              } (${activeOrgRole || 'OWNER'})`}
-              className="relative inline-flex h-7.5 w-7.5 md:h-9 md:w-9 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-soft)] transition-colors cursor-pointer"
+              } (${isSuperAdminGodMode ? 'GOD MODE · OWNER' : activeOrgRole || 'OWNER'})`}
+              className={`relative inline-flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-lg transition-colors cursor-pointer ${
+                isSuperAdminGodMode
+                  ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/45'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-[var(--sc-surface-soft)]'
+              }`}
             >
               <Building2 className="h-3.5 w-3.5 md:h-4 md:w-4 shrink-0" />
+              {isSuperAdminGodMode && (
+                <span
+                  data-testid="topbar-god-mode-pill"
+                  className="pointer-events-none absolute -top-1 -right-1 rounded bg-amber-500 px-1 py-0.2 font-mono text-[7px] font-bold leading-tight text-slate-950"
+                >
+                  GOD
+                </span>
+              )}
               <span className="sr-only">{(activeOrgSlug || 'ORG').slice(0, 5)}</span>
-              <span
-                aria-hidden="true"
-                className="absolute right-1 top-1 md:right-1.5 md:top-1.5 h-1.5 w-1.5 rounded-full bg-emerald-500"
-              />
             </button>
             <span
               role="tooltip"
               className="pointer-events-none hidden md:block absolute left-full top-1/2 -translate-y-1/2 ml-2.5 rounded-lg studio-glass px-2.5 py-2 text-xs font-medium text-popover-foreground opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50"
             >
-              <div className="font-semibold text-foreground">
-                {activeOrgName || 'Global Edge Production Org'}
+              <div className="font-semibold text-foreground flex items-center gap-1.5">
+                <span>{activeOrgName || 'Global Edge Production Org'}</span>
+                {isSuperAdminGodMode && (
+                  <span className="rounded bg-amber-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-500">
+                    GOD MODE
+                  </span>
+                )}
               </div>
               <div className="font-mono text-[11px] text-muted-foreground">
-                ID: {activeUserHandle || 'satish-admin'} · {activeOrgRole || 'OWNER'} ·{' '}
+                ID: {activeUserHandle || 'satish-admin'} ·{' '}
+                {isSuperAdminGodMode ? 'SUPER-ADMIN GOD MODE' : activeOrgRole || 'OWNER'} ·{' '}
                 {activeUserEmail || 'satishkumardhule@gmail.com'}
               </div>
             </span>
@@ -654,7 +705,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             aria-label={`${ABOUT_NAV_ITEM.step}. ${ABOUT_NAV_ITEM.label}`}
             aria-current={viewMode === ABOUT_NAV_ITEM.id ? 'page' : undefined}
             title={`${ABOUT_NAV_ITEM.step}. ${ABOUT_NAV_ITEM.label} — ${ABOUT_NAV_ITEM.tooltip}`}
-            className={`relative inline-flex h-7.5 w-7.5 md:h-9 md:w-9 items-center justify-center rounded-lg transition-colors cursor-pointer shrink-0 ${
+            className={`relative inline-flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-lg transition-colors cursor-pointer shrink-0 ${
               viewMode === ABOUT_NAV_ITEM.id
                 ? 'text-primary'
                 : 'text-muted-foreground hover:bg-[var(--sc-surface-soft)] hover:text-foreground'
@@ -684,10 +735,11 @@ export const TopBar: React.FC<TopBarProps> = ({
           {suppressedTooltipId !== ABOUT_NAV_ITEM.id && (
             <span
               role="tooltip"
-              className="pointer-events-none hidden md:block absolute left-full top-1/2 -translate-y-1/2 ml-2.5 rounded-lg studio-glass px-2.5 py-1.5 text-xs font-medium text-popover-foreground opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50"
+              className="pointer-events-none hidden md:flex items-center gap-1.5 absolute left-full top-1/2 -translate-y-1/2 ml-2.5 rounded-lg studio-glass px-2.5 py-1.5 text-xs font-medium text-popover-foreground opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50 shadow-lg"
             >
-              <strong className="font-mono text-primary mr-1">{ABOUT_NAV_ITEM.step}.</strong>
-              {ABOUT_NAV_ITEM.tooltip}
+              <strong className="font-mono text-primary mr-0.5">{ABOUT_NAV_ITEM.step}.</strong>
+              <span>{ABOUT_NAV_ITEM.tooltip}</span>
+              <kbd className="sc-kbd">⌘{ABOUT_NAV_ITEM.step}</kbd>
             </span>
           )}
         </div>

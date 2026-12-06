@@ -1084,18 +1084,6 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
             </button>
           )}
 
-          {onOpenAboutSlides && (
-            <button
-              type="button"
-              onClick={onOpenAboutSlides}
-              data-testid="btn-sites-open-about-slides"
-              title="Open 5. About & Interactive Architecture Slides"
-              className="sc-btn sc-btn-secondary"
-            >
-              <span>5. About &amp; Slides</span>
-            </button>
-          )}
-
           {onOpenRunHistory && (
             <button
               type="button"
@@ -1212,6 +1200,111 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
         </div>
       </div>
 
+      {/* Unified Row 2 Subtoolbar Section Switcher matching 3. Configure & 5. About */}
+      <div className="sc-subtoolbar py-0">
+        <div role="tablist" aria-label="Sites layout view" className="flex items-center gap-5 h-10">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewLayout === 'grouped'}
+            onClick={() => setViewLayout('grouped')}
+            className={`relative inline-flex h-10 items-center gap-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              viewLayout === 'grouped'
+                ? 'font-semibold text-foreground'
+                : 'font-medium text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            <Globe className="h-3.5 w-3.5 text-primary" />
+            <span>1. Monitored Sites</span>
+            <span className="sc-badge bg-[var(--sc-surface-soft)] text-muted-foreground">
+              {groupedByProperty.length}
+            </span>
+            {viewLayout === 'grouped' && (
+              <motion.span
+                layoutId="sites-subtoolbar-line"
+                transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-0.5 bg-primary"
+              />
+            )}
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewLayout === 'flat'}
+            onClick={() => setViewLayout('flat')}
+            className={`relative inline-flex h-10 items-center gap-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              viewLayout === 'flat'
+                ? 'font-semibold text-foreground'
+                : 'font-medium text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            <Server className="h-3.5 w-3.5 text-primary" />
+            <span>2. Managed Edge Runners</span>
+            <span className="sc-badge bg-[var(--sc-surface-soft)] text-muted-foreground">
+              {filteredCanaries.length}
+            </span>
+            {viewLayout === 'flat' && (
+              <motion.span
+                layoutId="sites-subtoolbar-line"
+                transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-0.5 bg-primary"
+              />
+            )}
+          </button>
+        </div>
+
+        <div className="hidden sm:flex items-center gap-2 font-mono text-[11px] text-muted-foreground tabular-nums">
+          <span>Active Site:</span>
+          <span className="font-semibold text-primary">{activeAppId}</span>
+          <span>·</span>
+          <span>
+            PoP: {selectedExecutionPopId === 'auto' ? 'Auto (Site Default)' : selectedExecutionPopId.toUpperCase()}
+          </span>
+        </div>
+      </div>
+
+      {/* Hallmark Cobalt 4-Cell Ruled Architectural Ledger Strip */}
+      <div
+        data-testid="sites-architectural-ledger-strip"
+        className="shrink-0 grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--sc-hairline)] border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)] font-mono text-xs tabular-nums"
+      >
+        <div className="px-4 py-2">
+          <div className="font-sans text-[11px] text-muted-foreground">
+            01. Monitored Properties
+          </div>
+          <div className="font-display text-sm font-bold text-foreground">
+            {inventory.totalProperties} sites · {inventory.totalChecksManaged} checks
+          </div>
+        </div>
+        <div className="px-4 py-2">
+          <div className="font-sans text-[11px] text-muted-foreground">
+            02. NO-GO Blockers
+          </div>
+          <div className="font-display text-sm font-bold text-rose-600 dark:text-rose-400">
+            {noGoPropertyCount} blocked ({fleetMetrics.review} review)
+          </div>
+        </div>
+        <div className="px-4 py-2">
+          <div className="font-sans text-[11px] text-muted-foreground">
+            03. GO Ready Posture
+          </div>
+          <div className="font-display text-sm font-bold text-emerald-700 dark:text-emerald-400">
+            {fleetMetrics.go} ready to ship
+          </div>
+        </div>
+        <div className="px-4 py-2">
+          <div className="font-sans text-[11px] text-muted-foreground">
+            04. Managed Edge Runners
+          </div>
+          <div className="font-display text-sm font-bold text-primary">
+            {inventory.totalCanaries} active runners
+          </div>
+        </div>
+      </div>
+
       {/* Zero-height accessible workflow guide metadata (keeps data-testid while saving vertical space) */}
       <div
         data-testid="first-time-workflow-guide"
@@ -1220,12 +1313,12 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
         <span>How this portal works: 1. Pick a Site below to inspect → 2. Select any 2 Environments → 3. Review &amp; Accept Diffs</span>
       </div>
 
-      <div className="flex-1 min-h-0 flex flex-col px-4 py-3 gap-3 lg:overflow-hidden">
-      {/* Soft-Tinted Live Execution Ribbon */}
+      <div className="flex-1 min-h-0 flex flex-col lg:overflow-hidden bg-[var(--sc-surface)]">
+      {/* Ruled Live Execution Ribbon */}
       {(liveCanaryExecution || runStreamState) && (
         <div
           data-testid="sites-live-execution-strip"
-          className={`rounded-xl border px-3.5 py-2 text-xs transition-colors ${
+          className={`shrink-0 border-b px-4 py-2 text-xs transition-colors ${
             liveCanaryExecution?.active || runStreamState?.active
               ? 'border-primary/25 bg-[var(--sc-accent)]/10'
               : 'border-emerald-500/25 bg-emerald-500/10'
@@ -1359,11 +1452,11 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
         </div>
       )}
 
-      {/* Filter Bar with Unified Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Single-Line Filter Bar with Unified Controls */}
+      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35 px-4 py-2">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative w-56 sm:w-64">
-            <Search className="pointer-events-none absolute left-2.5 top-2.25 h-3.5 w-3.5 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
             <input
               type="text"
               value={query}
@@ -1399,7 +1492,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
                   key={opt.id}
                   type="button"
                   onClick={() => setVerdictFilter(opt.id)}
-                  className={`relative h-6.5 rounded-md px-2.5 font-medium cursor-pointer transition-colors whitespace-nowrap ${
+                  className={`relative h-6 rounded-md px-2.5 font-medium cursor-pointer transition-colors whitespace-nowrap ${
                     active
                       ? 'text-primary-foreground'
                       : 'text-muted-foreground hover:text-foreground'
@@ -1505,7 +1598,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
               type="button"
               onClick={() => setViewLayout('grouped')}
               data-testid="btn-layout-grouped"
-              className={`relative h-6.5 rounded-md px-2.5 font-medium cursor-pointer transition-colors whitespace-nowrap ${
+              className={`relative h-6 rounded-md px-2.5 font-medium cursor-pointer transition-colors whitespace-nowrap ${
                 viewLayout === 'grouped'
                   ? 'text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
@@ -1524,7 +1617,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
               type="button"
               onClick={() => setViewLayout('flat')}
               data-testid="btn-layout-flat"
-              className={`relative h-6.5 rounded-md px-2.5 font-medium cursor-pointer transition-colors whitespace-nowrap ${
+              className={`relative h-6 rounded-md px-2.5 font-medium cursor-pointer transition-colors whitespace-nowrap ${
                 viewLayout === 'flat'
                   ? 'text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
@@ -1543,10 +1636,10 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
         </div>
       </div>
 
-      {/* Elevated Surface Table */}
+      {/* Edge-to-Edge Ruled Surface Table */}
       <div
         data-testid="sites-table-card"
-        className="sc-surface-card flex-1 min-h-0 flex flex-col justify-between rounded-2xl min-w-0 overflow-hidden"
+        className="flex-1 min-h-0 flex flex-col justify-between min-w-0 overflow-hidden bg-[var(--sc-surface)]"
       >
         <div className="flex-1 min-h-0 overflow-auto">
         {viewLayout === 'grouped' ? (
@@ -1927,7 +2020,7 @@ export const SyntheticsOrchestratorView: React.FC<SyntheticsOrchestratorViewProp
             <thead>
               <tr className="sc-table-head">
                 <th className="w-8 px-3 py-2.5" aria-label="Select" />
-                <th className="px-3 py-2.5">AWS Canary</th>
+                <th className="px-3 py-2.5">Managed Runner</th>
                 <th className="px-3 py-2.5">Site &amp; Environment</th>
                 <th className="px-3 py-2.5">Checks</th>
                 <th className="px-3 py-2.5">Status</th>

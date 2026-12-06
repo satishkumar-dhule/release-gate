@@ -194,7 +194,7 @@ export async function executeK8sVlmFallback(options: {
       ok: true,
       source: 'k8s-fallback',
       badgeLabel: 'K8s Fallback',
-      model: 'InternVL3-1B (Simulated)',
+      model: 'deterministic-rgba-analyzer',
       report: report.rawText,
       parsed: report,
     };

@@ -312,6 +312,45 @@ export const ConfigHubView: React.FC<ConfigHubViewProps> = ({
         </div>
       </div>
 
+      {/* Hallmark Cobalt 4-Cell Ruled Architectural Ledger Strip */}
+      <div
+        data-testid="config-architectural-ledger-strip"
+        className="shrink-0 grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--sc-hairline)] border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)] font-mono text-xs tabular-nums"
+      >
+        <div className="px-4 py-2">
+          <div className="font-sans text-[11px] text-muted-foreground">
+            01. Active Property
+          </div>
+          <div className="font-display text-sm font-bold text-foreground truncate">
+            {activeProp ? `${activeProp.id} · ${activeProp.name}` : activeAppId}
+          </div>
+        </div>
+        <div className="px-4 py-2">
+          <div className="font-sans text-[11px] text-muted-foreground">
+            02. Synthetic Checks
+          </div>
+          <div className="font-display text-sm font-bold text-primary">
+            {activeChecksCount} monitored routes
+          </div>
+        </div>
+        <div className="px-4 py-2">
+          <div className="font-sans text-[11px] text-muted-foreground">
+            03. Edge Environments
+          </div>
+          <div className="font-display text-sm font-bold text-foreground">
+            {activeEnvsCount} hostMap targets
+          </div>
+        </div>
+        <div className="px-4 py-2">
+          <div className="font-sans text-[11px] text-muted-foreground">
+            04. Cost-Gate &amp; Waivers
+          </div>
+          <div className="font-display text-sm font-bold text-emerald-700 dark:text-emerald-400">
+            {totalPolicies} active ({ignoreAcceptedDiffs ? 'ENFORCED' : 'PAUSED'})
+          </div>
+        </div>
+      </div>
+
       {activeTab === 'policies' ? (
         <PoliciesView
           acceptedRules={acceptedRules}

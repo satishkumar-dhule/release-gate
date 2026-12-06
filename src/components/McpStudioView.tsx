@@ -48,6 +48,13 @@ import {
   InspectorDimensionTab,
   PropertyGateSummary,
 } from '../engine/workbenchModel';
+import {
+  SOFTWARE_FACTORY_SKILLS,
+  evaluateSoftwareFactorySwarmAudit,
+  generateReusableImprovementPlanMarkdown,
+  type SoftwareFactoryProvider,
+  type SoftwareFactoryPurpose,
+} from '../engine/softwareFactorySkills';
 
 export interface McpStudioViewProps {
   activeAppId: string;
@@ -61,7 +68,7 @@ export interface McpStudioViewProps {
   onConfigMutated?: () => void;
 }
 
-type McpSubTab = 'studio' | 'resources' | 'tokens' | 'clients';
+type McpSubTab = 'studio' | 'resources' | 'tokens' | 'clients' | 'factory';
 type RpcAuthTestMode = 'studio' | 'bearer' | 'unauthenticated';
 type TokenRightPaneMode = 'tokens' | 'audit';
 
@@ -673,6 +680,38 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
   const [promptResponse, setPromptResponse] = useState<unknown>(null);
 
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [factoryProviderFilter, setFactoryProviderFilter] = useState<
+    'All' | SoftwareFactoryProvider
+  >('All');
+  const [factoryPurposeFilter, setFactoryPurposeFilter] = useState<
+    'all' | SoftwareFactoryPurpose
+  >('all');
+
+  const swarmAuditReport = useMemo(
+    () =>
+      evaluateSoftwareFactorySwarmAudit({
+        monitoredSitesCount: propertySummaries.length || 14,
+      }),
+    [propertySummaries.length]
+  );
+
+  const filteredFactorySkills = useMemo(() => {
+    return SOFTWARE_FACTORY_SKILLS.filter((skill) => {
+      if (
+        factoryProviderFilter !== 'All' &&
+        skill.provider !== factoryProviderFilter
+      ) {
+        return false;
+      }
+      if (
+        factoryPurposeFilter !== 'all' &&
+        !skill.purposes.includes(factoryPurposeFilter)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [factoryProviderFilter, factoryPurposeFilter]);
 
   const origin =
     typeof window !== 'undefined' && window.location?.origin
@@ -1310,7 +1349,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
 
   return (
     <div className="flex flex-1 flex-col min-w-0 min-h-0 overflow-hidden">
-      {/* Unified Studio MCP Workspace Top Bar + Sub-tabs + Handshake */}
+      {/* Row 1: Unified Studio MCP Workspace Top Bar */}
       <section className="sc-toolbar">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
           <div className="flex items-center gap-2 shrink-0">
@@ -1320,10 +1359,12 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
             </h1>
           </div>
 
-          <span className="hidden sm:inline h-3.5 w-px bg-[var(--sc-hairline)]" aria-hidden="true" />
+          <span className="hidden sm:inline text-[var(--sc-hairline-strong)]" aria-hidden="true">
+            ·
+          </span>
 
           <div className="flex items-center gap-1.5">
-            <span className="font-mono text-xs font-semibold text-muted-foreground">
+            <span className="font-mono text-xs font-semibold text-primary">
               /api/v1/mcp/rpc
             </span>
             <button
@@ -1341,76 +1382,21 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
             </button>
           </div>
 
-          <span className="hidden sm:inline h-3.5 w-px bg-[var(--sc-hairline)]" aria-hidden="true" />
-
-          <div
-            role="tablist"
-            aria-label="MCP Studio sections"
-            className="sc-segmented"
-          >
-            {(
-              [
-                { id: 'studio', label: 'RPC Studio', count: MCP_TOOLS.length },
-                {
-                  id: 'resources',
-                  label: 'Resources & Prompts',
-                  count: MCP_RESOURCES.length + MCP_PROMPTS.length,
-                },
-                {
-                  id: 'tokens',
-                  label: 'Access Tokens',
-                  count: activeTokensCount,
-                },
-                {
-                  id: 'clients',
-                  label: 'Client Setup',
-                  count: clientSnippets.length,
-                },
-              ] as const
-            ).map((tab) => {
-              const active = subTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  data-testid={`mcp-tab-${tab.id}`}
-                  onClick={() => setSubTab(tab.id)}
-                  className={`relative inline-flex h-6.5 items-center gap-1.5 rounded-md px-2.5 text-[11px] whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                    active
-                      ? 'font-semibold text-primary-foreground'
-                      : 'font-medium text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="mcp-subtab-pill"
-                      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                      className="absolute inset-0 rounded-md bg-primary shadow-xs"
-                    />
-                  )}
-                  <span className="relative z-10">{tab.label}</span>
-                  <span
-                    className={`relative z-10 font-mono text-[10px] tabular-nums ${
-                      active ? 'text-primary-foreground/85' : 'text-muted-foreground'
-                    }`}
-                  >
-                    {tab.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          <span className="hidden md:inline text-[var(--sc-hairline-strong)]" aria-hidden="true">
+            ·
+          </span>
+          <span className="hidden md:inline font-mono text-[11px] text-muted-foreground tabular-nums">
+            {MCP_TOOLS.length} tools · {MCP_RESOURCES.length} resources · {MCP_PROMPTS.length} prompts
+          </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 shrink-0">
           <span
             data-testid="mcp-synthetics-plane-badge"
-            className="sc-badge h-7 bg-emerald-500/10 ring-1 ring-emerald-500/25 px-2.5 text-emerald-700 dark:text-emerald-300"
-            title="Every MCP and UI test run dispatches through AWS CloudWatch Synthetics Canaries (syn-nodejs-puppeteer-9.1)"
+            className="sc-badge h-7 border border-emerald-600/35 bg-emerald-500/8 px-2.5 text-emerald-700 dark:text-emerald-300"
+            title="Fully managed multi-tenant cloud Playwright and edge synthetic runner plane"
           >
-            <span>AWS Synthetics</span>
+            <span>Managed SaaS Runner</span>
             <span className="text-muted-foreground">·</span>
             <span>ak-{activeAppId || 'www'}-prod-stg ↔ ak-{activeAppId || 'www'}-prod-prd</span>
           </span>
@@ -1456,6 +1442,115 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
         </div>
       </section>
 
+      {/* Row 2: Unified Subtoolbar Section Switcher matching 1. Sites, 3. Configure & 5. About */}
+      <div className="sc-subtoolbar py-0">
+        <div
+          role="tablist"
+          aria-label="MCP Studio sections"
+          className="flex items-center gap-5 h-10 overflow-x-auto"
+        >
+          {(
+            [
+              { id: 'studio', label: '1. RPC Studio', count: MCP_TOOLS.length },
+              {
+                id: 'resources',
+                label: '2. Resources & Prompts',
+                count: MCP_RESOURCES.length + MCP_PROMPTS.length,
+              },
+              {
+                id: 'tokens',
+                label: '3. Access Tokens',
+                count: activeTokensCount,
+              },
+              {
+                id: 'clients',
+                label: '4. Client Setup',
+                count: clientSnippets.length,
+              },
+              {
+                id: 'factory',
+                label: '5. Software Factory Skills',
+                count: SOFTWARE_FACTORY_SKILLS.length,
+              },
+            ] as const
+          ).map((tab) => {
+            const active = subTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                data-testid={`mcp-tab-${tab.id}`}
+                onClick={() => setSubTab(tab.id)}
+                className={`relative inline-flex h-10 items-center gap-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  active
+                    ? 'font-semibold text-foreground'
+                    : 'font-medium text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span className="sc-badge bg-[var(--sc-surface-soft)] text-muted-foreground">
+                  {tab.count}
+                </span>
+                {active && (
+                  <motion.span
+                    layoutId="mcp-subtab-line"
+                    transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-0.5 bg-primary"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="hidden lg:flex items-center gap-2 font-mono text-[11px] text-muted-foreground tabular-nums">
+          <span>Protocol:</span>
+          <span className="font-semibold text-primary">JSON-RPC 2.0 ({MCP_PROTOCOL_VERSION})</span>
+        </div>
+      </div>
+
+      {/* Hallmark Cobalt 4-Cell Ruled Architectural Ledger Strip */}
+      <div
+        data-testid="automate-architectural-ledger-strip"
+        className="shrink-0 grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--sc-hairline)] border-b border-[var(--sc-hairline)] bg-[var(--sc-surface)] font-mono text-xs tabular-nums"
+      >
+        <div className="px-4 py-2">
+          <div className="font-sans text-[11px] text-muted-foreground">
+            01. JSON-RPC 2.0 Tools
+          </div>
+          <div className="font-display text-sm font-bold text-foreground">
+            {MCP_TOOLS.length} callable tools (100% UI parity)
+          </div>
+        </div>
+        <div className="px-4 py-2">
+          <div className="font-sans text-[11px] text-muted-foreground">
+            02. Resources &amp; Prompts
+          </div>
+          <div className="font-display text-sm font-bold text-primary">
+            {MCP_RESOURCES.length} URI resources · {MCP_PROMPTS.length} prompts
+          </div>
+        </div>
+        <div className="px-4 py-2">
+          <div className="font-sans text-[11px] text-muted-foreground">
+            03. Bearer Governance
+          </div>
+          <div className="font-display text-sm font-bold text-foreground">
+            {activeTokensCount} active scoped tokens
+          </div>
+        </div>
+        <div className="px-4 py-2">
+          <div className="font-sans text-[11px] text-muted-foreground">
+            04. Software Factory Skills
+          </div>
+          <div className="font-display text-sm font-bold text-emerald-700 dark:text-emerald-400">
+            {SOFTWARE_FACTORY_SKILLS.length} multi-provider skills · {swarmAuditReport.overallScore}/100
+          </div>
+        </div>
+      </div>
+
       <div className="flex-1 min-h-0 overflow-y-auto px-4 py-3.5 space-y-4">
       {/* TAB 1: Interactive MCP JSON-RPC 2.0 Tool Studio */}
       {subTab === 'studio' && (
@@ -1464,7 +1559,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
           <aside className="sc-surface-card rounded-xl flex flex-col overflow-hidden">
             <div className="border-b border-[var(--sc-hairline)] p-3.5 space-y-2.5">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-2.25 h-3.5 w-3.5 text-muted-foreground" />
+                <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
                 <input
                   type="text"
                   value={toolQuery}
@@ -1797,7 +1892,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                               e.target.value === '' ? undefined : e.target.value
                             )
                           }
-                          className="studio-input h-8.5 w-full rounded-xl px-3 text-xs text-foreground focus:outline-none"
+                          className="studio-input h-9 w-full rounded-xl px-3 text-xs text-foreground focus:outline-none"
                         >
                           {!isReq && <option value="">— optional —</option>}
                           {prop.enum.map((opt) => (
@@ -1859,7 +1954,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                             updateToolArg(key, v);
                           }
                         }}
-                        className="studio-input h-8.5 w-full rounded-xl px-3 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
+                        className="studio-input h-9 w-full rounded-xl px-3 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
                       />
                     </div>
                   );
@@ -2136,7 +2231,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                   onChange={(e) =>
                     setPromptArgs((p) => ({ ...p, appId: e.target.value }))
                   }
-                  className="studio-input h-8.5 w-full rounded-xl px-3 font-mono text-xs text-foreground focus:outline-none"
+                  className="studio-input h-9 w-full rounded-xl px-3 font-mono text-xs text-foreground focus:outline-none"
                 />
               </div>
               <div>
@@ -2153,7 +2248,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                   onChange={(e) =>
                     setPromptArgs((p) => ({ ...p, testId: e.target.value }))
                   }
-                  className="studio-input h-8.5 w-full rounded-xl px-3 font-mono text-xs text-foreground focus:outline-none"
+                  className="studio-input h-9 w-full rounded-xl px-3 font-mono text-xs text-foreground focus:outline-none"
                 />
               </div>
             </div>
@@ -2339,7 +2434,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                   type="button"
                   data-testid="mcp-copy-revealed-token"
                   onClick={() => copyText('revealed-secret', revealedSecret.rawToken)}
-                  className="sc-btn sc-btn-primary h-8.5 px-4 whitespace-nowrap"
+                  className="sc-btn sc-btn-primary h-9 px-4 whitespace-nowrap"
                 >
                   {copiedKey === 'revealed-secret' ? (
                     <Check className="h-3.5 w-3.5" />
@@ -2353,7 +2448,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                   type="button"
                   data-testid="mcp-use-revealed-token"
                   onClick={() => handleUseRevealedToken(revealedSecret.rawToken)}
-                  className="sc-btn sc-btn-secondary h-8.5 px-3.5 whitespace-nowrap"
+                  className="sc-btn sc-btn-secondary h-9 px-3.5 whitespace-nowrap"
                 >
                   <ShieldCheck className="h-3.5 w-3.5 text-primary" />
                   <span>
@@ -2419,7 +2514,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                   onChange={(e) => setNewTokenName(e.target.value)}
                   placeholder="e.g. Cursor IDE — WWW Release"
                   data-testid="mcp-token-name-input"
-                  className="studio-input h-8.5 w-full rounded-xl px-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
+                  className="studio-input h-9 w-full rounded-xl px-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
                 />
               </div>
 
@@ -2535,7 +2630,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                     value={newTokenExpiryDays}
                     onChange={(e) => setNewTokenExpiryDays(e.target.value)}
                     data-testid="mcp-token-expiry-select"
-                    className="studio-input h-8.5 w-full rounded-xl px-2.5 text-xs text-foreground focus:outline-none"
+                    className="studio-input h-9 w-full rounded-xl px-2.5 text-xs text-foreground focus:outline-none"
                   >
                     <option value="7">7 days</option>
                     <option value="30">30 days</option>
@@ -2562,7 +2657,7 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                       setNewTokenRpm(Math.max(5, Math.min(6000, Number(e.target.value) || 120)))
                     }
                     data-testid="mcp-token-rpm-input"
-                    className="studio-input h-8.5 w-full rounded-xl px-3 font-mono text-xs text-foreground focus:outline-none"
+                    className="studio-input h-9 w-full rounded-xl px-3 font-mono text-xs text-foreground focus:outline-none"
                   />
                 </div>
               </div>
@@ -3055,6 +3150,260 @@ export const McpStudioView: React.FC<McpStudioViewProps> = ({
                 </pre>
               </article>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 5: Multi-Provider Software Factory Skills & 8-Subagent Swarm Audit */}
+      {subTab === 'factory' && (
+        <div data-testid="software-factory-skills-panel" className="space-y-4">
+          <div className="sc-surface-card rounded-xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="space-y-0.5">
+              <div className="font-semibold text-foreground">
+                Multi-Provider Software Factory Skills Registry &amp; 8-Subagent Swarm Audit
+              </div>
+              <div className="text-muted-foreground">
+                Unified engineering, UI/UX craft, TDD, security redaction, and browser swarm skills from Google, Anthropic, OpenAI, Vercel &amp; 21st.dev, Cursor &amp; Windsurf, and Microsoft &amp; Playwright.
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href="/api/v1/software-factory/skills"
+                target="_blank"
+                rel="noreferrer"
+                className="sc-btn sc-btn-sm sc-btn-secondary font-mono text-[11px]"
+              >
+                /api/v1/software-factory/skills
+              </a>
+              <a
+                href="/api/v1/software-factory/audit"
+                target="_blank"
+                rel="noreferrer"
+                className="sc-btn sc-btn-sm sc-btn-secondary font-mono text-[11px]"
+              >
+                /api/v1/software-factory/audit
+              </a>
+              <button
+                type="button"
+                data-testid="copy-swarm-improvement-plan-btn"
+                onClick={() =>
+                  copyText(
+                    'swarm-plan-md',
+                    generateReusableImprovementPlanMarkdown(swarmAuditReport)
+                  )
+                }
+                className="sc-btn sc-btn-sm sc-btn-accent"
+              >
+                {copiedKey === 'swarm-plan-md' ? (
+                  <Check className="h-3 w-3" />
+                ) : (
+                  <Copy className="h-3 w-3" />
+                )}
+                <span>
+                  {copiedKey === 'swarm-plan-md'
+                    ? 'Copied SWARM_IMPROVEMENT_PLAN.md'
+                    : 'Copy SWARM_IMPROVEMENT_PLAN.md'}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Provider & Purpose Filters */}
+          <div className="sc-surface-card rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-semibold text-foreground mr-1">Provider:</span>
+              {(
+                [
+                  'All',
+                  'Google',
+                  'Anthropic',
+                  'OpenAI',
+                  'Vercel & 21st.dev',
+                  'Cursor & Windsurf',
+                  'Microsoft & Playwright',
+                  'Cloud-Native SaaS',
+                ] as const
+              ).map((provider) => {
+                const active = factoryProviderFilter === provider;
+                return (
+                  <button
+                    key={provider}
+                    type="button"
+                    data-testid={`factory-provider-${provider}`}
+                    onClick={() => setFactoryProviderFilter(provider)}
+                    className={`h-7 rounded-md px-2.5 text-[11px] font-medium cursor-pointer transition-colors ${
+                      active
+                        ? 'bg-primary text-primary-foreground font-semibold'
+                        : 'bg-[var(--sc-surface-soft)] text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {provider}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-semibold text-foreground mr-1">Purpose:</span>
+              {(
+                [
+                  { id: 'all', label: 'All Purposes' },
+                  { id: 'ui-ux-craft', label: 'UI/UX Craft' },
+                  { id: 'tdd-pure-logic', label: 'Pure Logic TDD' },
+                  { id: 'sre-release-gate', label: 'SRE Release Gate' },
+                  { id: 'security-zero-secret', label: 'Zero-Secret Security' },
+                  { id: 'mcp-api-automation', label: 'MCP & API' },
+                  { id: 'browser-e2e-swarm', label: 'Browser E2E Swarm' },
+                  { id: 'multitenant-saas-finops', label: 'Managed SaaS FinOps' },
+                ] as const
+              ).map((purpose) => {
+                const active = factoryPurposeFilter === purpose.id;
+                return (
+                  <button
+                    key={purpose.id}
+                    type="button"
+                    data-testid={`factory-purpose-${purpose.id}`}
+                    onClick={() => setFactoryPurposeFilter(purpose.id)}
+                    className={`h-7 rounded-md px-2.5 text-[11px] font-medium cursor-pointer transition-colors ${
+                      active
+                        ? 'bg-primary text-primary-foreground font-semibold'
+                        : 'bg-[var(--sc-surface-soft)] text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {purpose.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 12 Multi-Provider Software Factory Skill Cards */}
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {filteredFactorySkills.map((skill) => (
+              <article
+                key={skill.id}
+                data-testid={`software-factory-skill-${skill.id}`}
+                className="sc-surface-card rounded-xl overflow-hidden flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/45 px-4 py-2.5">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="sc-badge bg-primary/10 text-primary font-semibold">
+                          {skill.provider}
+                        </span>
+                        <span className="font-mono text-[11px] text-muted-foreground truncate">
+                          {skill.id}
+                        </span>
+                      </div>
+                      <div className="mt-1 text-xs font-bold text-foreground">
+                        {skill.name}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        copyText(`skill-prompt-${skill.id}`, skill.agentPromptDirective)
+                      }
+                      className="sc-btn sc-btn-sm sc-btn-secondary shrink-0"
+                    >
+                      {copiedKey === `skill-prompt-${skill.id}` ? (
+                        <Check className="h-3 w-3 text-emerald-600" />
+                      ) : (
+                        <Copy className="h-3 w-3 text-muted-foreground" />
+                      )}
+                      <span>
+                        {copiedKey === `skill-prompt-${skill.id}`
+                          ? 'Copied Prompt'
+                          : 'Copy Prompt'}
+                      </span>
+                    </button>
+                  </div>
+
+                  <div className="px-4 py-3 space-y-2 text-xs">
+                    <p className="text-muted-foreground leading-relaxed">
+                      {skill.summary}
+                    </p>
+                    <div className="space-y-1">
+                      <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        Core Invariants
+                      </div>
+                      <ul className="space-y-1 text-[11px] text-foreground">
+                        {skill.coreInvariants.map((inv) => (
+                          <li key={inv} className="flex items-start gap-1.5">
+                            <span className="text-primary font-mono">·</span>
+                            <span>{inv}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="border-t border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/30 px-4 py-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                  <span className="text-muted-foreground truncate">
+                    Verify: <strong className="text-foreground">{skill.verificationCommands[0]}</strong>
+                  </span>
+                  <span className="text-emerald-700 dark:text-emerald-400 tabular-nums">
+                    {skill.qualityGateChecklist.length} gates active
+                  </span>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {/* 8-Subagent Swarm Audit Matrix Table */}
+          <div className="sc-surface-card rounded-xl overflow-hidden">
+            <div className="border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/45 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="text-xs font-bold text-foreground">
+                  8-Subagent Software Factory Swarm Audit Scorecard
+                </div>
+                <div className="text-[11px] text-muted-foreground">
+                  Continuous audit across Landing Gate, 1. Sites, 2. Compare, 3. Configure, 4. Automate, 5. About, Pure Logic TDD, and Headless Chromium E2E.
+                </div>
+              </div>
+              <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                {swarmAuditReport.totalChecksPassed}/{swarmAuditReport.totalControlsAudited} Passed · {swarmAuditReport.overallScore}/100
+              </span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/30 font-mono text-[11px] text-muted-foreground">
+                    <th className="px-4 py-2.5">Subagent</th>
+                    <th className="px-4 py-2.5">Inspected Surface</th>
+                    <th className="px-4 py-2.5 text-right">Controls / Checks</th>
+                    <th className="px-4 py-2.5 text-right">Score</th>
+                    <th className="px-4 py-2.5">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--sc-hairline)]">
+                  {swarmAuditReport.subagentReports.map((agent) => (
+                    <tr key={agent.agentId} className="hover:bg-[var(--sc-surface-soft)]/40">
+                      <td className="px-4 py-2.5 font-semibold text-foreground">
+                        {agent.agentName}
+                      </td>
+                      <td className="px-4 py-2.5 font-mono text-[11px] text-muted-foreground">
+                        {agent.inspectedSurface}
+                      </td>
+                      <td className="px-4 py-2.5 text-right font-mono tabular-nums text-foreground">
+                        {agent.checksPassed}/{agent.controlsAudited}
+                      </td>
+                      <td className="px-4 py-2.5 text-right font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                        {agent.score}/100
+                      </td>
+                      <td className="px-4 py-2.5">
+                        <span className="sc-badge bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-mono">
+                          {agent.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

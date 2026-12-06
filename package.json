@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "tsx --test --test-concurrency=1 src/engine/rules.test.ts src/engine/workbenchModel.test.ts src/engine/complexTestEngine.test.ts src/engine/scriptTemplates.test.ts src/engine/scheduledRunsEngine.test.ts src/engine/agentSkills.test.ts src/engine/mcpProtocol.test.ts src/engine/awsSyntheticsOrchestrator.test.ts src/engine/orgNamespaceEngine.test.ts src/engine/runHistoryEngine.test.ts src/engine/metricsExporterEngine.test.ts",
+    "test": "tsx --test --test-concurrency=1 src/engine/rules.test.ts src/engine/workbenchModel.test.ts src/engine/complexTestEngine.test.ts src/engine/scriptTemplates.test.ts src/engine/scheduledRunsEngine.test.ts src/engine/agentSkills.test.ts src/engine/mcpProtocol.test.ts src/engine/awsSyntheticsOrchestrator.test.ts src/engine/orgNamespaceEngine.test.ts src/engine/runHistoryEngine.test.ts src/engine/metricsExporterEngine.test.ts src/engine/designSystemAudit.test.ts src/engine/vlmComparisonEngine.test.ts src/engine/softwareFactorySkills.test.ts src/engine/superAdminEngine.test.ts",
     "metrics:exporter": "tsx scripts/metrics-exporter.ts",
     "ruflo:audit": "tsx scripts/ruflo-swarm-audit.ts",
     "user:list": "tsx scripts/user-admin-cli.ts list",
@@ -37,6 +37,7 @@
   "dependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",
     "@google/genai": "^2.4.0",
+    "@lucasmarkes/hairline": "^0.5.1",
     "@monaco-editor/react": "^4.7.0",
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.1",

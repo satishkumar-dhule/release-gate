@@ -41,7 +41,6 @@ export interface SaaSUsageConsumptionViewProps {
   orgLedger: OrgLedgerSnapshot | null;
   allProperties: AppConfig[];
   ledgerLoading: boolean;
-  onSimulateLimitReached: () => Promise<void>;
   onResetCounters: () => Promise<void>;
   onChangePlanTier?: (tier: SaaSPlanTier) => Promise<void>;
   onRecordMeteredEvent?: (
@@ -56,7 +55,6 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
   orgLedger,
   allProperties,
   ledgerLoading,
-  onSimulateLimitReached,
   onResetCounters,
   onChangePlanTier,
   onRecordMeteredEvent,
@@ -265,26 +263,30 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
       case 'CREDIT_ADJUSTMENT':
         return {
           label: 'PLAN GRANT',
-          cls: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
+          cls: 'border border-emerald-600/35 bg-emerald-500/8 text-emerald-700 dark:text-emerald-300',
         };
       case 'ZERO_COST_WAIVER':
         return {
           label: '$0 COST-GATE',
-          cls: 'bg-sky-500/12 text-sky-700 dark:text-sky-300',
+          cls: 'border border-primary/35 bg-primary/8 text-primary',
         };
       case 'HOLD_DECLINED':
         return {
           label: '429 DECLINED',
-          cls: 'bg-rose-500/12 text-rose-700 dark:text-rose-300',
+          cls: 'border border-rose-600/35 bg-rose-500/8 text-rose-700 dark:text-rose-300',
         };
       case 'DEBIT_CHARGE':
       default:
         return {
           label: 'DEBIT CHARGE',
-          cls: 'bg-amber-500/12 text-amber-700 dark:text-amber-300',
+          cls: 'border border-amber-600/35 bg-amber-500/8 text-amber-700 dark:text-amber-300',
         };
     }
   };
+
+  const isSuperAdminGodMode = Boolean(
+    context.isSuperAdminGodMode || context.permissions?.includes('superadmin:reset_quotas')
+  );
 
   return (
     <div
@@ -321,88 +323,92 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-          {onChangePlanTier && (
-            <select
-              aria-label="Workspace plan tier"
-              data-testid="consumption-tier-switcher"
-              disabled={changingTier}
-              value={report.planTier}
-              onChange={async (e) => {
-                const nextTier = e.target.value as SaaSPlanTier;
-                setChangingTier(true);
-                try {
-                  await onChangePlanTier(nextTier);
-                } finally {
-                  setChangingTier(false);
-                }
-              }}
-              className="studio-input h-7 max-w-[205px] rounded-lg px-2 text-xs font-mono font-semibold text-foreground cursor-pointer"
-            >
-              <option value="FREE">FREE · $0/mo (2 sites)</option>
-              <option value="PRO">PRO · $19/mo (5 sites)</option>
-              <option value="ENTERPRISE">ENTERPRISE · $49/mo (15 sites)</option>
-            </select>
-          )}
-
-          {onRecordMeteredEvent && (
+          {isSuperAdminGodMode ? (
             <>
-              <button
-                type="button"
-                disabled={recordingBusy}
-                data-testid="consumption-record-run-btn"
-                onClick={async () => {
-                  setRecordingBusy(true);
-                  try {
-                    await onRecordMeteredEvent('SYNTHETIC_RUN');
-                  } finally {
-                    setRecordingBusy(false);
-                  }
-                }}
-                className="sc-btn sc-btn-sm sc-btn-accent"
-              >
-                <Plus className="h-3 w-3" />
-                <span>Record Run (−10 cr)</span>
-              </button>
+              {onChangePlanTier && (
+                <select
+                  aria-label="Workspace plan tier"
+                  data-testid="consumption-tier-switcher"
+                  disabled={changingTier}
+                  value={report.planTier}
+                  onChange={async (e) => {
+                    const nextTier = e.target.value as SaaSPlanTier;
+                    setChangingTier(true);
+                    try {
+                      await onChangePlanTier(nextTier);
+                    } finally {
+                      setChangingTier(false);
+                    }
+                  }}
+                  className="studio-input h-7 max-w-[205px] rounded-lg px-2 text-xs font-mono font-semibold text-foreground cursor-pointer"
+                >
+                  <option value="FREE">FREE · $0/mo (2 sites)</option>
+                  <option value="PRO">PRO · $19/mo (5 sites)</option>
+                  <option value="ENTERPRISE">ENTERPRISE · $49/mo (15 sites)</option>
+                </select>
+              )}
+
+              {onRecordMeteredEvent && (
+                <>
+                  <button
+                    type="button"
+                    disabled={recordingBusy}
+                    data-testid="consumption-record-run-btn"
+                    onClick={async () => {
+                      setRecordingBusy(true);
+                      try {
+                        await onRecordMeteredEvent('SYNTHETIC_RUN');
+                      } finally {
+                        setRecordingBusy(false);
+                      }
+                    }}
+                    className="sc-btn sc-btn-sm sc-btn-accent"
+                  >
+                    <Plus className="h-3 w-3" />
+                    <span>Record Run (−10 cr)</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={recordingBusy}
+                    data-testid="consumption-record-waiver-btn"
+                    onClick={async () => {
+                      setRecordingBusy(true);
+                      try {
+                        await onRecordMeteredEvent('ZERO_COST_WAIVER');
+                      } finally {
+                        setRecordingBusy(false);
+                      }
+                    }}
+                    className="sc-btn sc-btn-sm sc-btn-emerald"
+                  >
+                    <Sparkles className="h-3 w-3" />
+                    <span>+$0 Gate Save (0 cr)</span>
+                  </button>
+                </>
+              )}
 
               <button
                 type="button"
-                disabled={recordingBusy}
-                data-testid="consumption-record-waiver-btn"
-                onClick={async () => {
-                  setRecordingBusy(true);
-                  try {
-                    await onRecordMeteredEvent('ZERO_COST_WAIVER');
-                  } finally {
-                    setRecordingBusy(false);
-                  }
-                }}
-                className="sc-btn sc-btn-sm sc-btn-emerald"
+                data-testid="saas-reset-capacity-counters-btn"
+                onClick={onResetCounters}
+                className="sc-btn sc-btn-sm sc-btn-secondary"
               >
-                <Sparkles className="h-3 w-3" />
-                <span>+$0 Gate Save (0 cr)</span>
+                <RotateCcw className="h-3 w-3" />
+                <span>Reset Usage</span>
               </button>
             </>
+          ) : (
+            <span
+              data-testid="consumption-readonly-plan-badge"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)] px-2.5 py-1 font-mono text-[11px] font-semibold text-muted-foreground"
+              title="Quota resets and plan tier overrides are restricted to Super-Admin"
+            >
+              <span className="text-foreground">{report.planTier} PLAN</span>
+              <span aria-hidden="true">·</span>
+              <span>Quota resets managed by Super-Admin</span>
+            </span>
           )}
-
-          <button
-            type="button"
-            data-testid="saas-simulate-capacity-block-btn"
-            onClick={onSimulateLimitReached}
-            className="sc-btn sc-btn-sm sc-btn-amber"
-          >
-            <AlertTriangle className="h-3 w-3" />
-            <span>Simulate Limit</span>
-          </button>
-
-          <button
-            type="button"
-            data-testid="saas-reset-capacity-counters-btn"
-            onClick={onResetCounters}
-            className="sc-btn sc-btn-sm sc-btn-secondary"
-          >
-            <RotateCcw className="h-3 w-3" />
-            <span>Reset Usage</span>
-          </button>
 
           <button
             type="button"
@@ -715,7 +721,7 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
           <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35 px-4 py-2">
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative w-48 sm:w-56">
-                <Search className="pointer-events-none absolute left-2.5 top-2.25 h-3.5 w-3.5 text-muted-foreground" />
+                <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
                 <input
                   type="text"
                   value={ledgerSearch}
@@ -855,16 +861,16 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
             >
               <thead className="sticky top-0 z-10 bg-[var(--sc-surface)]/95 backdrop-blur-md sc-table-head">
                 <tr>
-                  <th className="px-4 py-2.5">Seq / Tx ID</th>
-                  <th className="px-3 py-2.5">Posted Time</th>
-                  <th className="px-3 py-2.5">Type</th>
-                  <th className="px-3 py-2.5">Statement Memo &amp; Layer</th>
-                  <th className="px-3 py-2.5">Site / PoP</th>
-                  <th className="px-3 py-2.5">Actor</th>
-                  <th className="px-3 py-2.5 text-right">Qty × Rate</th>
-                  <th className="px-3 py-2.5 text-right">Credit Delta</th>
-                  <th className="px-3 py-2.5 text-right">Running Balance</th>
-                  <th className="px-4 py-2.5 text-right">Quota After</th>
+                  <th className="px-3 py-2">Seq / Tx ID</th>
+                  <th className="px-2.5 py-2">Posted Time</th>
+                  <th className="px-2.5 py-2">Type</th>
+                  <th className="px-2.5 py-2">Statement Memo &amp; Layer</th>
+                  <th className="px-2.5 py-2">Site / PoP</th>
+                  <th className="px-2.5 py-2">Actor</th>
+                  <th className="px-2.5 py-2 text-right">Qty × Rate</th>
+                  <th className="px-2.5 py-2 text-right">Credit Delta</th>
+                  <th className="px-2.5 py-2 text-right">Running Balance</th>
+                  <th className="px-3 py-2 text-right">Quota After</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--sc-hairline)] font-mono text-[11px] tabular-nums">
@@ -892,20 +898,20 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                             : 'hover:bg-[var(--sc-surface-soft)]'
                         }`}
                       >
-                        <td className="px-4 py-2.5 whitespace-nowrap">
+                        <td className="px-3 py-2 whitespace-nowrap">
                           <div className="font-bold text-foreground">#{tx.seq}</div>
                           <div className="text-[10px] text-muted-foreground">{tx.txId}</div>
                         </td>
-                        <td className="px-3 py-2.5 whitespace-nowrap text-muted-foreground">
+                        <td className="px-2.5 py-2 whitespace-nowrap text-muted-foreground">
                           <div>{new Date(tx.postedAt).toLocaleDateString()}</div>
                           <div className="text-[10px]">
                             {new Date(tx.postedAt).toLocaleTimeString()}
                           </div>
                         </td>
-                        <td className="px-3 py-2.5 whitespace-nowrap">
+                        <td className="px-2.5 py-2 whitespace-nowrap">
                           <span className={`sc-badge ${badge.cls}`}>{badge.label}</span>
                         </td>
-                        <td className="px-3 py-2.5 font-sans max-w-[270px]">
+                        <td className="px-2.5 py-2 font-sans max-w-[230px]">
                           <div className="font-medium text-foreground truncate">
                             {tx.description}
                           </div>
@@ -913,20 +919,20 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                             {tx.layerId} · #{tx.entryHash.slice(0, 10)}
                           </div>
                         </td>
-                        <td className="px-3 py-2.5 whitespace-nowrap">
+                        <td className="px-2.5 py-2 whitespace-nowrap">
                           <span className="font-semibold text-foreground">{tx.siteId}</span>
                           <span className="text-muted-foreground"> · {tx.popCode}</span>
                         </td>
-                        <td className="px-3 py-2.5 whitespace-nowrap">
+                        <td className="px-2.5 py-2 whitespace-nowrap">
                           <div className="text-foreground">{tx.actorId}</div>
-                          <div className="text-[10px] text-muted-foreground truncate max-w-[130px]">
+                          <div className="text-[10px] text-muted-foreground truncate max-w-[115px]">
                             {tx.actorEmail}
                           </div>
                         </td>
-                        <td className="px-3 py-2.5 text-right whitespace-nowrap text-muted-foreground">
+                        <td className="px-2.5 py-2 text-right whitespace-nowrap text-muted-foreground">
                           {tx.unitQuantity} × {tx.unitRateCredits} cr
                         </td>
-                        <td className="px-3 py-2.5 text-right whitespace-nowrap font-bold">
+                        <td className="px-2.5 py-2 text-right whitespace-nowrap font-bold">
                           {tx.creditsGrant > 0 ? (
                             <span className="text-emerald-700 dark:text-emerald-400">
                               +{tx.creditsGrant.toLocaleString()} cr
@@ -936,14 +942,14 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                               −{tx.creditsDebit.toLocaleString()} cr
                             </span>
                           ) : tx.creditsWaived > 0 ? (
-                            <span className="text-sky-700 dark:text-sky-400">
+                            <span className="text-primary">
                               0 cr (${tx.usdSavedByCostGate.toFixed(2)} saved)
                             </span>
                           ) : (
                             <span className="text-rose-700 dark:text-rose-400">0 cr (Hold)</span>
                           )}
                         </td>
-                        <td className="px-3 py-2.5 text-right whitespace-nowrap">
+                        <td className="px-2.5 py-2 text-right whitespace-nowrap">
                           <div className="font-bold text-foreground">
                             {tx.balanceAfter.toLocaleString()} cr
                           </div>
@@ -951,7 +957,7 @@ export const SaaSUsageConsumptionView: React.FC<SaaSUsageConsumptionViewProps> =
                             from {tx.balanceBefore.toLocaleString()} cr
                           </div>
                         </td>
-                        <td className="px-4 py-2.5 text-right whitespace-nowrap text-muted-foreground">
+                        <td className="px-3 py-2 text-right whitespace-nowrap text-muted-foreground">
                           {tx.quotaAfter}/{tx.quotaLimit}
                         </td>
                       </tr>

@@ -1446,7 +1446,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                       }
                       aria-label="Env A CDN or origin provider"
                       data-testid="input-candidate-provider"
-                      className="studio-input h-7.5 rounded-lg px-2.5 text-[11px] text-foreground cursor-pointer"
+                      className="studio-input h-8 rounded-lg px-2.5 text-[11px] text-foreground cursor-pointer"
                     >
                       <option value="Akamai Edge">Akamai Edge</option>
                       <option value="AWS CloudFront">AWS CloudFront</option>
@@ -1459,7 +1459,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                       }
                       aria-label="Env A routing mechanism"
                       data-testid="input-candidate-mechanism"
-                      className="studio-input h-7.5 rounded-lg px-2.5 text-[11px] text-foreground cursor-pointer"
+                      className="studio-input h-8 rounded-lg px-2.5 text-[11px] text-foreground cursor-pointer"
                     >
                       <option value="edge-dns">Same URL + Edge DNS/IP</option>
                       <option value="custom-header">Same URL + Custom Header</option>
@@ -1527,7 +1527,7 @@ export const WorkbenchToolbar: React.FC<WorkbenchToolbarProps> = ({
                       }
                       aria-label="Env B CDN or origin provider"
                       data-testid="input-baseline-provider"
-                      className="studio-input h-7.5 rounded-lg px-2.5 text-[11px] text-foreground cursor-pointer"
+                      className="studio-input h-8 rounded-lg px-2.5 text-[11px] text-foreground cursor-pointer"
                     >
                       <option value="Akamai Edge">Akamai Edge</option>
                       <option value="AWS CloudFront">AWS CloudFront</option>

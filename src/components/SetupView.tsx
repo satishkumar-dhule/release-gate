@@ -728,7 +728,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                     ) : (
                       <UploadCloud className="h-3 w-3 text-primary" />
                     )}
-                    <span>Sync AWS</span>
+                    <span>Sync Runners</span>
                   </button>
 
                   {onRunLiveGate && (
@@ -776,7 +776,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                 <div className="shrink-0 flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35 px-4 py-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="relative w-48 sm:w-56">
-                      <Search className="pointer-events-none absolute left-2.5 top-2.25 h-3.5 w-3.5 text-muted-foreground" />
+                      <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
                       <input
                         type="text"
                         value={checkSearchQuery}
@@ -850,7 +850,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                       ) : (
                         <UploadCloud className="h-3.5 w-3.5 text-primary" />
                       )}
-                      <span>Sync AWS</span>
+                      <span>Sync Runners</span>
                     </button>
 
                     <div className="relative">
@@ -1208,11 +1208,11 @@ export const SetupView: React.FC<SetupViewProps> = ({
                 {/* Single-Line Environments Action Bar with 1-Click Templates & Sync AWS */}
                 <div
                   data-testid="quick-env-templates"
-                  className="shrink-0 flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35 px-4 py-2 text-xs"
+                  className="shrink-0 flex items-center justify-between gap-2 border-b border-[var(--sc-hairline)] bg-[var(--sc-surface-soft)]/35 px-4 py-2 text-xs"
                 >
-                  <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                    <span className="font-mono text-[11px] font-semibold text-muted-foreground mr-1">
-                      1-Click Templates:
+                  <div className="flex items-center gap-1.5 min-w-0 overflow-x-auto">
+                    <span className="font-mono text-[11px] font-semibold text-muted-foreground shrink-0 mr-0.5">
+                      Templates:
                     </span>
                     {QUICK_ENVIRONMENT_TEMPLATES.map((tpl) => (
                       <button
@@ -1221,7 +1221,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                         data-testid={`btn-env-tpl-${tpl.id}`}
                         onClick={() => handleApplyEnvTemplate(tpl)}
                         title={tpl.description}
-                        className="sc-btn sc-btn-sm sc-btn-secondary"
+                        className="sc-btn sc-btn-sm sc-btn-secondary shrink-0"
                       >
                         <Plus className="h-3 w-3 text-primary shrink-0" />
                         <span>{tpl.title}</span>
@@ -1255,14 +1255,14 @@ export const SetupView: React.FC<SetupViewProps> = ({
                           setSyncingAwsCanaries(false);
                         }
                       }}
-                      className="sc-btn sc-btn-secondary"
+                      className="sc-btn sc-btn-sm sc-btn-secondary"
                     >
                       {syncingAwsCanaries ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
                       ) : (
                         <UploadCloud className="h-3.5 w-3.5 text-primary" />
                       )}
-                      <span>Sync AWS</span>
+                      <span>Sync Runners</span>
                     </button>
                   </div>
                 </div>
