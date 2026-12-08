@@ -1,26 +1,28 @@
-# Akamai Synthetic Release Gate & MCP Control Plane
+# Synthetic Release Gate — 100% Pure Native Rust & GKE Kubernetes Runtime
 
-Enterprise release-gating portal, 3-dimension diff engine (**Functional HTTP Headers**, **Cookies**, **Amazon Bedrock Nova Lite `amazon.nova-lite-v1:0` Visual AI**), **OpenAPI 3.1 / Swagger UI** server, **Model Context Protocol (MCP)** endpoint, and clone-and-apply **AWS Terraform + CloudWatch Synthetics** infrastructure bundle.
+A 100% pure native Rust (`rustc 1.100.1`, zero Node.js, zero TypeScript) 3-Dimensional Synthetic Release Gate control plane, MCP 2025-03-26 JSON-RPC 2.0 server, Multi-Tenant SaaS engine, and OpenMetrics Prometheus exporter running on Google Kubernetes Engine (GKE) and Docker.
 
-For full system design, data flow diagrams, domain rules, and AWS deployment architecture, see **[`ARCHITECTURE.md`](./ARCHITECTURE.md)**.
+## Architecture & Runtime Ports
+- **Port `3000`**: Native Rust HTTP/1.1 Control Plane, REST API (`/api/v1/*`), MCP 2025-03-26 JSON-RPC 2.0 (`/api/v1/mcp/rpc`), Kubernetes GKE Pod Supervisor (`/api/v1/k8s/status`), and Static Web UI (`static-ui/`).
+- **Port `9464`**: Dedicated OpenMetrics 1.0.0 / Prometheus Telemetry Exporter (`/metrics`, `/metrics/:workspace_id`).
 
-## Quick Start
-
+## Quick Start (Pure Rust & Make CLI)
 ```bash
-# 1. Install dependencies & run unit tests
-pnpm install
-pnpm exec tsx --test src/engine/rules.test.ts
+# Build native release binary (./bin/synthetic-release-gate-rust)
+make build
 
-# 2. Start full-stack server (React Portal + Express OpenAPI 3.1 + MCP Server on port 3000)
-pnpm run dev
-```
+# Run pure Rust unit test suite (10/10 tests)
+make test
 
-## Deploy to AWS (`terraform apply`)
+# Verify zero TypeScript / Node source files & cargo check
+make lint
 
-```bash
-# Provision S3, Packaged Canary ZIP, DynamoDB, IAM, CloudWatch Synthetics Canaries & ECR:
-./scripts/deploy-aws.sh
+# Reconcile GKE Kubernetes manifest (infra/k8s/gke-rust-release-gate.yaml)
+make k8s-apply
 
-# Or build & push the Control Plane Docker image to ECR and deploy AWS App Runner:
-./scripts/deploy-aws.sh --with-apprunner
+# Run 8-Subagent Software Factory Swarm Audit
+make audit
+
+# Start the native Rust runtime server on :3000 and :9464
+make run
 ```

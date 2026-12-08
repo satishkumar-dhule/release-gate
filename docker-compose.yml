@@ -1,0 +1,31 @@
+version: "3.9"
+
+services:
+  release-gate-rust:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: gcr.io/google-runtime/synthetic-release-gate-rust:4.2.0
+    container_name: synthetic-release-gate-rust
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+      - "9464:9464"
+    environment:
+      - PORT=3000
+      - METRICS_EXPORTER_PORT=9464
+      - DATA_DIR=/data
+      - RUST_LOG=info,synthetic_release_gate_rust=debug
+      - SAAS_ADMIN_USERNAME=${SAAS_ADMIN_USERNAME:-superadmin}
+      - SAAS_ADMIN_PASSCODE=${SAAS_ADMIN_PASSCODE:-ReleaseGate!2026}
+    volumes:
+      - release_gate_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/api/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  release_gate_data:
+    driver: local

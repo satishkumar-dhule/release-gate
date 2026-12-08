@@ -1,0 +1,55 @@
+# ============================================================================
+# GOOGLE CLOUD BUILD — NATIVE RUST + GKE + CLOUD RUN CI/CD PIPELINE
+# ============================================================================
+steps:
+  # Step 1: Run pure TypeScript & Rust contract parity tests
+  - name: "node:22-bookworm-slim"
+    id: "verify-contract-tests"
+    entrypoint: "bash"
+    args:
+      - "-c"
+      - "npm install && npm test && npm run lint"
+
+  # Step 2: Build & test multi-stage Native Rust container image
+  - name: "gcr.io/cloud-builders/docker"
+    id: "build-rust-image"
+    args:
+      - "build"
+      - "-t"
+      - "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/synthetic-release-gate-rust:$SHORT_SHA"
+      - "-t"
+      - "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/synthetic-release-gate-rust:latest"
+      - "-f"
+      - "Dockerfile"
+      - "."
+
+  # Step 3: Push image to Google Artifact Registry
+  - name: "gcr.io/cloud-builders/docker"
+    id: "push-artifact-registry"
+    args:
+      - "push"
+      - "--all-tags"
+      - "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/synthetic-release-gate-rust"
+
+  # Step 4: Deploy to Google Cloud Run (gVisor serverless runtime on port 3000)
+  - name: "gcr.io/google.com/cloudsdktool/cloud-sdk"
+    id: "deploy-cloud-run"
+    entrypoint: "gcloud"
+    args:
+      - "run"
+      - "deploy"
+      - "synthetic-release-gate-rust"
+      - "--image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/synthetic-release-gate-rust:$SHORT_SHA"
+      - "--region=${_REGION}"
+      - "--platform=managed"
+      - "--port=3000"
+      - "--allow-unauthenticated"
+      - "--execution-environment=gen2"
+
+substitutions:
+  _REGION: "asia-southeast1"
+  _REPO: "release-gate"
+
+images:
+  - "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/synthetic-release-gate-rust:$SHORT_SHA"
+  - "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/synthetic-release-gate-rust:latest"

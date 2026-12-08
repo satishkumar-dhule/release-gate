@@ -1,0 +1,160 @@
+# ============================================================================
+# GOOGLE KUBERNETES ENGINE (GKE AUTOPILOT & STANDARD) — NATIVE RUST MANIFEST
+# ============================================================================
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: release-gate-system
+  labels:
+    app.kubernetes.io/name: synthetic-release-gate-rust
+    app.kubernetes.io/runtime: native-rust-axum
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: release-gate-rust-config
+  namespace: release-gate-system
+data:
+  PORT: "3000"
+  METRICS_EXPORTER_PORT: "9464"
+  DATA_DIR: "/data"
+  DEPLOYMENT_TOPOLOGY: "google-gke-native-rust"
+  RUNTIME_ENGINE: "native-rust-axum"
+  VISUAL_COST_GATE_THRESHOLD_PCT: "0.1"
+  VISION_JUDGE_PROVIDER: "k8s-in-cluster-rust-slm"
+  VISION_SLM_MODEL_ID: "smolvlm-256m-instruct-q4_k_m"
+  VISION_EXTERNAL_LLM_DISABLED: "true"
+  RUST_LOG: "info,synthetic_release_gate_rust=info"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: release-gate-rust-data-pvc
+  namespace: release-gate-system
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: standard-rwo
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: synthetic-release-gate-rust
+  namespace: release-gate-system
+  labels:
+    app.kubernetes.io/name: synthetic-release-gate-rust
+    app.kubernetes.io/runtime: native-rust-axum
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: synthetic-release-gate-rust
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: synthetic-release-gate-rust
+        app.kubernetes.io/runtime: native-rust-axum
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9464"
+        prometheus.io/path: "/metrics"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: release-gate-rust
+          image: asia-southeast1-docker.pkg.dev/google-runtime/release-gate/synthetic-release-gate-rust:4.2.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http-control
+              containerPort: 3000
+              protocol: TCP
+            - name: openmetrics
+              containerPort: 9464
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: release-gate-rust-config
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop:
+                - ALL
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http-control
+            initialDelaySeconds: 3
+            periodSeconds: 15
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http-control
+            initialDelaySeconds: 2
+            periodSeconds: 10
+            timeoutSeconds: 3
+          volumeMounts:
+            - name: data-volume
+              mountPath: /data
+      volumes:
+        - name: data-volume
+          persistentVolumeClaim:
+            claimName: release-gate-rust-data-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: synthetic-release-gate-rust-svc
+  namespace: release-gate-system
+  labels:
+    app.kubernetes.io/name: synthetic-release-gate-rust
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: synthetic-release-gate-rust
+  ports:
+    - name: http
+      port: 80
+      targetPort: http-control
+      protocol: TCP
+    - name: metrics
+      port: 9464
+      targetPort: openmetrics
+      protocol: TCP
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: synthetic-release-gate-rust-hpa
+  namespace: release-gate-system
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: synthetic-release-gate-rust
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

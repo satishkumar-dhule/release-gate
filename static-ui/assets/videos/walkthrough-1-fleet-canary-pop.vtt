@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00.000 --> 00:02.000
+Select any regional Edge Point of Presence—such as Tokyo, Frankfurt, or Ashburn—to route synthetic probes directly through that PoP's edge IP.
+
+00:02.000 --> 00:04.000
+Trigger an on-demand canary run or multi-property batch. The live execution stream tracks the exact Canary ID, target environment, and edge node.
+
+00:04.000 --> 00:06.500
+Each check streams through three deterministic phases: HTTP and TLS waterfall, headless Chromium 1280 by 760 DOM capture, and three-dimensional release gate evaluation.

@@ -1,0 +1,22 @@
+# ============================================================================
+# DOCKERFILE.RUST — DEDICATED DISTROLESS 100% PURE NATIVE RUST RUNTIME
+# ============================================================================
+# Zero Node.js, Zero TypeScript.
+FROM rust:1.83-bookworm AS rust-compile
+WORKDIR /src
+COPY Cargo.toml ./
+COPY rust-runtime ./rust-runtime
+RUN cargo build --release --bin synthetic-release-gate-rust
+
+FROM gcr.io/distroless/cc-debian12:nonroot
+WORKDIR /app
+COPY --from=rust-compile /src/target/release/synthetic-release-gate-rust /app/synthetic-release-gate-rust
+COPY static-ui /app/static-ui
+COPY static-ui /app/dist
+COPY infra /app/infra
+
+ENV PORT=3000
+ENV METRICS_EXPORTER_PORT=9464
+ENV DATA_DIR=/tmp/data
+EXPOSE 3000 9464
+ENTRYPOINT ["/app/synthetic-release-gate-rust"]

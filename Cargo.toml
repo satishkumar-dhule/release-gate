@@ -1,0 +1,24 @@
+[package]
+name = "synthetic-release-gate-rust"
+version = "4.2.0"
+edition = "2021"
+authors = ["Synthetic Release Gate Engineering"]
+description = "100% Pure Native Rust Control Plane, 3-Dimensional Edge Release Gate Engine, Kubernetes Runtime Supervisor, MCP JSON-RPC 2.0 Server, and Built-In Prometheus TSDB"
+license = "MIT"
+
+[[bin]]
+name = "synthetic-release-gate-rust"
+path = "rust-runtime/src/main.rs"
+
+[lib]
+name = "synthetic_release_gate_rust"
+path = "rust-runtime/src/lib.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true
