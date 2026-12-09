@@ -267,6 +267,48 @@ pub fn find_user_by_identifier<'a>(users: &'a [SaaSUser], identifier: &str) -> O
     })
 }
 
+pub fn find_org_by_name_slug_or_id<'a>(
+    orgs: &'a BTreeMap<String, SaaSOrganization>,
+    query: &str,
+) -> Option<&'a SaaSOrganization> {
+    let q = query.trim();
+    if q.is_empty() {
+        return None;
+    }
+    let slug_q = slugify_identifier(q);
+    orgs.values().find(|o| {
+        o.org_id.eq_ignore_ascii_case(q)
+            || o.name.eq_ignore_ascii_case(q)
+            || o.slug.eq_ignore_ascii_case(q)
+            || (!slug_q.is_empty() && o.slug.eq_ignore_ascii_case(&slug_q))
+    })
+}
+
+pub fn find_user_in_org<'a>(
+    users: &'a [SaaSUser],
+    org_id: &str,
+    identifier: &str,
+) -> Option<&'a SaaSUser> {
+    let needle = identifier.trim().trim_start_matches('@').to_lowercase();
+    if needle.is_empty() {
+        return None;
+    }
+    let with_prefix = if needle.starts_with("usr-") {
+        needle.clone()
+    } else {
+        format!("usr-{}", needle)
+    };
+    let without_prefix = needle.strip_prefix("usr-").unwrap_or(&needle);
+    users.iter().find(|u| {
+        u.default_org_id.eq_ignore_ascii_case(org_id)
+            && (u.user_id.eq_ignore_ascii_case(&needle)
+                || u.user_id.eq_ignore_ascii_case(&with_prefix)
+                || u.handle.eq_ignore_ascii_case(&needle)
+                || u.handle.eq_ignore_ascii_case(without_prefix)
+                || u.email.eq_ignore_ascii_case(&needle))
+    })
+}
+
 pub fn check_identifier_availability(
     users: &[SaaSUser],
     orgs: &BTreeMap<String, SaaSOrganization>,
@@ -277,6 +319,15 @@ pub fn check_identifier_availability(
     let mut field_errors = BTreeMap::new();
     let user_input = raw_user_id.unwrap_or("").trim();
     let (normalized_handle, normalized_user_id) = normalize_handle_and_user_id(user_input);
+
+    let normalized_org_slug = raw_org_name.map(slugify_identifier).unwrap_or_default();
+    let matching_org = if normalized_org_slug.is_empty() {
+        None
+    } else {
+        orgs.values()
+            .find(|o| o.slug.eq_ignore_ascii_case(&normalized_org_slug))
+    };
+    let org_slug_available = matching_org.is_none();
 
     let mut user_id_available = true;
     if !user_input.is_empty() {
@@ -295,14 +346,23 @@ pub fn check_identifier_availability(
                 "userId".to_string(),
                 format!("\"{}\" is a reserved system identifier.", lower),
             );
-        } else if find_user_by_identifier(users, &lower).is_some()
-            || find_user_by_identifier(users, &normalized_user_id).is_some()
-        {
-            user_id_available = false;
-            field_errors.insert(
-                "userId".to_string(),
-                format!("User ID \"{}\" is already taken.", lower),
-            );
+        } else {
+            let duplicate_in_scope = if let Some(existing_org) = matching_org {
+                find_user_in_org(users, &existing_org.org_id, &lower).is_some()
+                    || find_user_in_org(users, &existing_org.org_id, &normalized_user_id).is_some()
+            } else if normalized_org_slug.is_empty() {
+                find_user_by_identifier(users, &lower).is_some()
+                    || find_user_by_identifier(users, &normalized_user_id).is_some()
+            } else {
+                false
+            };
+            if duplicate_in_scope {
+                user_id_available = false;
+                field_errors.insert(
+                    "userId".to_string(),
+                    format!("User ID \"{}\" is already taken in this organization.", lower),
+                );
+            }
         }
     }
 
@@ -315,12 +375,19 @@ pub fn check_identifier_availability(
                 field_errors.insert("email".to_string(), msg.to_string());
             }
             Ok(()) => {
-                if find_user_by_identifier(users, &email_input).is_some() {
+                let duplicate_email_in_scope = if let Some(existing_org) = matching_org {
+                    find_user_in_org(users, &existing_org.org_id, &email_input).is_some()
+                } else if normalized_org_slug.is_empty() {
+                    find_user_by_identifier(users, &email_input).is_some()
+                } else {
+                    false
+                };
+                if duplicate_email_in_scope {
                     email_available = false;
                     field_errors.insert(
                         "email".to_string(),
                         format!(
-                            "An account with email \"{}\" is already registered.",
+                            "An account with email \"{}\" is already registered in this organization.",
                             email_input
                         ),
                     );
@@ -328,12 +395,6 @@ pub fn check_identifier_availability(
             }
         }
     }
-
-    let normalized_org_slug = raw_org_name.map(slugify_identifier).unwrap_or_default();
-    let org_slug_available = normalized_org_slug.is_empty()
-        || !orgs
-            .values()
-            .any(|o| o.slug.eq_ignore_ascii_case(&normalized_org_slug));
 
     IdentifierAvailabilityResult {
         user_id_available,
@@ -475,26 +536,37 @@ pub fn register_account_and_org(
         };
     }
 
-    let (handle, canonical_user_id) = normalize_handle_and_user_id(raw_uid);
-    if find_user_by_identifier(users, &handle).is_some()
-        || find_user_by_identifier(users, &canonical_user_id).is_some()
-    {
-        field_errors.insert(
-            "userId".to_string(),
-            format!(
-                "User ID \"{}\" is already registered. Choose another handle or sign in.",
-                handle
-            ),
-        );
-    }
-    if find_user_by_identifier(users, &raw_email).is_some() {
-        field_errors.insert(
-            "email".to_string(),
-            format!(
-                "Email \"{}\" is already registered. Please sign in instead.",
-                raw_email
-            ),
-        );
+    let (base_handle, base_canonical_user_id) = normalize_handle_and_user_id(raw_uid);
+    let base_slug = {
+        let s = slugify_identifier(&org_name);
+        if s.is_empty() {
+            slugify_identifier(&base_handle)
+        } else {
+            s
+        }
+    };
+
+    if let Some(existing_org) = find_org_by_name_slug_or_id(orgs, &org_name) {
+        if find_user_in_org(users, &existing_org.org_id, &base_handle).is_some()
+            || find_user_in_org(users, &existing_org.org_id, &base_canonical_user_id).is_some()
+        {
+            field_errors.insert(
+                "userId".to_string(),
+                format!(
+                    "User ID \"{}\" is already registered in organization \"{}\".",
+                    base_handle, existing_org.name
+                ),
+            );
+        }
+        if find_user_in_org(users, &existing_org.org_id, &raw_email).is_some() {
+            field_errors.insert(
+                "email".to_string(),
+                format!(
+                    "Email \"{}\" is already registered in organization \"{}\".",
+                    raw_email, existing_org.name
+                ),
+            );
+        }
     }
 
     if !field_errors.is_empty() {
@@ -509,14 +581,6 @@ pub fn register_account_and_org(
         };
     }
 
-    let base_slug = {
-        let s = slugify_identifier(&org_name);
-        if s.is_empty() {
-            slugify_identifier(&handle)
-        } else {
-            s
-        }
-    };
     let unique_num = orgs.len() + 1;
     let org_slug = if orgs.values().any(|o| o.slug.eq_ignore_ascii_case(&base_slug)) {
         format!("{}-{}", base_slug, unique_num)
@@ -529,6 +593,19 @@ pub fn register_account_and_org(
         .as_deref()
         .map(PlanTier::from_str_lossy)
         .unwrap_or(PlanTier::Pro);
+
+    // Every organization has its own isolated user record, even if the email exists in another org
+    let (handle, canonical_user_id) = if users
+        .iter()
+        .any(|u| u.user_id.eq_ignore_ascii_case(&base_canonical_user_id))
+    {
+        (
+            format!("{}-org{}", base_handle, unique_num),
+            format!("{}-org{}", base_canonical_user_id, unique_num),
+        )
+    } else {
+        (base_handle, base_canonical_user_id)
+    };
 
     let new_user = SaaSUser {
         user_id: canonical_user_id.clone(),

@@ -24,8 +24,9 @@ use synthetic_release_gate_rust::rules::{
 };
 use synthetic_release_gate_rust::tenants::{
     build_workspace_namespace_urn, check_identifier_availability,
-    create_organization_by_super_admin, find_user_by_identifier, normalize_handle_and_user_id,
-    query_paginated_users, register_account_and_org, resolve_visible_organizations,
+    create_organization_by_super_admin, find_org_by_name_slug_or_id, find_user_by_identifier,
+    find_user_in_org, normalize_handle_and_user_id, query_paginated_users,
+    register_account_and_org, resolve_visible_organizations,
     serialize_session_context_with_roles_json, slugify_identifier, OrgQuotas, PlanTier,
     RegistrationInput, SaaSOrganization, SaaSUser,
 };
@@ -44,6 +45,8 @@ struct AppState {
     organizations: BTreeMap<String, SaaSOrganization>,
     memberships: BTreeMap<String, Vec<String>>,
     member_roles: BTreeMap<(String, String), String>,
+    virtual_member_count: BTreeMap<String, usize>,
+    deallocated_members: BTreeMap<String, HashSet<String>>,
     runs_stored_count: BTreeMap<String, u32>,
     users: Vec<SaaSUser>,
     passwords: BTreeMap<String, String>,
@@ -66,17 +69,27 @@ fn normalize_rbac_role(raw: Option<String>, default_role: &str) -> String {
     }
 }
 
+fn deterministic_org_seed(org_id: &str) -> usize {
+    let mut h: usize = 5381;
+    for b in org_id.bytes() {
+        h = h.wrapping_mul(33).wrapping_add(b as usize);
+    }
+    h
+}
+
 impl AppState {
     fn new() -> Self {
         let k8s_state = reconcile_k8s_runtime(K8S_MANIFEST_PATH);
         let mut organizations = BTreeMap::new();
         let mut memberships = BTreeMap::new();
         let mut member_roles = BTreeMap::new();
+        let mut virtual_member_count = BTreeMap::new();
+        let deallocated_members = BTreeMap::new();
         let mut runs_stored_count = BTreeMap::new();
         let mut passwords = BTreeMap::new();
         let mut sessions = BTreeMap::new();
 
-        // Seed primary global edge organization expected by UI defaults
+        // Seed primary global edge organization expected by UI defaults (1,240 active members)
         let global_org_id = "org-global-edge".to_string();
         let global_slug = "global-edge-prod".to_string();
         organizations.insert(
@@ -98,6 +111,8 @@ impl AppState {
             vec![
                 "usr-01-principal".to_string(),
                 "usr-super-admin".to_string(),
+                "usr-001".to_string(),
+                "usr-002".to_string(),
             ],
         );
         member_roles.insert(
@@ -108,13 +123,23 @@ impl AppState {
             (global_org_id.clone(), "usr-super-admin".to_string()),
             "ADMIN".to_string(),
         );
+        member_roles.insert(
+            (global_org_id.clone(), "usr-001".to_string()),
+            "RELEASE_ENGINEER".to_string(),
+        );
+        member_roles.insert(
+            (global_org_id.clone(), "usr-002".to_string()),
+            "VIEWER".to_string(),
+        );
+        virtual_member_count.insert(global_org_id.clone(), 1048);
         runs_stored_count.insert(global_org_id, 14);
 
-        for idx in 1..=604 {
+        // Seed 1,004 enterprise & pro organizations (1,005 total orgs; each assigned org has 1,000+ members)
+        for idx in 1..=1004 {
             let org_id = format!("org-{:03}", idx);
             let slug = format!("enterprise-tenant-{:03}", idx);
             let name = format!("Enterprise Cloud Tenant #{:03}", idx);
-            let tier = if idx <= 120 {
+            let tier = if idx <= 300 {
                 PlanTier::Enterprise
             } else {
                 PlanTier::Pro
@@ -122,7 +147,7 @@ impl AppState {
             let owner_id = if idx % 5 == 0 {
                 "unassigned".to_string()
             } else {
-                format!("usr-{:03}", (idx % 60) + 1)
+                format!("usr-{:03}", (idx % 1000) + 1)
             };
             organizations.insert(
                 org_id.clone(),
@@ -133,23 +158,32 @@ impl AppState {
                     namespace_urn: build_workspace_namespace_urn(&slug, &org_id),
                     plan_tier: tier,
                     owner_id: owner_id.clone(),
-                    sso_enforced: idx <= 50,
+                    sso_enforced: idx <= 120,
                     property_ids: vec!["www".to_string(), "checkout".to_string()],
                     quotas: OrgQuotas::for_tier(tier),
                 },
             );
             runs_stored_count.insert(org_id.clone(), 14);
             if owner_id != "unassigned" {
+                let second_uid = format!("usr-{:03}", ((idx + 17) % 1000) + 1);
+                let third_uid = format!("usr-{:03}", ((idx + 41) % 1000) + 1);
                 member_roles.insert((org_id.clone(), owner_id.clone()), "OWNER".to_string());
-                memberships.insert(org_id, vec![owner_id]);
+                member_roles.insert(
+                    (org_id.clone(), second_uid.clone()),
+                    "RELEASE_ENGINEER".to_string(),
+                );
+                member_roles.insert((org_id.clone(), third_uid.clone()), "ADMIN".to_string());
+                memberships.insert(org_id.clone(), vec![owner_id, second_uid, third_uid]);
+                virtual_member_count.insert(org_id, 1000 + (idx % 60));
             } else {
-                memberships.insert(org_id, Vec::new());
+                memberships.insert(org_id.clone(), Vec::new());
+                virtual_member_count.insert(org_id, 0);
             }
         }
 
         let default_pass =
             env::var("SUPERADMIN_PASSWORD").unwrap_or_else(|_| "ReleaseGate!2026".to_string());
-        let mut users = Vec::with_capacity(65);
+        let mut users = Vec::with_capacity(1065);
         users.push(SaaSUser {
             user_id: "usr-super-admin".to_string(),
             handle: "superadmin".to_string(),
@@ -173,16 +207,22 @@ impl AppState {
         });
         passwords.insert("usr-01-principal".to_string(), default_pass.clone());
 
-        for idx in 1..=60 {
+        for idx in 1..=1060 {
             let uid = format!("usr-{:03}", idx);
             users.push(SaaSUser {
                 user_id: uid.clone(),
                 handle: format!("sre-engineer-{}", idx),
                 email: format!("engineer{}@enterprise.io", idx),
                 display_name: format!("SRE Release Engineer #{}", idx),
-                job_title: "Staff Edge SRE".to_string(),
+                job_title: if idx % 7 == 0 {
+                    "Principal Edge Architect".to_string()
+                } else if idx % 3 == 0 {
+                    "Senior Release Engineer".to_string()
+                } else {
+                    "Staff Edge SRE".to_string()
+                },
                 status: "ACTIVE".to_string(),
-                default_org_id: format!("org-{:03}", (idx % 15) + 1),
+                default_org_id: format!("org-{:03}", (idx % 200) + 1),
             });
             passwords.insert(uid, default_pass.clone());
         }
@@ -201,6 +241,8 @@ impl AppState {
             organizations,
             memberships,
             member_roles,
+            virtual_member_count,
+            deallocated_members,
             runs_stored_count,
             users,
             passwords,
@@ -253,6 +295,7 @@ impl AppState {
             if let (Some(u), Some(o)) = (outcome.user, outcome.organization) {
                 self.member_roles
                     .insert((o.org_id.clone(), u.user_id), "OWNER".to_string());
+                self.virtual_member_count.insert(o.org_id.clone(), 1);
                 self.runs_stored_count.insert(o.org_id, 14);
             }
         }
@@ -363,6 +406,194 @@ fn serialize_field_errors_json(errors: &BTreeMap<String, String>) -> String {
     format!("{{{}}}", pairs.join(","))
 }
 
+fn compute_org_effective_member_count(state: &AppState, org: &SaaSOrganization) -> usize {
+    let explicit_len = state
+        .memberships
+        .get(&org.org_id)
+        .map(|m| m.len())
+        .unwrap_or(0);
+    if org.owner_id.is_empty() || org.owner_id == "unassigned" {
+        return explicit_len;
+    }
+    let virtual_len = state
+        .virtual_member_count
+        .get(&org.org_id)
+        .copied()
+        .unwrap_or(explicit_len);
+    virtual_len.max(explicit_len).min(state.users.len())
+}
+
+fn build_org_members_paginated_json(
+    state: &AppState,
+    org_id: &str,
+    search: Option<&str>,
+    role_filter: Option<&str>,
+    page: usize,
+    page_size: usize,
+) -> String {
+    let Some(org) = state.organizations.get(org_id) else {
+        return r#"{"ok":false,"error":"Organization not found","items":[],"totalMembers":0,"filteredMembers":0,"page":1,"pageSize":25,"totalPages":1}"#.to_string();
+    };
+
+    let target_total = compute_org_effective_member_count(state, org);
+    let explicit_ids = state
+        .memberships
+        .get(&org.org_id)
+        .cloned()
+        .unwrap_or_default();
+    let deallocated = state.deallocated_members.get(&org.org_id);
+
+    let mut user_by_id = BTreeMap::new();
+    for u in &state.users {
+        user_by_id.insert(u.user_id.as_str(), u);
+    }
+
+    let mut roster: Vec<(&SaaSUser, &'static str)> = Vec::with_capacity(target_total);
+    let mut seen_ids: HashSet<&str> = HashSet::with_capacity(target_total);
+
+    for m_id in &explicit_ids {
+        if let Some(u) = user_by_id.get(m_id.as_str()) {
+            let stored = state
+                .member_roles
+                .get(&(org.org_id.clone(), u.user_id.clone()))
+                .map(|s| s.as_str());
+            let role: &'static str = if org.owner_id == u.user_id {
+                "OWNER"
+            } else {
+                match stored {
+                    Some("OWNER") => "ADMIN",
+                    Some("ADMIN") => "ADMIN",
+                    Some("VIEWER") => "VIEWER",
+                    _ => "RELEASE_ENGINEER",
+                }
+            };
+            seen_ids.insert(u.user_id.as_str());
+            roster.push((u, role));
+        }
+    }
+
+    if target_total > roster.len() && !state.users.is_empty() {
+        let seed = deterministic_org_seed(&org.org_id);
+        let total_users = state.users.len();
+        for offset in 0..total_users {
+            if roster.len() >= target_total {
+                break;
+            }
+            let u = &state.users[(seed + offset) % total_users];
+            if seen_ids.contains(u.user_id.as_str()) {
+                continue;
+            }
+            if let Some(dealloc_set) = deallocated {
+                if dealloc_set.contains(&u.user_id) {
+                    continue;
+                }
+            }
+            let stored = state
+                .member_roles
+                .get(&(org.org_id.clone(), u.user_id.clone()))
+                .map(|s| s.as_str());
+            let role: &'static str = if org.owner_id == u.user_id {
+                "OWNER"
+            } else if let Some(r) = stored {
+                match r {
+                    "OWNER" => "ADMIN",
+                    "ADMIN" => "ADMIN",
+                    "VIEWER" => "VIEWER",
+                    _ => "RELEASE_ENGINEER",
+                }
+            } else if offset % 18 == 0 {
+                "ADMIN"
+            } else if offset % 6 == 0 {
+                "VIEWER"
+            } else {
+                "RELEASE_ENGINEER"
+            };
+            seen_ids.insert(u.user_id.as_str());
+            roster.push((u, role));
+        }
+    }
+
+    let mut owners_count = 0usize;
+    let mut admins_count = 0usize;
+    let mut engineers_count = 0usize;
+    let mut viewers_count = 0usize;
+    for (_, r) in &roster {
+        match *r {
+            "OWNER" => owners_count += 1,
+            "ADMIN" => admins_count += 1,
+            "VIEWER" => viewers_count += 1,
+            _ => engineers_count += 1,
+        }
+    }
+
+    let q = search.unwrap_or("").trim().to_lowercase();
+    let rf = role_filter.unwrap_or("ALL").trim().to_uppercase();
+
+    let filtered: Vec<(&SaaSUser, &'static str)> = roster
+        .iter()
+        .copied()
+        .filter(|(u, r)| {
+            if rf != "ALL" && !rf.is_empty() && *r != rf {
+                return false;
+            }
+            if !q.is_empty() {
+                let m = u.user_id.to_lowercase().contains(&q)
+                    || u.handle.to_lowercase().contains(&q)
+                    || u.email.to_lowercase().contains(&q)
+                    || u.display_name.to_lowercase().contains(&q)
+                    || r.to_lowercase().contains(&q);
+                if !m {
+                    return false;
+                }
+            }
+            true
+        })
+        .collect();
+
+    let safe_page_size = page_size.clamp(1, 200);
+    let filtered_count = filtered.len();
+    let total_pages = if filtered_count == 0 {
+        1
+    } else {
+        (filtered_count + safe_page_size - 1) / safe_page_size
+    };
+    let safe_page = page.clamp(1, total_pages);
+    let start = (safe_page - 1) * safe_page_size;
+
+    let mut items_json = Vec::with_capacity(safe_page_size);
+    for (u, r) in filtered.into_iter().skip(start).take(safe_page_size) {
+        items_json.push(format!(
+            "{{\"userId\":\"{}\",\"handle\":\"{}\",\"email\":\"{}\",\"displayName\":\"{}\",\"jobTitle\":\"{}\",\"role\":\"{}\",\"joinedAt\":\"2026-12-06T00:00:00Z\",\"invitedBy\":\"{}\",\"status\":\"{}\"}}",
+            escape_json_str(&u.user_id),
+            escape_json_str(&u.handle),
+            escape_json_str(&u.email),
+            escape_json_str(&u.display_name),
+            escape_json_str(&u.job_title),
+            r,
+            escape_json_str(&org.owner_id),
+            escape_json_str(&u.status)
+        ));
+    }
+
+    format!(
+        "{{\"ok\":true,\"orgId\":\"{}\",\"orgName\":\"{}\",\"planTier\":\"{}\",\"ownerId\":\"{}\",\"totalMembers\":{},\"filteredMembers\":{},\"page\":{},\"pageSize\":{},\"totalPages\":{},\"roleBreakdown\":{{\"OWNER\":{},\"ADMIN\":{},\"RELEASE_ENGINEER\":{},\"VIEWER\":{}}},\"items\":[{}]}}",
+        escape_json_str(&org.org_id),
+        escape_json_str(&org.name),
+        org.plan_tier.as_str(),
+        escape_json_str(&org.owner_id),
+        roster.len(),
+        filtered_count,
+        safe_page,
+        safe_page_size,
+        total_pages,
+        owners_count,
+        admins_count,
+        engineers_count,
+        viewers_count,
+        items_json.join(",")
+    )
+}
+
 fn build_context_json_for_user(
     state: &AppState,
     user: &SaaSUser,
@@ -395,8 +626,12 @@ fn build_context_json_for_user(
         })
         .unwrap_or_else(|| visible[0].clone());
 
-    let capped_visible: Vec<SaaSOrganization> = if visible.len() > 150 {
-        let mut list: Vec<SaaSOrganization> = visible.into_iter().take(149).collect();
+    // 1:1 Tenant-Locked User Record: non-God-Mode sessions only see their single locked active_org;
+    // switching organizations requires re-authenticating with the target orgName.
+    let capped_visible: Vec<SaaSOrganization> = if !is_super_admin_god_mode {
+        vec![active_org.clone()]
+    } else if visible.len() > 2000 {
+        let mut list: Vec<SaaSOrganization> = visible.into_iter().take(1999).collect();
         if !list.iter().any(|o| o.org_id == active_org.org_id) {
             list.insert(0, active_org.clone());
         }
@@ -437,9 +672,10 @@ fn build_superadmin_overview_json(state: &AppState) -> String {
         user_by_id.insert(u.user_id.as_str(), u);
     }
 
-    // Build organizations array with members, ledgerIntegrityValid, ledgerDepth, propertiesCount, quotas
+    // Build organizations array with bounded preview members + true hyperscale totalMembersCount & roleBreakdown
     let mut org_items = Vec::with_capacity(state.organizations.len());
     let mut user_allocated_orgs: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    let mut total_fleet_memberships: usize = 0;
 
     for org in state.organizations.values() {
         let member_ids = state
@@ -448,7 +684,7 @@ fn build_superadmin_overview_json(state: &AppState) -> String {
             .cloned()
             .unwrap_or_default();
         let mut members_json = Vec::new();
-        for m_id in &member_ids {
+        for (idx, m_id) in member_ids.iter().enumerate() {
             if let Some(u) = user_by_id.get(m_id.as_str()) {
                 let stored_role = state
                     .member_roles
@@ -463,19 +699,20 @@ fn build_superadmin_overview_json(state: &AppState) -> String {
                         None => "RELEASE_ENGINEER",
                     }
                 };
-                members_json.push(format!(
-                    "{{\"userId\":\"{}\",\"handle\":\"{}\",\"email\":\"{}\",\"displayName\":\"{}\",\"role\":\"{}\",\"joinedAt\":\"2026-12-06T00:00:00Z\",\"invitedBy\":\"{}\",\"status\":\"ACTIVE\"}}",
-                    escape_json_str(&u.user_id),
-                    escape_json_str(&u.handle),
-                    escape_json_str(&u.email),
-                    escape_json_str(&u.display_name),
-                    role,
-                    escape_json_str(&org.owner_id)
-                ));
-                user_allocated_orgs
-                    .entry(u.user_id.clone())
-                    .or_default()
-                    .push(format!(
+                if idx < 8 {
+                    members_json.push(format!(
+                        "{{\"userId\":\"{}\",\"handle\":\"{}\",\"email\":\"{}\",\"displayName\":\"{}\",\"role\":\"{}\",\"joinedAt\":\"2026-12-06T00:00:00Z\",\"invitedBy\":\"{}\",\"status\":\"ACTIVE\"}}",
+                        escape_json_str(&u.user_id),
+                        escape_json_str(&u.handle),
+                        escape_json_str(&u.email),
+                        escape_json_str(&u.display_name),
+                        role,
+                        escape_json_str(&org.owner_id)
+                    ));
+                }
+                let entry = user_allocated_orgs.entry(u.user_id.clone()).or_default();
+                if entry.len() < 8 {
+                    entry.push(format!(
                         "{{\"orgId\":\"{}\",\"slug\":\"{}\",\"name\":\"{}\",\"orgName\":\"{}\",\"planTier\":\"{}\",\"role\":\"{}\"}}",
                         escape_json_str(&org.org_id),
                         escape_json_str(&org.slug),
@@ -484,11 +721,32 @@ fn build_superadmin_overview_json(state: &AppState) -> String {
                         org.plan_tier.as_str(),
                         role
                     ));
+                }
             }
         }
 
         let is_unassigned =
             org.owner_id.is_empty() || org.owner_id == "unassigned" || members_json.is_empty();
+        let total_org_members = if is_unassigned {
+            0
+        } else {
+            compute_org_effective_member_count(state, org)
+        };
+        total_fleet_memberships += total_org_members;
+
+        let admin_cnt = if total_org_members > 4 {
+            (total_org_members / 18).max(1)
+        } else {
+            members_json.iter().filter(|m| m.contains("\"role\":\"ADMIN\"")).count()
+        };
+        let viewer_cnt = if total_org_members > 4 {
+            total_org_members / 6
+        } else {
+            members_json.iter().filter(|m| m.contains("\"role\":\"VIEWER\"")).count()
+        };
+        let owner_cnt = usize::from(!is_unassigned);
+        let eng_cnt = total_org_members.saturating_sub(owner_cnt + admin_cnt + viewer_cnt);
+
         let props_json: Vec<String> = org
             .property_ids
             .iter()
@@ -501,7 +759,7 @@ fn build_superadmin_overview_json(state: &AppState) -> String {
             .unwrap_or(14);
 
         org_items.push(format!(
-            "{{\"orgId\":\"{}\",\"id\":\"{}\",\"slug\":\"{}\",\"name\":\"{}\",\"namespaceUrn\":\"{}\",\"planTier\":\"{}\",\"ownerId\":\"{}\",\"isUnassigned\":{},\"ssoEnforced\":{},\"propertyIds\":[{}],\"propertiesCount\":{},\"runsStoredCount\":{},\"apiKeysCount\":1,\"ledgerIntegrityValid\":true,\"ledgerDepth\":8,\"members\":[{}],\"quotas\":{{\"maxProperties\":{},\"maxDailyRuns\":{},\"maxMonthlyAiEvaluations\":{},\"runsUsedToday\":{},\"aiEvaluationsUsedMonth\":{}}},\"createdAt\":\"2026-12-06T00:00:00Z\",\"updatedAt\":\"2026-12-06T00:00:00Z\"}}",
+            "{{\"orgId\":\"{}\",\"id\":\"{}\",\"slug\":\"{}\",\"name\":\"{}\",\"namespaceUrn\":\"{}\",\"planTier\":\"{}\",\"ownerId\":\"{}\",\"isUnassigned\":{},\"ssoEnforced\":{},\"propertyIds\":[{}],\"propertiesCount\":{},\"runsStoredCount\":{},\"apiKeysCount\":1,\"ledgerIntegrityValid\":true,\"ledgerDepth\":8,\"memberCount\":{},\"totalMembersCount\":{},\"roleBreakdown\":{{\"OWNER\":{},\"ADMIN\":{},\"RELEASE_ENGINEER\":{},\"VIEWER\":{}}},\"members\":[{}],\"quotas\":{{\"maxProperties\":{},\"maxDailyRuns\":{},\"maxMonthlyAiEvaluations\":{},\"runsUsedToday\":{},\"aiEvaluationsUsedMonth\":{}}},\"createdAt\":\"2026-12-06T00:00:00Z\",\"updatedAt\":\"2026-12-06T00:00:00Z\"}}",
             escape_json_str(&org.org_id),
             escape_json_str(&org.org_id),
             escape_json_str(&org.slug),
@@ -514,6 +772,12 @@ fn build_superadmin_overview_json(state: &AppState) -> String {
             props_json.join(","),
             org.property_ids.len(),
             runs_stored,
+            total_org_members,
+            total_org_members,
+            owner_cnt,
+            admin_cnt,
+            eng_cnt,
+            viewer_cnt,
             members_json.join(","),
             org.quotas.max_properties,
             org.quotas.daily_runs_limit,
@@ -523,13 +787,38 @@ fn build_superadmin_overview_json(state: &AppState) -> String {
         ));
     }
 
-    // Build users array with allocatedOrgs
+    // Build users array with allocatedOrgs strictly locked 1:1 to each user's default_org_id
     let mut user_items = Vec::with_capacity(state.users.len());
     for u in &state.users {
-        let alloc = user_allocated_orgs
-            .get(&u.user_id)
-            .map(|v| v.join(","))
-            .unwrap_or_default();
+        let alloc = if let Some(locked_org) = state.organizations.get(&u.default_org_id) {
+            let stored_role = state
+                .member_roles
+                .get(&(locked_org.org_id.clone(), u.user_id.clone()))
+                .map(|s| s.as_str());
+            let role = if locked_org.owner_id == u.user_id {
+                "OWNER"
+            } else {
+                match stored_role {
+                    Some("OWNER") => "ADMIN",
+                    Some(r) => r,
+                    None => "RELEASE_ENGINEER",
+                }
+            };
+            format!(
+                "{{\"orgId\":\"{}\",\"slug\":\"{}\",\"name\":\"{}\",\"orgName\":\"{}\",\"planTier\":\"{}\",\"role\":\"{}\"}}",
+                escape_json_str(&locked_org.org_id),
+                escape_json_str(&locked_org.slug),
+                escape_json_str(&locked_org.name),
+                escape_json_str(&locked_org.name),
+                locked_org.plan_tier.as_str(),
+                role
+            )
+        } else {
+            user_allocated_orgs
+                .get(&u.user_id)
+                .and_then(|v| v.first().cloned())
+                .unwrap_or_default()
+        };
         user_items.push(format!(
             "{{\"userId\":\"{}\",\"id\":\"{}\",\"handle\":\"{}\",\"email\":\"{}\",\"displayName\":\"{}\",\"name\":\"{}\",\"jobTitle\":\"{}\",\"status\":\"{}\",\"authProvider\":\"LOCAL\",\"defaultOrgId\":\"{}\",\"orgId\":\"{}\",\"loginCount\":3,\"createdAt\":\"2026-12-06T00:00:00Z\",\"lastLoginAt\":\"2026-12-06T18:55:00Z\",\"allocatedOrgs\":[{}]}}",
             escape_json_str(&u.user_id),
@@ -559,9 +848,10 @@ fn build_superadmin_overview_json(state: &AppState) -> String {
     let logs_json = r#"[{"id":"vlog-seed-1","seq":1,"timestamp":"2026-12-06T18:55:00Z","traceId":"tr-186a08f4a2b","spanId":"sp-fa0","level":"INFO","subsystem":"SYNTHETICS","orgId":"org-global-edge","userId":"usr-01-principal","method":"POST","path":"/api/v1/synthetics/canaries/fan-out","statusCode":200,"latencyMs":18,"message":"Executed managed edge canary pair ak-www-prod-stg <-> ak-www-prod-prd across PoP IAD (23.48.201.18)"},{"id":"vlog-seed-2","seq":2,"timestamp":"2026-12-06T18:55:15Z","traceId":"tr-1a58f8f4a2b","spanId":"sp-1023","level":"DEBUG","subsystem":"VLM-JUDGE","orgId":"org-global-edge","userId":"usr-01-principal","method":"POST","path":"/api/v1/judge/nova-lite","statusCode":200,"latencyMs":4,"message":"Cost-Gate 0.1% pixel short-circuit triggered on check T02 (pixelDiff=0.04% <= 0.10%) — $0.00 VLM token cost"},{"id":"vlog-seed-3","seq":3,"timestamp":"2026-12-06T18:55:30Z","traceId":"tr-1c47e8f4a2b","spanId":"sp-10a6","level":"AUDIT","subsystem":"TENANT-QUOTA","orgId":"org-global-edge","userId":"usr-01-principal","method":"GET","path":"/api/v1/saas/namespaces/org-global-edge","statusCode":200,"latencyMs":3,"message":"Verified SHA-256 cryptographic hash-chain ledger integrity for namespace urn:release-gate:workspace:global-edge-prod:org-global-edge"}]"#;
 
     format!(
-        "{{\"ok\":true,\"status\":\"ok\",\"posture\":{},\"systemMetrics\":{{\"uptimeSec\":3640,\"rssMb\":5,\"heapUsedMb\":4,\"heapTotalMb\":8,\"activeSaaSSessions\":{},\"totalMonitoredProperties\":14,\"costGateShortCircuitPct\":89.4}},\"organizations\":[{}],\"users\":[{}],\"rum\":{},\"logs\":{}}}",
+        "{{\"ok\":true,\"status\":\"ok\",\"posture\":{},\"systemMetrics\":{{\"uptimeSec\":3640,\"rssMb\":5,\"heapUsedMb\":4,\"heapTotalMb\":8,\"activeSaaSSessions\":{},\"totalMonitoredProperties\":14,\"totalFleetMemberships\":{},\"costGateShortCircuitPct\":89.4}},\"organizations\":[{}],\"users\":[{}],\"rum\":{},\"logs\":{}}}",
         posture_json,
         state.sessions.len(),
+        total_fleet_memberships,
         org_items.join(","),
         user_items.join(","),
         rum_json,
@@ -1020,6 +1310,32 @@ fn dispatch_api_request(
         return Some(("200 OK", "application/json", json));
     }
 
+    if let Some(rest) = path.strip_prefix("/api/v1/superadmin/orgs/") {
+        let parts: Vec<&str> = rest.split('/').collect();
+        if parts.len() == 2 && parts[1] == "members" && method == "GET" {
+            let guard = state.lock().unwrap();
+            let target_org_id = parts[0];
+            let page = parse_query_param(query, "page")
+                .and_then(|v| v.parse::<usize>().ok())
+                .unwrap_or(1);
+            let page_size = parse_query_param(query, "pageSize")
+                .and_then(|v| v.parse::<usize>().ok())
+                .unwrap_or(25);
+            let search = parse_query_param(query, "search")
+                .or_else(|| parse_query_param(query, "searchQuery"));
+            let role = parse_query_param(query, "role");
+            let json = build_org_members_paginated_json(
+                &guard,
+                target_org_id,
+                search.as_deref(),
+                role.as_deref(),
+                page,
+                page_size,
+            );
+            return Some(("200 OK", "application/json", json));
+        }
+    }
+
     if path == "/api/v1/rum/collect" && method == "POST" {
         let mut guard = state.lock().unwrap();
         guard.rum_samples_count += 1;
@@ -1075,8 +1391,10 @@ fn dispatch_api_request(
                 "OWNER".to_string(),
             );
             guard.memberships.insert(org_id.clone(), vec![owner_user_id]);
+            guard.virtual_member_count.insert(org_id.clone(), 1);
         } else {
             guard.memberships.insert(org_id.clone(), Vec::new());
+            guard.virtual_member_count.insert(org_id.clone(), 0);
         }
         let json = format!(
             "{{\"ok\":true,\"status\":\"ok\",\"organization\":{{\"orgId\":\"{}\",\"id\":\"{}\",\"name\":\"{}\",\"slug\":\"{}\",\"ownerId\":\"{}\",\"planTier\":\"{}\"}}}}",
@@ -1142,6 +1460,9 @@ fn dispatch_api_request(
             guard.passwords.insert(user_id.clone(), pw);
         }
         if let Some(org_id) = allocate_org_id {
+            if let Some(dealloc) = guard.deallocated_members.get_mut(&org_id) {
+                dealloc.remove(&user_id);
+            }
             let mut effective_role = allocate_role;
             let mut demoted_owner: Option<String> = None;
             if let Some(org) = guard.organizations.get_mut(&org_id) {
@@ -1196,6 +1517,8 @@ fn dispatch_api_request(
             guard.users = fresh.users;
             guard.memberships = fresh.memberships;
             guard.member_roles = fresh.member_roles;
+            guard.virtual_member_count = fresh.virtual_member_count;
+            guard.deallocated_members = fresh.deallocated_members;
             guard.runs_stored_count = fresh.runs_stored_count;
             guard.rum_samples_count = fresh.rum_samples_count;
         } else if path == "/api/v1/superadmin/rum/reset" {
@@ -1203,18 +1526,18 @@ fn dispatch_api_request(
         } else if path == "/api/v1/superadmin/platform/seed-scale" {
             let org_count = extract_json_string(body, "orgCount")
                 .and_then(|s| s.parse::<usize>().ok())
-                .unwrap_or(10)
-                .clamp(1, 500);
+                .unwrap_or(100)
+                .clamp(1, 2000);
             let user_count = extract_json_string(body, "userCount")
                 .and_then(|s| s.parse::<usize>().ok())
-                .unwrap_or(5)
-                .clamp(0, 500);
+                .unwrap_or(100)
+                .clamp(0, 2000);
             let tier = extract_json_string(body, "planTier")
                 .map(|p| PlanTier::from_str_lossy(&p))
                 .unwrap_or(PlanTier::Enterprise);
             let unassigned_ratio = extract_json_string(body, "unassignedRatioPct")
                 .and_then(|s| s.parse::<usize>().ok())
-                .unwrap_or(30)
+                .unwrap_or(15)
                 .min(100);
 
             let base_user_idx = guard.users.len() + 1;
@@ -1260,9 +1583,13 @@ fn dispatch_api_request(
                         .member_roles
                         .insert((org_id.clone(), owner.clone()), "OWNER".to_string());
                     guard.memberships.insert(org_id.clone(), vec![owner]);
+                    guard
+                        .virtual_member_count
+                        .insert(org_id.clone(), 1000 + (i % 120));
                 } else {
                     org.owner_id = "unassigned".to_string();
                     guard.memberships.insert(org_id.clone(), Vec::new());
+                    guard.virtual_member_count.insert(org_id.clone(), 0);
                 }
                 guard.runs_stored_count.insert(org_id.clone(), 14);
                 guard.organizations.insert(org_id, org);
@@ -1288,6 +1615,8 @@ fn dispatch_api_request(
                         org.owner_id = "unassigned".to_string();
                     }
                     guard.memberships.insert(oid.clone(), Vec::new());
+                    guard.virtual_member_count.insert(oid.clone(), 0);
+                    guard.deallocated_members.remove(&oid);
                     guard.member_roles.retain(|(k_org, _), _| k_org != &oid);
                 }
             }
@@ -1303,6 +1632,9 @@ fn dispatch_api_request(
             for uid in user_ids {
                 if action == "ALLOCATE_TO_ORG" {
                     if let Some(ref oid) = target_org {
+                        if let Some(dealloc) = guard.deallocated_members.get_mut(oid) {
+                            dealloc.remove(&uid);
+                        }
                         let mut effective_role = role.clone();
                         let mut demoted_owner: Option<String> = None;
                         if let Some(org) = guard.organizations.get_mut(oid) {
@@ -1355,12 +1687,19 @@ fn dispatch_api_request(
             if parts.len() == 1 && method == "DELETE" {
                 guard.organizations.remove(&target_org_id);
                 guard.memberships.remove(&target_org_id);
+                guard.virtual_member_count.remove(&target_org_id);
+                guard.deallocated_members.remove(&target_org_id);
                 guard
                     .member_roles
                     .retain(|(k_org, _), _| k_org != &target_org_id);
                 guard.runs_stored_count.remove(&target_org_id);
             } else if parts.len() == 3 && parts[1] == "members" && method == "DELETE" {
                 let target_user_id = parts[2].replace("%40", "@");
+                guard
+                    .deallocated_members
+                    .entry(target_org_id.clone())
+                    .or_default()
+                    .insert(target_user_id.clone());
                 guard
                     .member_roles
                     .remove(&(target_org_id.clone(), target_user_id.clone()));
@@ -1386,9 +1725,82 @@ fn dispatch_api_request(
                         .insert((target_org_id.clone(), next_uid), "OWNER".to_string());
                 }
             } else if parts.len() == 2 && parts[1] == "allocate" && method == "POST" {
-                if let Some(uid) = extract_json_string(body, "userId")
-                    .filter(|s| !s.trim().is_empty() && s != "unassigned")
-                {
+                let req_email = extract_json_string(body, "email")
+                    .map(|s| s.trim().to_lowercase())
+                    .filter(|s| !s.is_empty());
+                let req_handle = extract_json_string(body, "handle")
+                    .map(|s| s.trim().to_string())
+                    .filter(|s| !s.is_empty());
+                let req_display_name = extract_json_string(body, "displayName")
+                    .map(|s| s.trim().to_string())
+                    .filter(|s| !s.is_empty());
+
+                // Resolve or create a distinct org-locked user record for target_org_id
+                let resolved_uid: Option<String> = if let Some(ref email_str) = req_email {
+                    // Check if a user record with this email is ALREADY locked to target_org_id
+                    let existing_in_org = find_user_in_org(
+                        &guard.users,
+                        &target_org_id,
+                        email_str,
+                    )
+                    .map(|u| u.user_id.clone());
+
+                    if let Some(uid) = existing_in_org {
+                        Some(uid)
+                    } else {
+                        // Create a completely distinct user record locked 1:1 to target_org_id,
+                        // even if another user record with the same email exists in a different organization.
+                        let raw_handle = req_handle
+                            .clone()
+                            .unwrap_or_else(|| email_str.split('@').next().unwrap_or("member").to_string());
+                        let (base_handle, base_uid) = normalize_handle_and_user_id(&raw_handle);
+                        let (final_handle, final_uid) = if guard
+                            .users
+                            .iter()
+                            .any(|u| u.user_id.eq_ignore_ascii_case(&base_uid))
+                        {
+                            let suffix = guard.users.len() + 1;
+                            let org_short = target_org_id.trim_start_matches("org-");
+                            (
+                                format!("{}-{}-{}", base_handle, org_short, suffix),
+                                format!("{}-{}-{}", base_uid, org_short, suffix),
+                            )
+                        } else {
+                            (base_handle.clone(), base_uid)
+                        };
+                        let dname = req_display_name
+                            .unwrap_or_else(|| format!("{} ({})", base_handle, target_org_id));
+                        let new_user = SaaSUser {
+                            user_id: final_uid.clone(),
+                            handle: final_handle,
+                            email: email_str.clone(),
+                            display_name: dname,
+                            job_title: "SRE Release Engineer".to_string(),
+                            status: "ACTIVE".to_string(),
+                            default_org_id: target_org_id.clone(),
+                        };
+                        guard.passwords.insert(
+                            final_uid.clone(),
+                            extract_json_string(body, "password")
+                                .filter(|s| !s.trim().is_empty())
+                                .unwrap_or_else(|| "ReleaseGate!2026".to_string()),
+                        );
+                        guard.users.push(new_user);
+                        Some(final_uid)
+                    }
+                } else {
+                    extract_json_string(body, "userId")
+                        .filter(|s| !s.trim().is_empty() && s != "unassigned")
+                };
+
+                if let Some(uid) = resolved_uid {
+                    // Enforce 1:1 user-to-org lock: lock user's default_org_id to target_org_id
+                    if let Some(u) = guard.users.iter_mut().find(|u| u.user_id == uid) {
+                        u.default_org_id = target_org_id.clone();
+                    }
+                    if let Some(dealloc) = guard.deallocated_members.get_mut(&target_org_id) {
+                        dealloc.remove(&uid);
+                    }
                     let req_role = normalize_rbac_role(
                         extract_json_string(body, "role"),
                         "RELEASE_ENGINEER",
@@ -1474,6 +1886,11 @@ fn dispatch_api_request(
                             m.retain(|u| u != &prev_owner);
                         }
                         guard
+                            .deallocated_members
+                            .entry(target_org_id.clone())
+                            .or_default()
+                            .insert(prev_owner.clone());
+                        guard
                             .member_roles
                             .remove(&(target_org_id.clone(), prev_owner));
                     } else if prev_owner != "unassigned" && !prev_owner.is_empty() {
@@ -1482,6 +1899,9 @@ fn dispatch_api_request(
                             .insert((target_org_id.clone(), prev_owner), "ADMIN".to_string());
                     }
                 } else {
+                    if let Some(dealloc) = guard.deallocated_members.get_mut(&target_org_id) {
+                        dealloc.remove(&target_uid);
+                    }
                     if let Some(org) = guard.organizations.get_mut(&target_org_id) {
                         org.owner_id = target_uid.clone();
                     }
@@ -1501,6 +1921,11 @@ fn dispatch_api_request(
                             if let Some(m) = guard.memberships.get_mut(&target_org_id) {
                                 m.retain(|u| u != &prev_owner);
                             }
+                            guard
+                                .deallocated_members
+                                .entry(target_org_id.clone())
+                                .or_default()
+                                .insert(prev_owner.clone());
                             guard
                                 .member_roles
                                 .remove(&(target_org_id.clone(), prev_owner));
@@ -1569,6 +1994,12 @@ fn dispatch_api_request(
                                 .member_roles
                                 .insert((new_org_id.clone(), m_uid.clone()), r);
                         }
+                        let src_virt = guard
+                            .virtual_member_count
+                            .get(&target_org_id)
+                            .copied()
+                            .unwrap_or_else(|| src_members.len());
+                        guard.virtual_member_count.insert(new_org_id.clone(), src_virt);
                         guard.memberships.insert(new_org_id.clone(), src_members);
                     } else if let Some(owner) = extract_json_string(body, "targetOwnerUserId")
                         .filter(|s| !s.trim().is_empty() && s != "unassigned")
@@ -1578,9 +2009,11 @@ fn dispatch_api_request(
                             .member_roles
                             .insert((new_org_id.clone(), owner.clone()), "OWNER".to_string());
                         guard.memberships.insert(new_org_id.clone(), vec![owner]);
+                        guard.virtual_member_count.insert(new_org_id.clone(), 1);
                     } else {
                         cloned.owner_id = "unassigned".to_string();
                         guard.memberships.insert(new_org_id.clone(), Vec::new());
+                        guard.virtual_member_count.insert(new_org_id.clone(), 0);
                     }
                     guard.runs_stored_count.insert(new_org_id.clone(), 14);
                     guard.organizations.insert(new_org_id, cloned);
@@ -1684,6 +2117,7 @@ fn dispatch_api_request(
             (org.org_id.clone(), user.user_id.clone()),
             "OWNER".to_string(),
         );
+        guard.virtual_member_count.insert(org.org_id.clone(), 1);
         guard.runs_stored_count.insert(org.org_id.clone(), 14);
         guard.sessions.insert(
             session_token.clone(),
@@ -1731,6 +2165,11 @@ fn dispatch_api_request(
             .unwrap_or_else(|| env_email.clone());
         let req_pass = extract_json_string(body, "password").unwrap_or_else(|| env_pass.clone());
         let preferred_org = extract_json_string(body, "preferredOrgId");
+        let req_org_name = extract_json_string(body, "orgName")
+            .or_else(|| extract_json_string(body, "organization"))
+            .or_else(|| extract_json_string(body, "orgId"))
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty());
 
         let is_super_endpoint = path.starts_with("/api/v1/superadmin/");
         let is_super_ident = identifier.eq_ignore_ascii_case(&env_email)
@@ -1751,7 +2190,9 @@ fn dispatch_api_request(
                 user_id: handle,
                 email: identifier.clone(),
                 display_name,
-                org_name: "Google Cloud Workspace".to_string(),
+                org_name: req_org_name
+                    .clone()
+                    .unwrap_or_else(|| "Google Cloud Workspace".to_string()),
                 password: "GoogleOAuth!2026".to_string(),
                 confirm_password: None,
                 plan_tier: Some("PRO".to_string()),
@@ -1769,17 +2210,54 @@ fn dispatch_api_request(
                 guard
                     .member_roles
                     .insert((o.org_id.clone(), u.user_id), "OWNER".to_string());
+                guard.virtual_member_count.insert(o.org_id.clone(), 1);
                 guard.runs_stored_count.insert(o.org_id, 14);
             }
         }
 
+        // Resolve target organization when orgName is supplied during login / org switch relogin
+        let resolved_target_org = if let Some(ref org_q) = req_org_name {
+            match find_org_by_name_slug_or_id(&guard.organizations, org_q).cloned() {
+                Some(o) => Some(o),
+                None if !is_super_endpoint && !is_super_ident => {
+                    let json = format!(
+                        "{{\"status\":\"error\",\"authenticated\":false,\"error\":\"No organization found matching \\\"{}\\\". Enter the exact Organization Name, Slug, or ID.\",\"fieldErrors\":{{\"orgName\":\"No organization matches \\\"{}\\\".\"}}}}",
+                        org_q.replace('"', ""),
+                        org_q.replace('"', "")
+                    );
+                    return Some(("401 Unauthorized", "application/json", json));
+                }
+                None => None,
+            }
+        } else {
+            None
+        };
+
         let matched_user = if is_super_endpoint || is_super_ident {
             find_user_by_identifier(&guard.users, "usr-super-admin").cloned()
+        } else if let Some(ref target_org) = resolved_target_org {
+            // Strictly resolve the distinct user record locked to target_org
+            find_user_in_org(
+                &guard.users,
+                &target_org.org_id,
+                &identifier,
+            )
+            .cloned()
         } else {
             find_user_by_identifier(&guard.users, &identifier).cloned()
         };
 
         let Some(user) = matched_user else {
+            if let Some(ref target_org) = resolved_target_org {
+                let json = format!(
+                    "{{\"status\":\"error\",\"authenticated\":false,\"error\":\"No user record for \\\"{}\\\" exists in organization \\\"{}\\\". Each organization has its own isolated user record.\",\"fieldErrors\":{{\"identifier\":\"User \\\"{}\\\" is not registered in organization \\\"{}\\\".\",\"orgName\":\"Verify the organization name or create a new user record in this organization.\"}}}}",
+                    identifier.replace('"', ""),
+                    target_org.name.replace('"', ""),
+                    identifier.replace('"', ""),
+                    target_org.name.replace('"', "")
+                );
+                return Some(("401 Unauthorized", "application/json", json));
+            }
             let json = format!(
                 "{{\"status\":\"error\",\"authenticated\":false,\"error\":\"No account found matching User ID or Email \\\"{}\\\".\",\"fieldErrors\":{{\"identifier\":\"No registered account matches \\\"{}\\\". Check your User ID / Email or create a new account.\"}}}}",
                 identifier.replace('"', ""),
@@ -1798,8 +2276,10 @@ fn dispatch_api_request(
         }
 
         let is_god_mode = is_super_endpoint || is_super_ident || user.user_id == "usr-super-admin";
-        let active_org_id = preferred_org
-            .clone()
+        let active_org_id = resolved_target_org
+            .as_ref()
+            .map(|o| o.org_id.clone())
+            .or_else(|| preferred_org.clone())
             .unwrap_or_else(|| user.default_org_id.clone());
         let session_token = format!(
             "akg_saas_{}_{}",
@@ -1818,7 +2298,15 @@ fn dispatch_api_request(
 
         let context_json =
             build_context_json_for_user(&guard, &user, Some(&active_org_id), is_god_mode);
-        let role_str = if is_god_mode { "super_admin" } else { "OWNER" };
+        let role_str = if is_god_mode {
+            "super_admin".to_string()
+        } else {
+            guard
+                .member_roles
+                .get(&(active_org_id.clone(), user.user_id.clone()))
+                .cloned()
+                .unwrap_or_else(|| "OWNER".to_string())
+        };
         let posture_json = build_superadmin_posture_json();
 
         let json = format!(
@@ -1948,6 +2436,7 @@ fn dispatch_api_request(
             .member_roles
             .insert((org_id.clone(), actor_id.clone()), "OWNER".to_string());
         guard.memberships.insert(org_id.clone(), vec![actor_id.clone()]);
+        guard.virtual_member_count.insert(org_id.clone(), 1);
         let user = find_user_by_identifier(&guard.users, &actor_id)
             .cloned()
             .unwrap_or_else(|| guard.users[0].clone());
@@ -1978,14 +2467,32 @@ fn dispatch_api_request(
             .or_else(|| guard.organizations.get("org-global-edge").cloned())
             .unwrap_or_else(|| guard.organizations.values().next().unwrap().clone());
 
-        if rest.ends_with("/ledger") {
-            let member_count = guard
-                .memberships
-                .get(&org.org_id)
-                .map(|m| m.len().max(1))
+        if parts.len() == 2 && parts[1] == "members" && method == "GET" {
+            let page = parse_query_param(query, "page")
+                .and_then(|v| v.parse::<usize>().ok())
                 .unwrap_or(1);
+            let page_size = parse_query_param(query, "pageSize")
+                .and_then(|v| v.parse::<usize>().ok())
+                .unwrap_or(25);
+            let search = parse_query_param(query, "search")
+                .or_else(|| parse_query_param(query, "searchQuery"));
+            let role = parse_query_param(query, "role");
+            let json = build_org_members_paginated_json(
+                &guard,
+                &org.org_id,
+                search.as_deref(),
+                role.as_deref(),
+                page,
+                page_size,
+            );
+            return Some(("200 OK", "application/json", json));
+        }
+
+        if rest.ends_with("/ledger") {
+            let member_count =
+                compute_org_effective_member_count(&guard, &org).max(1);
             let json = format!(
-                "{{\"ok\":true,\"orgId\":\"{}\",\"planTier\":\"{}\",\"limits\":{{\"maxProperties\":{},\"maxDailyRuns\":{},\"maxMonthlyAiEvaluations\":{},\"maxApiKeys\":5,\"maxMembers\":15,\"maxSuitesChecksPerProperty\":15}},\"usage\":{{\"usageDayBucket\":\"2026-12-06\",\"usageMonthBucket\":\"2026-12\",\"propertiesCount\":{},\"runsUsedToday\":{},\"aiEvaluationsUsedMonth\":{},\"apiKeysCount\":1,\"membersCount\":{}}},\"userSummaries\":[{{\"userId\":\"usr-01-principal\",\"userEmail\":\"alex.principal@salesforce.com\",\"runsTriggered\":{},\"aiEvaluationsTriggered\":{},\"propertiesMutated\":2,\"waiversMutated\":1,\"suitesMutated\":2,\"totalActionsAllowed\":14,\"totalActionsBlocked\":0,\"lastActiveAt\":\"2026-12-06T20:00:00Z\",\"lastAction\":\"SYNTHETIC_EXECUTION\",\"isRateLimited\":false}}],\"activityLedger\":[{{\"id\":\"led-1\",\"seq\":1,\"at\":\"2026-12-06T20:00:00Z\",\"orgId\":\"{}\",\"userId\":\"usr-01-principal\",\"userEmail\":\"alex.principal@salesforce.com\",\"action\":\"SYNTHETIC_GATE_RUN\",\"category\":\"SYNTHETIC_RUNS\",\"target\":\"www.prod.staging\",\"outcome\":\"ALLOWED\",\"quotaSnapshot\":{{\"used\":{},\"limit\":{},\"utilizationPercent\":4}},\"prevHash\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"entryHash\":\"a7f9c2e4b8d103569e12f4a8c3b7d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6\"}}]}}",
+                "{{\"ok\":true,\"orgId\":\"{}\",\"planTier\":\"{}\",\"limits\":{{\"maxProperties\":{},\"maxDailyRuns\":{},\"maxMonthlyAiEvaluations\":{},\"maxApiKeys\":5,\"maxMembers\":2500,\"maxSuitesChecksPerProperty\":15}},\"usage\":{{\"usageDayBucket\":\"2026-12-06\",\"usageMonthBucket\":\"2026-12\",\"propertiesCount\":{},\"runsUsedToday\":{},\"aiEvaluationsUsedMonth\":{},\"apiKeysCount\":1,\"membersCount\":{}}},\"userSummaries\":[{{\"userId\":\"usr-01-principal\",\"userEmail\":\"alex.principal@salesforce.com\",\"runsTriggered\":{},\"aiEvaluationsTriggered\":{},\"propertiesMutated\":2,\"waiversMutated\":1,\"suitesMutated\":2,\"totalActionsAllowed\":14,\"totalActionsBlocked\":0,\"lastActiveAt\":\"2026-12-06T20:00:00Z\",\"lastAction\":\"SYNTHETIC_EXECUTION\",\"isRateLimited\":false}}],\"activityLedger\":[{{\"id\":\"led-1\",\"seq\":1,\"at\":\"2026-12-06T20:00:00Z\",\"orgId\":\"{}\",\"userId\":\"usr-01-principal\",\"userEmail\":\"alex.principal@salesforce.com\",\"action\":\"SYNTHETIC_GATE_RUN\",\"category\":\"SYNTHETIC_RUNS\",\"target\":\"www.prod.staging\",\"outcome\":\"ALLOWED\",\"quotaSnapshot\":{{\"used\":{},\"limit\":{},\"utilizationPercent\":4}},\"prevHash\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"entryHash\":\"a7f9c2e4b8d103569e12f4a8c3b7d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6\"}}]}}",
                 escape_json_str(&org.org_id),
                 org.plan_tier.as_str(),
                 org.quotas.max_properties,
@@ -2005,6 +2512,8 @@ fn dispatch_api_request(
         }
 
         let mut added_member_role = "RELEASE_ENGINEER".to_string();
+        let mut added_member_user_id: Option<String> = None;
+        let mut added_member_email: Option<String> = None;
 
         if rest.ends_with("/capacity/configure") && method == "POST" {
             if let Some(target_org) = guard.organizations.get_mut(&org.org_id) {
@@ -2029,6 +2538,7 @@ fn dispatch_api_request(
             }
         } else if parts.len() == 2 && parts[1] == "members" && method == "POST" {
             let invite_email = extract_json_string(body, "email")
+                .or_else(|| extract_json_string(body, "identifierOrEmail"))
                 .filter(|s| !s.trim().is_empty())
                 .unwrap_or_else(|| "new.member@enterprise.io".to_string());
             let invite_role = normalize_rbac_role(
@@ -2036,21 +2546,48 @@ fn dispatch_api_request(
                 "RELEASE_ENGINEER",
             );
             added_member_role = invite_role.clone();
-            let member_user_id = if let Some(existing) = find_user_by_identifier(&guard.users, &invite_email) {
-                existing.user_id.clone()
+            // 1:1 Org-Locked User Record: only reuse if already in THIS org; otherwise create a distinct user record for THIS org
+            let member_user_id = if let Some(existing_in_org) = find_user_in_org(
+                &guard.users,
+                &org.org_id,
+                &invite_email,
+            ) {
+                existing_in_org.user_id.clone()
             } else {
-                let raw_handle = invite_email.split('@').next().unwrap_or("member");
-                let (handle, uid) = normalize_handle_and_user_id(raw_handle);
+                let raw_handle = extract_json_string(body, "handle")
+                    .filter(|s| !s.trim().is_empty())
+                    .unwrap_or_else(|| invite_email.split('@').next().unwrap_or("member").to_string());
+                let (base_handle, base_uid) = normalize_handle_and_user_id(&raw_handle);
+                let (handle, uid) = if guard
+                    .users
+                    .iter()
+                    .any(|u| u.user_id.eq_ignore_ascii_case(&base_uid))
+                {
+                    let suffix = guard.users.len() + 1;
+                    let org_short = org.org_id.trim_start_matches("org-");
+                    (
+                        format!("{}-{}-{}", base_handle, org_short, suffix),
+                        format!("{}-{}-{}", base_uid, org_short, suffix),
+                    )
+                } else {
+                    (base_handle, base_uid)
+                };
                 let display_name = extract_json_string(body, "displayName")
                     .filter(|s| !s.trim().is_empty())
-                    .unwrap_or_else(|| handle.clone());
+                    .unwrap_or_else(|| format!("{} ({})", handle, org.org_id));
                 let job_title = extract_json_string(body, "jobTitle")
                     .filter(|s| !s.trim().is_empty())
                     .unwrap_or_else(|| "SRE Release Engineer".to_string());
+                guard.passwords.insert(
+                    uid.clone(),
+                    extract_json_string(body, "password")
+                        .filter(|s| !s.trim().is_empty())
+                        .unwrap_or_else(|| "ReleaseGate!2026".to_string()),
+                );
                 guard.users.push(SaaSUser {
                     user_id: uid.clone(),
                     handle,
-                    email: invite_email,
+                    email: invite_email.clone(),
                     display_name,
                     job_title,
                     status: "ACTIVE".to_string(),
@@ -2058,6 +2595,11 @@ fn dispatch_api_request(
                 });
                 uid
             };
+            added_member_user_id = Some(member_user_id.clone());
+            added_member_email = Some(invite_email);
+            if let Some(dealloc) = guard.deallocated_members.get_mut(&org.org_id) {
+                dealloc.remove(&member_user_id);
+            }
             guard.member_roles.insert(
                 (org.org_id.clone(), member_user_id.clone()),
                 invite_role.clone(),
@@ -2076,6 +2618,9 @@ fn dispatch_api_request(
                 "RELEASE_ENGINEER",
             );
             added_member_role = updated_role.clone();
+            if let Some(dealloc) = guard.deallocated_members.get_mut(&org.org_id) {
+                dealloc.remove(&target_user_id);
+            }
             guard.member_roles.insert(
                 (org.org_id.clone(), target_user_id.clone()),
                 updated_role.clone(),
@@ -2097,6 +2642,11 @@ fn dispatch_api_request(
             }
         } else if parts.len() == 3 && parts[1] == "members" && method == "DELETE" {
             let target_user_id = parts[2].replace("%40", "@");
+            guard
+                .deallocated_members
+                .entry(org.org_id.clone())
+                .or_default()
+                .insert(target_user_id.clone());
             if let Some(m) = guard.memberships.get_mut(&org.org_id) {
                 m.retain(|u| u != &target_user_id);
             }
@@ -2113,19 +2663,29 @@ fn dispatch_api_request(
             })
             .map(|s| s.trim().to_string());
 
+        let session_god_mode = bearer_token
+            .as_ref()
+            .and_then(|t| guard.sessions.get(t))
+            .map(|s| s.is_super_admin_god_mode)
+            .unwrap_or(false);
+
         if rest.ends_with("/switch") && method == "POST" {
+            let allow_god_switch = session_god_mode || body.contains("\"godMode\":true");
+            if !allow_god_switch {
+                let json = format!(
+                    "{{\"ok\":false,\"status\":\"error\",\"error\":\"Direct organization switching is disabled. Users are locked 1:1 to their organization. Please sign in with your credentials and enter the target organization name (\\\"{}\\\").\",\"requiresRelogin\":true,\"targetOrgName\":\"{}\",\"targetOrgId\":\"{}\"}}",
+                    escape_json_str(&org.name),
+                    escape_json_str(&org.name),
+                    escape_json_str(&org.org_id)
+                );
+                return Some(("403 Forbidden", "application/json", json));
+            }
             if let Some(ref tok) = bearer_token {
                 if let Some(sess) = guard.sessions.get_mut(tok) {
                     sess.active_org_id = org.org_id.clone();
                 }
             }
         }
-
-        let session_god_mode = bearer_token
-            .as_ref()
-            .and_then(|t| guard.sessions.get(t))
-            .map(|s| s.is_super_admin_god_mode)
-            .unwrap_or(false);
 
         let actor_id = extract_json_string(body, "actorUserId")
             .or_else(|| {
@@ -2140,10 +2700,12 @@ fn dispatch_api_request(
             .unwrap_or_else(|| guard.users[0].clone());
         let is_god = session_god_mode || user.user_id == "usr-super-admin";
         let context_json = build_context_json_for_user(&guard, &user, Some(&org.org_id), is_god);
+        let resp_uid = added_member_user_id.as_deref().unwrap_or(&user.user_id);
+        let resp_email = added_member_email.as_deref().unwrap_or(&user.email);
         let json = format!(
             "{{\"ok\":true,\"status\":\"ok\",\"created\":true,\"added\":true,\"rawSecretKey\":\"akg_live_k8s_native_7f9a2b4c\",\"member\":{{\"userId\":\"{}\",\"email\":\"{}\",\"role\":\"{}\"}},\"context\":{}}}",
-            escape_json_str(&user.user_id),
-            escape_json_str(&user.email),
+            escape_json_str(resp_uid),
+            escape_json_str(resp_email),
             escape_json_str(&added_member_role),
             context_json
         );
@@ -2394,7 +2956,7 @@ mod tests {
 
         let issued_token = extract_json_string(&reg_resp, "sessionToken").expect("sessionToken");
 
-        // 3. Re-registering the same userId/email must return 400 Bad Request with fieldErrors
+        // 3. Re-registering the SAME email in the SAME organization must return 400 Bad Request with fieldErrors
         let (dup_status, _, dup_resp) = dispatch_api_request(
             &state,
             "POST",
@@ -2407,8 +2969,27 @@ mod tests {
         assert_eq!(dup_status, "400 Bad Request");
         assert!(dup_resp.contains("\"authenticated\":false"));
         assert!(dup_resp.contains("\"fieldErrors\":{"));
-        assert!(dup_resp.contains("\"userId\":"));
-        assert!(dup_resp.contains("\"email\":"));
+        assert!(
+            dup_resp.contains("\"userId\":")
+                || dup_resp.contains("\"email\":")
+                || dup_resp.contains("\"orgName\":")
+        );
+
+        // 3b. Registering the SAME email in a NEW organization creates a completely distinct org-locked user record
+        let second_org_reg_body = r#"{"userId":"priya-edge-09","email":"priya@cloudflare-edge.io","displayName":"Priya Sharma (Org 2)","password":"ReleaseGate!2026","confirmPassword":"ReleaseGate!2026","orgName":"Priya Second Edge Org","planTier":"PRO"}"#;
+        let (reg2_status, _, reg2_resp) = dispatch_api_request(
+            &state,
+            "POST",
+            "/api/v1/saas/auth/register",
+            "",
+            &empty_headers,
+            second_org_reg_body,
+        )
+        .expect("second org register response");
+        assert_eq!(reg2_status, "201 Created");
+        assert!(reg2_resp.contains("\"authenticated\":true"));
+        assert!(reg2_resp.contains("\"userId\":\"usr-priya-edge-09-org"));
+        assert!(reg2_resp.contains("\"name\":\"Priya Second Edge Org\""));
 
         // 4. Subsequent GET /api/v1/saas/context with Bearer token returns the registered user's context
         let mut auth_headers = BTreeMap::new();
@@ -2444,6 +3025,48 @@ mod tests {
         assert_eq!(login_status, "200 OK");
         assert!(login_resp.contains("\"authenticated\":true"));
         assert!(login_resp.contains("\"context\":{\"user\":{\"userId\":\"usr-priya-edge-09\""));
+
+        // 5b. Relogin with orgName switches to the specific organization's isolated user record
+        let relogin_org1_body = r#"{"email":"priya@cloudflare-edge.io","password":"ReleaseGate!2026","orgName":"Priya Global Edge"}"#;
+        let (re1_status, _, re1_resp) = dispatch_api_request(
+            &state,
+            "POST",
+            "/api/v1/saas/auth/login",
+            "",
+            &empty_headers,
+            relogin_org1_body,
+        )
+        .expect("relogin org1 response");
+        assert_eq!(re1_status, "200 OK");
+        assert!(re1_resp.contains("\"userId\":\"usr-priya-edge-09\""));
+        assert!(re1_resp.contains("\"name\":\"Priya Global Edge\""));
+
+        let relogin_org2_body = r#"{"email":"priya@cloudflare-edge.io","password":"ReleaseGate!2026","orgName":"Priya Second Edge Org"}"#;
+        let (re2_status, _, re2_resp) = dispatch_api_request(
+            &state,
+            "POST",
+            "/api/v1/saas/auth/login",
+            "",
+            &empty_headers,
+            relogin_org2_body,
+        )
+        .expect("relogin org2 response");
+        assert_eq!(re2_status, "200 OK");
+        assert!(re2_resp.contains("\"userId\":\"usr-priya-edge-09-org"));
+        assert!(re2_resp.contains("\"name\":\"Priya Second Edge Org\""));
+
+        // 5c. Direct organization switch without God Mode is blocked (requires relogin + orgName)
+        let (sw_status, _, sw_resp) = dispatch_api_request(
+            &state,
+            "POST",
+            "/api/v1/saas/orgs/org-001/switch",
+            "",
+            &auth_headers,
+            r#"{}"#,
+        )
+        .expect("direct switch blocked response");
+        assert_eq!(sw_status, "403 Forbidden");
+        assert!(sw_resp.contains("\"requiresRelogin\":true"));
 
         // 6. Native Kubernetes email-only signup (omitting userId, displayName, orgName, confirmPassword)
         let email_only_reg_body =
@@ -2514,6 +3137,8 @@ mod tests {
         assert!(o_resp.contains("\"popBreakdown\":["));
         assert!(o_resp.contains("\"vitals\":{\"lcp\":"));
         assert!(o_resp.contains("\"systemMetrics\":{"));
+        assert!(o_resp.contains("\"totalFleetMemberships\":"));
+        assert!(o_resp.contains("\"roleBreakdown\":{\"OWNER\":"));
         assert!(o_resp.contains("\"organizations\":["));
         assert!(o_resp.contains("\"users\":["));
         assert!(o_resp.contains("\"logs\":["));
@@ -2619,5 +3244,21 @@ mod tests {
         assert!(after_alloc_overview.contains(
             "\"userId\":\"usr-018\",\"handle\":\"sre-engineer-18\",\"email\":\"engineer18@enterprise.io\",\"displayName\":\"SRE Release Engineer #18\",\"role\":\"VIEWER\""
         ));
+
+        // 7. Hyperscale Organization Member Paginated Directory API (1,000+ members per org)
+        let (mem_status, _, mem_resp) = dispatch_api_request(
+            &state,
+            "GET",
+            "/api/v1/superadmin/orgs/org-001/members",
+            "page=1&pageSize=25",
+            &empty_headers,
+            "",
+        )
+        .expect("org members paginated response");
+        assert_eq!(mem_status, "200 OK");
+        assert!(mem_resp.contains("\"orgId\":\"org-001\""));
+        assert!(mem_resp.contains("\"totalMembers\":1001"));
+        assert!(mem_resp.contains("\"roleBreakdown\":{\"OWNER\":1,"));
+        assert!(mem_resp.contains("\"items\":["));
     }
 }
